@@ -77,6 +77,17 @@ function tasks(app, room, unit) {
   }));
 }
 
+let previewSelections;
+
+function compareSelections(lesson, log) {
+  if (lesson !== 'limits') return null;
+  const prediction = log.find(event => event.action === 'predict')?.pattern;
+  const attempts = log.filter(row => row.action === 'answer' && row.task === 1 && !row.correct);
+  if (!prediction || !attempts.length) return null;
+  const choices = attempts.slice(0, 3).map(row => row.choice === 0 ? 'a' : 'c');
+  return button('用这组选择做对照 ↗', () => previewSelections(prediction, choices), 'secondary');
+}
+
 async function review(row, latest, reload) {
   const run = latest.id;
   const data = await api('/teacher/review', { run });
@@ -85,7 +96,7 @@ async function review(row, latest, reload) {
   const choose = selection('round', Object.fromEntries(row.rounds.map(item =>
     [item.id, item.round ? '复习 ' + item.round : '首轮学习'])), run,
   { 'aria-label': '查看轮次', onchange: e => reload(row.rounds.find(item => item.id === e.target.value)) });
-  showDialog(data.handle + ' · ' + data.title, choose, trace(data.log, data.patterns),
+  showDialog(data.handle + ' · ' + data.title, choose, compareSelections(latest.lesson, data.log), trace(data.log, data.patterns),
     form(async ({ text }) => {
       await api('/teacher/comment', { run, text });
       notify('已保存，学生可以在学习空间看到。');
@@ -189,5 +200,5 @@ export async function teacherView(app) {
 }
 
 export function initTeacher() {
-  bindPreview((path, options) => api(path, options.payload));
+  previewSelections = bindPreview((path, options) => api(path, options.payload));
 }

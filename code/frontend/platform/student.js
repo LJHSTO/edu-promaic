@@ -94,6 +94,22 @@ function classList(app) {
   return h('section', { class: 'card catalog' }, box('section-heading', title('我的课程'), button('＋ 加入班级', () => join(app), 'secondary')), choices, list);
 }
 
+function removeData(app) {
+  const records = app.state.plan.items.filter(row => !row.room && row.run);
+  const options = records.map(({ lesson, run }) =>
+    h('option', { value: lesson }, lessonTitle(app, lesson) + ' · ' + (run.round + 1) + ' 轮'));
+  const forget = async ({ lesson }) => {
+    const { run } = records.find(row => row.lesson === lesson);
+    await api('/study/personal/delete', { lesson, latest: run.id });
+    by('modal').close();
+    await app.home({ room: null });
+  };
+  showDialog('删除自主学习记录', p('将永久删除所选课程的自主学习进度、复习记录、私人笔记和对话。班级记录不受影响。'),
+    form(forget, h('select', { name: 'lesson', 'aria-label': '选择要删除记录的课程' }, options),
+      box('row', button('取消', () => by('modal').close(), 'secondary', { autofocus: true }),
+        submit('确认永久删除', 'plain danger'))));
+}
+
 function historyList(app) {
   const { plan, rooms } = app.state;
   const rows = plan.runs.map(run => {
@@ -101,7 +117,8 @@ function historyList(app) {
     return button([box('grow', h('strong', {}, lessonTitle(app, run.lesson)), h('small', {}, scope + ' · ' + date(run.updated))),
       tag(statusText(run)), h('span', {}, '→')], () => app.open(run.id), 'history-row');
   });
-  return box('card history', title('学习记录'), rows.length ? rows : p('完成一次预测后，就能在这里继续。', 'muted'));
+  return box('card history', title('学习记录'), rows.length ? rows : p('完成一次预测后，就能在这里继续。', 'muted'),
+    plan.runs.some(row => !row.room) && button('删除自主学习记录', () => removeData(app), 'plain danger'));
 }
 
 export function studentView(app) {

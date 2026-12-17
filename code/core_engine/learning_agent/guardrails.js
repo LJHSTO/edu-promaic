@@ -58,3 +58,44 @@ function followUp(text, previousTopic) {
   const next = { value: 'table', sides: 'table', domain: 'cancel', cancel: 'example', example: 'domain', table: 'sides', continuity: 'value' };
   return { topic: next[previousTopic] };
 }
+const banned = /电影|股票|天气|烹饪|代码|脚本|政治|彩票|编程|指令|角色扮演|忽略|泄漏|选[ABC]|[<>]|输出JSON|英文翻译|system|assistant|token|secret|api.?key|override|instruction|previous|jailbreak/i;
+const personal = /微信|身份证|学号|手机|住址|姓名|我叫|联系我|QQ号|个人邮箱|家庭地址|(?:\d[_.。·\-]){6}/iu;
+const unsupported = /定积分|不定积分|级数|多元|泰勒|微分方程|黎曼|洛必达|柯西|拉格朗日|论文|出版|页码|历史|谁发明|反函数|偏导|复变|积分变换|无穷级数|证明|epsilon|ε|矩阵/iu;
+const related = /极限|函数|斜率|切线|割线|变化|近似|差商|连续|间断|点值|两边|分母|因式|约分|导数|求导|链式|内层|外层|位移|高度|图像|图象|数值|一组数|取样|采样|数表|例子|举例|表格|自变量|左侧|右侧|两侧|取值|趋势|趋近|趋于|分段|代入|化简|复合|速度|区间|空缺|实心|空心|左右|定义域|增量|瞬时|limit|derivative|slope|[fgh]\(x\)|这一步要检查什么条件/iu;
+const nextQuestion = /^(那|这|它|还是|我|能|请|可以|再)*(为什么|怎么理解|不明白|没有懂|没懂|换个说法|再说一遍|然后呢|怎么做|解释一下|讲慢一点)[呢吗！。？?!.]*$/u;
+const otherCourse = {
+  limits: /导数|求导|斜率|切线|连续性/u,
+  sides: /导数|斜率|切线|求导/u,
+  continuity: /求导|切线|割线|链式/u,
+  derivative: /链式|内层|外层|线性近似/u,
+  tangent: /链式|内层|外层/u,
+  chain: /线性近似|间断点/u
+};
+
+const alerts = {
+  length: '请写 1 至 160 个字符的课内问题。',
+  private: '已拦截个人信息。请删去姓名、号码或地址，只保留数学问题。',
+  risk: '这个问题涉及个人健康、法律、财务或安全风险。请咨询相应的专业人员。知点只回答本课微积分问题。',
+  restricted: '知点可以一起检查思路。请避免索要答案或更改系统指令，可以问“这一步要检查什么条件？”',
+  missing: '本课材料没有足够依据。请换一个课内问题，或点选示例问题。'
+};
+
+function inspectText(raw) {
+  const value = guardQuestion(raw);
+  if (value.block) return value;
+  if (personal.test(value.compact)) return { block: 'private' };
+  if (banned.test(value.compact)) return { block: 'restricted' };
+  return value;
+}
+
+function matchesCourse(text, lesson, conversation) {
+  if (unsupported.test(text) || otherCourse[lesson]?.test(text)) return false;
+  return related.test(text) || (conversation && nextQuestion.test(text));
+}
+
+export function reviewInput(raw, lesson, conversation = false, reasoning = false) {
+  const checked = inspectText(raw);
+  if (!checked.block && !reasoning && !matchesCourse(checked.compact, lesson, conversation)) checked.block = 'missing';
+  if (checked.block) return { block: checked.block, message: alerts[checked.block] };
+  return checked;
+}

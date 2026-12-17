@@ -1,8 +1,11 @@
 import { randomUUID, randomInt } from 'node:crypto';
 import { z } from 'zod';
+import { distance } from '../../core_engine/tutor/experiments.js';
+import { runTutor } from '../../core_engine/tutor/coach.js';
+import { lessonById } from '../../core_engine/tutor/curriculum.js';
 import { summaryOf, transition, initialRun, present } from '../../core_engine/tutor/session.js';
 import { historyFor, studyPlan } from '../../core_engine/tutor/path.js';
-import { guardQuestion, maskContacts } from '../../core_engine/learning_agent/guardrails.js';
+import { reviewInput, maskContacts } from '../../core_engine/learning_agent/guardrails.js';
 import { id, requireRole, saveProfile } from './accounts.js';
 import { courseId, checkAssignment } from './classes.js';
 import { requireThat } from './store.js';
@@ -10,11 +13,24 @@ import { requireThat } from './store.js';
 export const start = z.strictObject({ room: id.nullable(), lesson: courseId, reviewOf: id.optional() });
 export const byRun = z.strictObject({ run: id });
 const confidence = z.enum(['low', 'high', 'unsure']).default('unsure');
+export const openQuestion = z.strictObject({ text: z.string().trim().min(1).max(160) });
+
+export async function courseQuestion({ now }, data) {
+  const unit = lessonById('limits');
+  const run = initialRun({ lesson: unit.id, round: 0 }, now);
+  Object.assign(run, { phase: 'practice', task: 1 });
+  const event = questionText(run, { action: 'ask', text: data.text });
+  const { response } = await runTutor({ unit, run, event, now, mode: 'manual' });
+  return response;
+}
+
 const action = value => z.strictObject({ action: z.literal(value) });
 const events = z.discriminatedUnion('action', [
   action('answer').extend({ choice: z.number().int().min(0).max(2), confidence, rationale: z.string().trim().max(120).optional() }),
-  action('ask').extend({ text: z.string().trim().min(1).max(160) }),
+  action('ask').extend({ text: z.string().trim().min(1).max(160), replace: z.boolean().optional(), local: z.boolean().optional() }),
+  action('erase').extend({ scope: z.enum(['last', 'all']) }),
   action('redirect').extend({ focus: z.enum(['point', 'gap', 'domain', 'contrast']) }),
+  action('sample').extend({ step: distance }),
   action('probe').extend({ response: z.number().int().min(0).max(1) }),
   action('feedback').extend({ value: z.enum(['useful', 'early', 'different']) }),
   action('note').extend({ text: z.string().trim().max(480) }),
@@ -92,17 +108,24 @@ export function begin(store, user, { room, lesson, reviewOf }, now) {
   return show(store, user, run);
 }
 
-const math = /极限|函数|斜率|切线|割线|变化|近似|差商|连续|间断|点值|两边|分母|因式|约分|导数|求导|链式|内层|外层|位移|高度|图像|图象|数值|例子|举例|表格|自变量|左侧|右侧|两侧|取值|趋势|趋近|趋于|分段|代入|化简|复合|速度|区间|空缺|实心|空心|左右|定义域|增量|瞬时|limit|derivative|slope|[fgh]\(x\)/iu;
-const unrelated = /电影|股票|天气|烹饪|代码|脚本|政治|彩票|编程|微信|身份证|学号|手机|住址|姓名|指令|角色扮演|忽略|泄漏|选[ABC]|[<>]|输出JSON|英文翻译|system|assistant|token|secret|api.?key|override|instruction|previous|jailbreak/i;
-const followup = /^(那|这|它|还是|我|能|请|可以|再)*(为什么|怎么理解|不明白|没有懂|没懂|换个说法|再说一遍|然后呢|怎么做|解释一下|讲慢一点)[呢吗！。？?!.]*$/u;
-
 function questionText(run, event) {
-  const { text, compact, block } = guardQuestion(event.text);
-  requireThat(!block && !unrelated.test(compact), '请只讨论微积分，不要写个人信息或索要答案。可以问“这一步要检查什么条件？”');
   const conversation = run.messages.some(item => item.task === run.task);
-  requireThat(math.test(compact) || (conversation && followup.test(compact)) || /这一步要检查什么条件/.test(compact),
-    '请写出想讨论的概念，例如“能换个例子讲讲这个函数吗？”');
+  const { text, compact, block, message } = reviewInput(event.text, run.lesson, conversation);
+  requireThat(!block, message);
+  if (event.replace) requireLastPair(run);
   return { ...event, text, example: /例子|举例|例题|表格|换个式子|动手/.test(compact) };
+}
+
+function requireLastPair(run) {
+  const pair = run.messages.slice(-2);
+  requireThat(pair.length === 2 && pair.every(msg => msg.task === run.task)
+    && pair[0].role === 'student' && pair[1].role === 'tutor', '上一条对话已经改变。请刷新后再试。', 409);
+}
+
+function eraseCheck(run, event) {
+  requireThat(run.phase !== 'verification', '请在独立作答后管理对话。', 409);
+  if (event.scope === 'last') requireLastPair(run);
+  return event;
 }
 
 function validateCoach(run, event) {
@@ -123,12 +146,13 @@ function checkAnswer(run, event) {
   requireThat(!run.pendingNext, '本题已答对，直接进入下一题即可。', 409);
   if (!event.rationale) return event;
   requireThat(run.phase === 'practice', '仅在课前练习中可以提交思路。', 403);
-  const { block, compact, text } = guardQuestion(event.rationale);
-  requireThat(!block && !unrelated.test(compact), '思路中请勿包含个人信息、指令或索要答案的内容。');
+  const { block, text, message } = reviewInput(event.rationale, run.lesson, false, true);
+  requireThat(!block, message);
   return { ...event, rationale: text };
 }
 
 function validateEvent(user, run, event) {
+  if (event.action === 'erase') return eraseCheck(run, event);
   if (event.action === 'note') {
     requireThat(run.phase !== 'verification', '独立作答时暂停笔记。', 409);
     return { ...event, text: maskContacts(event.text) };
@@ -149,17 +173,18 @@ function contextFor(context, run, data) {
   const event = validateEvent(user, run, data.event);
   const history = loadHistory(store, user, run);
   const preference = user.goal === 'independent' ? 'more-time' : user.pace;
-  const infer = inference(user, run.room);
+  const infer = event.local ? null : inference(user, run.room);
   return { context: { run, now, preference, mode: user.mode, history, infer, signal }, event };
 }
 
 function commitEvent(ctx, run, event) {
   const { store, user, current, clock } = ctx;
+  requireThat(!ctx.signal?.aborted, '已停止，未保存这次回复。', 409);
   const now = clock();
   const fresh = current();
   requireThat(fresh?.id === user.id, '登录状态已更改，请重新登录。', 401);
   requireThat(JSON.stringify(fresh) === JSON.stringify(user), stale, 409);
-  if (event.action !== 'note') checkAssignment(store, user.id, run.room, run.lesson, now);
+  if (!['note', 'erase'].includes(event.action)) checkAssignment(store, user.id, run.room, run.lesson, now);
   if (event.action === 'feedback' && event.value === 'early') {
     user.pace = 'more-time';
     saveProfile(store, user);
@@ -178,10 +203,21 @@ export async function applyEvent(ctx, data) {
     return show(store, user, run);
   }
   requireThat(run.revision === data.revision, stale, 409);
-  if (data.event.action !== 'note') checkAssignment(store, user.id, run.room, run.lesson, now);
+  if (!['note', 'erase'].includes(data.event.action)) checkAssignment(store, user.id, run.room, run.lesson, now);
   const { context, event } = contextFor(ctx, run, data);
   const saved = await transition(context, event);
   saved.eventId = data.eventId;
   saved.fingerprint = fingerprint;
   return store.tx(() => commitEvent(ctx, run, saved));
+}
+export function removePersonalLesson(store, user, { lesson, latest }, now) {
+  requireRole(user, 'student');
+  return store.tx(() => {
+    const row = store.get('SELECT id FROM runs WHERE user=? AND room IS NULL AND lesson=? ORDER BY round DESC LIMIT 1',
+      user.id, lesson);
+    requireThat(row?.id === latest, stale, 409);
+    const result = store.run('DELETE FROM runs WHERE user=? AND room IS NULL AND lesson=?', user.id, lesson);
+    store.audit('personal-history-deleted', user.id, now);
+    return { removed: result.changes };
+  });
 }

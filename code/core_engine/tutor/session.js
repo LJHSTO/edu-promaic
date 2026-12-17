@@ -28,9 +28,9 @@ export function summaryOf(run) {
     pendingNext: run.pendingNext, rationaleChecks: starts.filter(item => item.receipt.reason.startsWith('RATIONALE')).length,
     wrong: wrong.length, patterns: [...new Set(wrong.map(item => item.pattern))],
     lastFocus: previous?.receipt.focus ?? null, uncertain: practice.some(item => item.confidence === 'low'),
-    help: any('deliver'), proactive: starts.length, invited: any('invite'), direct: starts.some(item => item.receipt.status === 'deliver'),
+    help: any('deliver') || any('measure'), proactive: starts.length, invited: any('invite'), direct: starts.some(item => item.receipt.status === 'deliver'),
     accepted: count('accept') + count('redirect'), redirected: count('redirect'), deferred: count('defer'),
-    paused: any('pause'), switched: any('switch'), withdrew: any('withdraw'), questions: count('ask'),
+    paused: any('pause'), switched: any('switch'), withdrew: any('withdraw'), questions: count('ask'), experiments: count('sample'),
     feedback: events.findLast(item => item.action === 'feedback')?.value ?? null
   };
 }
@@ -62,8 +62,8 @@ function advance(run, event) {
 }
 
 function addMessage(run, role, text, response = {}) {
-  const { model, source, tool } = response;
-  run.messages.push({ task: run.task, role, text, model, source, tool });
+  const { model, source, tool, fallback } = response;
+  run.messages.push({ task: run.task, role, text, model, source, tool, fallback });
 }
 
 function afterProbe(run, event, receipt, activity) {
@@ -77,10 +77,22 @@ function afterProbe(run, event, receipt, activity) {
   }
 }
 
+function sampleStatus(coach, activity) {
+  const step = coach?.activity?.id === 'sample' ? coach.step : 1;
+  return { status: 'deliver', focus: 'contrast', activity, step };
+}
+
 function afterTutor(input, output) {
   const { run, event, now } = input;
   const { receipt, activity, response } = output;
   event.receipt = receipt;
+  if (receipt.status === 'measure') {
+    run.coach = sampleStatus(run.coach, activity);
+    event.activity = activity.title + ' · 间隔 ' + activity.step;
+    event.hintLevel = 1;
+    run.lastHelp = now;
+    return;
+  }
   if (receipt.status === 'wait') {
     run.coach = null;
     return;
@@ -128,11 +140,23 @@ async function answer(input) {
   afterTutor(input, await runTutor(input));
 }
 
+function erase(run, scope) {
+  if (scope === 'last') run.messages.splice(-2);
+  else run.messages = [];
+  run.coach = null;
+  run.feedback = null;
+  run.notice = '对话已移除。已提交的作答和帮助次数仍然保留。';
+}
+
 export async function transition(context, data) {
   const { run, now } = context;
   const event = { ...data, at: now, task: run.task, phase: run.phase };
   const input = { ...context, event, unit: courseFor(run) };
+  if (data.replace) run.messages.splice(-2);
   switch (data.action) {
+    case 'erase':
+      erase(run, event.scope);
+      break;
     case 'answer':
       await answer(input);
       break;
@@ -188,6 +212,19 @@ export function timeline(run) {
   return run.events.filter(event => event.action !== 'note').map(publicEvent);
 }
 
+function observedChoices(run, unit) {
+  if (run.phase !== 'practice') return [];
+  const attempts = run.events.filter(item => item.action === 'answer' && item.task === run.task);
+  if (!attempts.length) return [];
+  const prediction = run.events.find(item => item.action === 'predict');
+  const choices = attempts.slice(-3);
+  if (run.task === 1 && prediction && choices.length < 3) choices.unshift(prediction);
+  return choices.map(item => ({
+    label: item.action === 'predict' ? '原先预测' : '练习选择',
+    text: unit.questions[item.task].options[item.choice]
+  }));
+}
+
 export function present(run, user) {
   const unit = courseFor(run);
   const { title, aim, instrument, reading, patterns, source, version } = unit;
@@ -198,6 +235,7 @@ export function present(run, user) {
   return {
     summary: summaryOf(run), version, title, aim, instrument, reading, source, patterns,
     question: complete ? null : { text, options }, notice: run.notice, messages,
+    observations: visible ? observedChoices(run, unit) : [],
     coach: visible ? run.coach : null, feedback: run.feedback, note: run.note,
     review: complete ? report(run, unit) : null, log: complete ? timeline(run) : null
   };

@@ -9,7 +9,7 @@ import { sessionLifetime, idleLimit } from './accounts.js';
 import { AppError, openPlatform, requireThat } from './store.js';
 
 const ui = new URL('../../frontend/', import.meta.url);
-const scripts = ['app', 'ui', 'auth', 'student', 'teacher', 'study', 'graph', 'coach', 'trace'];
+const scripts = ['app', 'ui', 'auth', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation'];
 const assets = new Map([
   ['/', 'platform/index.html'], ['/app.css', 'platform/app.css'], ['/mark.svg', 'platform/mark.svg'],
   ...scripts.map(name => ['/' + name + '.js', 'platform/' + name + '.js']),

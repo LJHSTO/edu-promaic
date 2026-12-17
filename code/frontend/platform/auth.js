@@ -1,4 +1,6 @@
 import { api, box, button, by, check, details, download, form, groupCode, h, input, label, p, selection, showDialog, submit, title } from './ui.js';
+import { questionField, starterQuestions, validate } from './conversation.js';
+import { citation } from './trace.js';
 import { graph } from './graph.js';
 
 const names = { login: '登录', student: '学生注册', teacher: '教师注册', recover: '找回账号' };
@@ -17,7 +19,7 @@ export function privacy() {
     p('开启在线讲解后，系统将本题题干、课包片段、相关学习摘要、主动填写的解题思路、提问和本题最近四条对话交给 DeepSeek 推理。教师备课仅发送班级汇总和课程材料。账号、邀请码、笔记和教师留言不发给模型。'),
     p('停用在线讲解后，仍可使用课包和互动检查。关闭跨课记忆会停止依据旧记录推荐复习，已有记录继续保留。'),
     title('保存与管理', 3),
-    p('记录在服务器加密保存，供你换设备继续。用恢复码重设密码会退出所有旧设备。请妥善保管恢复码，在公用设备上用完请退出。'));
+    p('学习内容在服务器加密保存，供你换设备继续。班级作答和反馈持续保留。自学记录可以在首页的学习记录里删除。对话在你撤回或清空前保留，选填思路只保留判断类别。连续两小时未操作会退出登录。用恢复码重设密码会退出所有旧设备。请妥善保管恢复码，在公用设备上用完请退出。'));
 }
 
 function inferenceOption(app, value, teacher) {
@@ -58,6 +60,24 @@ function accessForm(app, screen, changeTab) {
       button('隐私与记录', privacy, 'plain')));
 }
 
+function openCourse() {
+  const hint = '点值和极限有什么区别？';
+  const { prompt, count } = questionField(hint);
+  const output = box('open-result');
+  output.setAttribute('aria-live', 'polite');
+  const warning = h('div', { class: 'question-alert', role: 'alert', hidden: true });
+  const context = { messages: [], summary: { lesson: 'limits' } };
+  const question = form(async data => {
+    output.replaceChildren();
+    if (!validate(data.text, context, warning)) return;
+    warning.hidden = true;
+    const response = await api('/course/question', data);
+    output.replaceChildren(p(response.text), citation(response.source));
+  }, starterQuestions('limits', prompt, hint), prompt, warning,
+  box('row apart', count, submit('发送 ↑')), output);
+  showDialog('先问知点 · 函数值与极限', p('这里可以直接查第一课的材料。每次只看当前问题，不保存对话。登录后可使用六节课、主动检查和学习记录。'), question);
+}
+
 export function landing(app) {
   const surface = box('signin');
   function tab(name) {
@@ -72,7 +92,8 @@ export function landing(app) {
       p('微积分  /  翻转课堂', 'kicker'),
       title('只改一个点，', 1), h('div', { class: 'hero-line' }, '极限会变吗？'),
       p('拖动滑块看看。知点会结合你的预测和下一步作答，决定何时帮你核对思路。', 'lead'),
-      graph('point', { brief: true, className: 'landing-graph' })
+      graph('point', { brief: true, className: 'landing-graph' }),
+      button('直接问知点 · 免登录  ↗', openCourse, 'outline-light quick')
     ), surface);
 }
 
@@ -109,7 +130,9 @@ export function settings(app) {
     by('modal').close();
     await app.refresh();
   };
-  showDialog(teacher ? '账号设置' : '学伴设置', form(save, prefs, inferenceOption(app, user.allowInference, teacher), submit('保存设置')),
+  const reset = () => save({ mode: 'auto', pace: 'normal', goal: 'course', memory: true, allowInference: false });
+  showDialog(teacher ? '账号设置' : '学伴设置', form(save, prefs, inferenceOption(app, user.allowInference, teacher),
+    box('row', submit('保存设置'), !teacher && button('恢复默认设置', reset, 'secondary'))),
     details('账号与安全 · ' + devices + ' 个有效会话', passwordForm(user.handle), button('退出全部设备', () => app.logout(true), 'plain danger')),
     button('隐私与记录', privacy, 'plain'));
 }

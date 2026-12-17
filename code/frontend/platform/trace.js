@@ -17,18 +17,18 @@ const labels = {
   LEARNER_CORRECTION: '根据学生的纠正换了检查内容。', REQUESTED_HELP: '根据学生的请求提供帮助。'
 };
 const actions = {
-  continue: '继续下一题', predict: '初始预测', redirect: '学生纠正判断', probe: '小检查', feedback: '帮助反馈',
+  sample: '数值实验', erase: '学生整理了对话', continue: '继续下一题', predict: '初始预测', redirect: '学生纠正判断', probe: '小检查', feedback: '帮助反馈',
   defer: '学生暂缓', accept: '学生接受邀请', ask: '学生提问', next: '请求小检查', dismiss: '结束帮助'
 };
 const outcomes = {
-  wait: '继续等待', invite: '先征求同意', deliver: '提供帮助', switch: '换个方法', withdraw: '收起引导', pause: '停在这一步'
+  measure: '重算数表', wait: '继续等待', invite: '先征求同意', deliver: '提供帮助', switch: '换个方法', withdraw: '收起引导', pause: '停在这一步'
 };
 const feedback = { useful: '有帮助', early: '提醒太早', different: '需要换个说法' };
 
 export function reason(receipt, patterns) {
   const why = labels[receipt?.reason] ?? '';
   if (!['CROSS_TASK_MATCH', 'REPEATED_PATTERN', 'PRIOR_REVIEW', 'RATIONALE_CONFLICT', 'RATIONALE_MATCH'].includes(receipt?.reason)) return why;
-  return why + '你是不是' + patterns[receipt.focus === 'gap' ? 1 : 0] + '了？';
+  return why + '可以先检查一下有没有“' + patterns[receipt.focus === 'gap' ? 1 : 0] + '”的情况。';
 }
 
 export function citation(source) {

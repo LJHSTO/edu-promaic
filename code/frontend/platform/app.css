@@ -401,3 +401,25 @@ dialog details button {margin-top:12px}
 .fraction {display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .14em;font-family:Charter,Georgia,serif;font-weight:500;line-height:1.3;letter-spacing:.02em}
 .fraction span:first-child {border-bottom:1.3px solid currentColor;padding:0 .2em .12em}
 .fraction span:last-child {padding:.1em .2em 0}
+.conversation-actions {display:flex;align-items:center;flex-wrap:wrap;gap:2px;margin-bottom:10px}
+.conversation-actions button {font-size:.85rem;padding:5px 8px}
+.question-alert {border-radius:10px;background:#fff6db;border-left:4px solid #bc7616;color:#69440d;padding:12px 14px;font-size:.94rem}
+.question-alert[data-type=risk],.question-alert[data-type=network] {background:#fff0e8;color:#7f321b;border-color:#bb4923}
+.question-alert[data-type=missing] {background:#eef4f9;color:#254d66;border-color:#357696}
+.waiting {position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:110;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--pine);color:white;padding:9px 11px 9px 19px;width:max-content;max-width:min(95vw,560px);border-radius:14px;box-shadow:0 10px 20px #163a2e19}
+.waiting button {flex-shrink:0}
+.starters {display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.starters button {text-align:left;font-size:.84rem;font-weight:500;min-height:34px;background:#f0f5ef;color:#235d4c;padding:5px 10px}
+.starters button:hover {background:#def0df}
+.open-result:empty {display:none}
+.open-result details {margin-top:12px}
+.quick {align-self:flex-start;padding:7px 14px;min-height:36px;margin-top:19px;font-size:.9rem}
+.question-alert button,.question-alert p {margin-top:7px}
+@media (max-width:680px) {.quick {margin:10px 0 4px;font-size:.84rem;padding:5px 12px}}
+.observations {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(107px,100%),1fr));border:1px solid #cfe2d0;border-radius:12px;overflow:hidden;background:white}
+.observation {display:grid;gap:3px;padding:10px 14px;align-content:start}
+.observation + .observation {border-left:1px solid #dce7db}
+.observation strong {font-size:1.03rem;color:var(--pine)}
+.sample-step {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.sample-step button[aria-pressed=true] {background:var(--pine);color:#fff;cursor:default;opacity:1}
+.sample-step .quiet {font-size:.86rem;padding:5px 7px;min-height:37px}

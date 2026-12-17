@@ -304,3 +304,60 @@ test('IT-P09 子目录、HTTPS 网关、Cookie 范围、跨站请求和静态文
   assert.match(res.cookies[0], /^__Secure-edu-session-promaic=.*Path=\/promaic\/;.*HttpOnly.*SameSite=Lax.*Secure/);
   assert.equal((await res.json()).token, undefined);
 });
+test('IT-P10 免登录只允许课包，长度 0、160、161 与越界请求，问答撤回不影响作答', async t => {
+  const { send, run, student, act, answer } = await course(t, { infer: () => assert.fail('不应调用在线模型') });
+  const question = n => send('/course/question', { text: '极限'.padEnd(n, '？') });
+  await denied(send('/course/question', { text: '' }), 400);
+  assert.equal((await question(160)).model, null);
+  await denied(question(161), 400);
+  const response = await send('/course/question', { text: '点值和函数极限怎么区分？' });
+  assert.match(response.source.id, /^limits-/);
+  await denied(send('/course/question', { text: '我该吃药吗' }), 400);
+  await answer(1);
+  await denied(act('sample', { step: 0 }), 400);
+  await denied(act('ask', { text: '导数和极限' }), 400);
+  await act('ask', { text: '点值是什么' });
+  await act('ask', { text: '极限怎么理解', replace: true });
+  const current = await student('study/read', { run });
+  assert.equal(current.messages.length, 2);
+  assert.doesNotMatch(JSON.stringify(current.messages), /点值是什么/);
+  const erased = await act('erase', { scope: 'last' });
+  assert.equal(erased.messages.length, 0);
+  assert.equal(erased.summary.task, 1);
+  await denied(act('erase', { scope: 'last' }), 409);
+  await act('ask', { text: '换一组数看看', local: true });
+  const result = await act('erase', { scope: 'all' });
+  assert.equal(result.messages.length, 0);
+});
+
+test('IT-P11 停止在途讲解，其他账号不能取消，过期响应不入库', async t => {
+  let started;
+  const ready = new Promise(resolve => { started = resolve; });
+  const infer = (_, signal) => new Promise((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('cancelled')), { once: true });
+    started();
+  });
+  const { student, teacher, run, answer } = await course(t, { infer });
+  await student('settings', useModel);
+  await answer(0);
+  const data = { run, eventId: randomUUID() };
+  const request = student('study/submit', { ...data, revision: 1, event: { action: 'ask', text: '极限怎么理解' } });
+  await ready;
+  assert.equal((await teacher('study/cancel', data)).cancelled, false);
+  assert.equal((await student('study/cancel', data)).cancelled, true);
+  await denied(request, 409);
+  const current = await student('study/read', { run });
+  assert.deepEqual(current.messages, []);
+  assert.equal(current.summary.revision, 1);
+});
+test('IT-P12 自学历史只能删除本人选中的课程，不改变同名班级任务', async t => {
+  const { data, add, student, run } = await course(t);
+  const other = await add('peerx');
+  const row = await student('study/start', { lesson: data.lesson, room: null });
+  const payload = { lesson: data.lesson, latest: row.summary.id };
+  await denied(other('study/personal/delete', payload), 409);
+  await denied(student('study/personal/delete', { ...payload, latest: run }), 409);
+  assert.equal((await student('study/personal/delete', payload)).removed, 1);
+  await denied(student('study/read', { run: row.summary.id }), 404);
+  assert.equal((await student('study/read', { run })).summary.id, run);
+});

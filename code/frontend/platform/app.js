@@ -2,6 +2,7 @@ import { api, box, button, by, logo, notify, p, perform } from './ui.js';
 import { landing, privacy, settings } from './auth.js';
 import { studentView } from './student.js';
 import { teacherView, initTeacher } from './teacher.js';
+import { stopping } from './conversation.js';
 import { studyView } from './study.js';
 
 const app = {
@@ -83,6 +84,7 @@ async function start(lesson, room, reviewOf) {
 
 function refocus(next, action, changed) {
   if (changed) return window.scrollTo(0, 0);
+  if (action === 'erase') return notify('对话已移除。');
   if (action === 'note') return notify('私人笔记已保存');
   const toCoach = next.coach && ['deliver', 'switch', 'invite'].includes(next.coach.status);
   const focus = toCoach ? by('coach') : document.querySelector('.question');
@@ -92,18 +94,25 @@ function refocus(next, action, changed) {
   if (toCoach) focus.focus({ preventScroll: true });
 }
 
+async function submitEvent(data) {
+  const end = stopping(data);
+  try {
+    return await api('/study/submit', data);
+  } catch (error) {
+    if (error.message.startsWith('已停止')) return notify(error.message);
+    if (error.status === 409) await refresh();
+    throw error;
+  } finally {
+    end();
+  }
+}
+
 async function send(run, event) {
   const { id, revision } = run.summary;
   const data = { run: id, revision, event, eventId: crypto.randomUUID() };
   const selected = document.querySelector('[name="choice"]:checked')?.value;
-  let next;
-  try {
-    next = await api('/study/submit', data);
-  } catch (error) {
-    if (error.status === 409) await refresh();
-    throw error;
-  }
-  if (app.current !== id) return;
+  const next = await submitEvent(data);
+  if (!next || app.current !== id) return;
   if (next.summary.result || event.action === 'feedback') app.state = await api('/state');
   const changed = run.summary.task !== next.summary.task || run.summary.phase !== next.summary.phase;
   show(next, changed || event.action === 'answer' ? null : selected);

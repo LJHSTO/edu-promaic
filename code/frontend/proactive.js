@@ -272,4 +272,10 @@ export function bindPreview(api) {
   byId('retryPreview').onclick = simulate;
   for (const key of fieldIds) byId(key).onchange = simulate;
   for (const button of byId('previewPresets').children) button.onclick = () => preset(button.dataset.example);
+  return (prediction, choices) => {
+    const values = [prediction, ...choices];
+    fieldIds.forEach((key, index) => { byId(key).value = values[index] ?? ''; });
+    dialog.showModal();
+    return simulate();
+  };
 }

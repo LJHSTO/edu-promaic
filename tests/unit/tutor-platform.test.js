@@ -202,3 +202,59 @@ test('UT-P09 先修与复习计划尊重记忆开关，已截止的班级不会�
   await next.answer(1);
   assert.equal(next.run.result.firstPass, true);
 });
+test('UT-P10 六节课的工具按四档间隔重算，差商不除以零，改间隔不会越过检查步骤', async () => {
+  const expected = {
+    limits: [7.999, 2, 8.001], sides: [1.999, 6, 5.999], continuity: [3.999, 1, 4.001],
+    derivative: [5.999, '无定义', 6.001], tangent: [0.000001, 0, 0.000001], chain: [-0.006, 0, 0.006]
+  };
+  for (const [lesson, last] of Object.entries(expected)) {
+    const { run, act, answer } = fixture({ lesson });
+    await answer(0);
+    for (const step of [1, 0.1, 0.01, 0.001]) {
+      const row = await act('sample', { step });
+      assert.ok(row.receipt.steps.includes('sample_neighborhood'));
+      assert.equal(run.coach.step, 1);
+      assert.equal(run.coach.activity.step, step);
+      assert.ok(!Object.hasOwn(run.coach.activity, 'correct'));
+    }
+    assert.deepEqual(run.coach.activity.table.rows.at(-1).slice(1), last);
+    const wrong = ['limits', 'continuity', 'tangent'].includes(lesson) ? 0 : 1;
+    await act('probe', { response: wrong });
+    assert.equal(run.coach.status, 'switch');
+    await act('sample', { step: 0.1 });
+    await act('probe', { response: 1 - wrong });
+    assert.equal(run.coach.status, 'withdraw');
+    assert.equal(summaryOf(run).proactive, 0);
+  }
+});
+
+test('UT-P11 在线选工具或明确请求表格时执行计算，生成失败不会丢掉数表', async () => {
+  const { ctx, run, act, answer } = fixture();
+  await answer(1);
+  ctx.infer = async request => {
+    assert.ok(request.choices.includes('sample'));
+    return { tool: 'sample', source: request.sources[0].id, model: 'example', message: '看两边的数值变化。' };
+  };
+  await act('next');
+  assert.equal(run.coach.activity.id, 'sample');
+  assert.equal(run.messages.at(-1).model, 'example');
+  ctx.infer = async () => { throw new Error('scope'); };
+  await act('ask', { text: '能用一张表格解释吗？', example: true });
+  assert.equal(run.coach.activity.id, 'sample');
+  assert.equal(run.messages.at(-1).fallback, 'check');
+});
+
+test('UT-P12 学习计划区分临近截止、未完成、复习目标和已完成的先修课', () => {
+  const { run } = fixture();
+  const row = { ...summaryOf(run), updated: now };
+  const room = { id: 'r', assignments: [{ lesson: 'chain', due: now + 300_000 }] };
+  const earlier = { ...row, lesson: 'derivative', result: { firstPass: false, reviewAt: now } };
+  const user = { ...student, goal: 'review' };
+  assert.equal(studyPlan([earlier], [room], user, now).recommendation.lesson, 'chain');
+  assert.equal(studyPlan([earlier, row], [room], user, now).recommendation.lesson, 'limits');
+  assert.equal(studyPlan([{ ...row, phase: 'verification' }], [], student, now).recommendation.run.id, row.id);
+  assert.equal(studyPlan([earlier], [], user, now).recommendation.lesson, 'derivative');
+  const neverDue = catalog.map(unit => ({ ...row, lesson: unit.id, result: { firstPass: true, reviewAt: now + day } }));
+  assert.equal(studyPlan(neverDue, [], student, now).recommendation, null);
+  assert.equal(studyPlan(neverDue, [], student, now + day).review, 6);
+});

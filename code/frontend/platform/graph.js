@@ -42,6 +42,17 @@ function point(root, value) {
   return value === 3 ? '实心点和空心点现在重合。' : '实心点表示单独给出的取值。';
 }
 
+function hole(root) {
+  const { line, dot, text } = plane(root, 0, 7.5, 12);
+  line(4, 0, 4, 8, 'guide');
+  line(0, 4, 7.5, 11.5);
+  dot(4, 8, 'hole');
+  text(4, 0, '4', -5, 18);
+  text(4, 8, 't = 4 处没有定义', -138, -20);
+  root.querySelectorAll('text')[0].textContent = 't';
+  return '直线中间一个点没有定义。';
+}
+
 function sides(root, value) {
   const { line, dot, text } = plane(root, -1, 3.5, 6);
   line(1, 0, 1, 5.6, 'guide');
@@ -95,7 +106,7 @@ const plots = {
   secant: ['调整间距 h', -14, 14, 10, (root, value) => rates(root, value, false)],
   tangent: ['沿切线移动', -10, 10, 1, (root, value) => rates(root, value, true)],
   chain: ['改变输入增量', 1, 8, 1, chain],
-  hole: ['图像只有一个空缺', 0, 1, 0, root => point(root, null)]
+  hole: ['图像只有一个空缺', 0, 1, 0, hole]
 };
 
 export function graph(kind, options = {}) {

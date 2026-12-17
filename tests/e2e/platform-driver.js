@@ -100,6 +100,13 @@ export async function teacherReport(page, take) {
   assert.match(log, /换个方法/);
   assert.doesNotMatch(log, /为什么要先排除分母/);
   await take(page, 'trace');
+  await press(page, '用这组选择做对照 ↗');
+  await page.locator('.simulation-row').first().waitFor();
+  assert.equal(await page.inputValue('#prior'), 'point');
+  assert.match(await page.innerText('#previewResult'), /先征求同意/);
+  await page.selectOption('#prior', 'stable');
+  await page.locator('#previewResult').getByText('继续等待').waitFor();
+  await press(page, '关闭', page.locator('#previewDialog'));
   await page.fill('#modal textarea', '上课时，请用自己的话解释为什么只改一个点不会改变极限。');
   await press(page, '保存反馈');
   await press(page, '关闭', page.locator('#modal'));

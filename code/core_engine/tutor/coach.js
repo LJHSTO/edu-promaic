@@ -5,6 +5,7 @@ import { ActiveDecisionEngine } from '../decision_engine.js';
 import { adaptDecision, collectEvidence } from '../learning_agent/diagnosis.js';
 import { buildProbe, evaluateProbe } from '../learning_agent/probes.js';
 import { compareRationale, inspectReasoning } from './rationale.js';
+import { sampleTool, experimentAnswer } from './experiments.js';
 import { lessonById } from './curriculum.js';
 
 const engine = new ActiveDecisionEngine();
@@ -74,8 +75,13 @@ function decide(input, observation) {
   const denied = restriction(run, mode, event);
   if (denied) return { status: 'wait', reason: denied };
   if (event.action === 'answer') return timeDecision(input, observation);
+  if (event.action === 'sample') return { status: 'measure', focus: 'contrast' };
   if (event.action === 'probe') return { status: 'recheck' };
   if (!allowedActions.has(event.action)) return { status: 'wait', reason: 'UNSUPPORTED' };
+  return manualDecision(run, event);
+}
+
+function manualDecision(run, event) {
   const focus = event.focus ?? run.coach?.focus ?? run.lastPattern ?? 'point';
   const reason = event.action === 'redirect' ? 'LEARNER_CORRECTION' : 'REQUESTED_HELP';
   return { status: 'deliver', reason, focus, level: Math.min(run.level + 1, 5) };
@@ -118,8 +124,11 @@ async function retrieve({ input, decision }) {
 
 function candidates(unit, decision, event) {
   const primary = decision.focus;
-  if (event.action === 'ask') return event.example ? [primary, 'contrast', 'explain'] : ['explain'];
-  if (event.action === 'next') return [primary, 'contrast'];
+  if (event.action === 'ask') {
+    if (/表格|数表|一组数|取样|采样|数值|缩小间隔/u.test(event.text)) return ['sample'];
+    return event.example ? [primary, 'sample', 'explain'] : ['explain'];
+  }
+  if (event.action === 'next') return [primary, 'sample', 'contrast'];
   if (event.action === 'accept') return [primary];
   if (unit.id === 'limits') return [primary];
   if (event.action === 'redirect') return [primary];
@@ -133,19 +142,26 @@ function availableTools(unit) {
     domain: '对比 t 取 3.9、4、4.1 时原式和约分式的数值',
     contrast: '比较中间空缺和两侧靠近的高度'
   } : Object.fromEntries(['point', 'gap', 'contrast'].map((key, i) => [key, unit.activities[i].text]));
-  return { ...descriptions, explain: '根据材料解释一步' };
+  return { ...descriptions, sample: '用独立算例计算左右两侧的数值表，可调整间隔，表格由程序生成', explain: '根据材料解释一步' };
 }
 
 function modelRequest({ input, decision, sources }, choices) {
   const { run, unit, event, history } = input;
   const previous = run.messages.filter(item => item.task === run.task).slice(-4).map(({ role, text }) => ({ role, text }));
   return {
-    mode: event.action === 'ask' ? 'explain' : 'activity', lesson: unit.title, goal: unit.aim, stage: 'practice', problem: event.action === 'ask' ? unit.questions[run.task].text : undefined,
+    mode: event.action === 'ask' && choices.includes('explain') ? 'explain' : 'activity', lesson: unit.title, goal: unit.aim, stage: 'practice', problem: event.action === 'ask' ? unit.questions[run.task].text : undefined,
     observation: event.action === 'ask' ? '学生主动提问' : subject(unit, decision.focus),
-    history, level: decision.level, previous, question: event.text ?? '帮我检查一步。',
+    history, level: decision.level, previous, rephrase: Boolean(event.replace), question: event.text ?? '帮我检查一步。',
     sources: sources.map(({ id, label, text }) => ({ id, label, text })), choices,
-    tools: availableTools(unit)
+    tools: Object.fromEntries(Object.entries(availableTools(unit)).filter(([key]) => choices.includes(key)))
   };
+}
+
+function fallbackType(error) {
+  if (error.status === 429) return 'quota';
+  if (['scope', 'boundary', 'invalid', 'unfinished'].includes(error.message)) return 'check';
+  if (error.name === 'TimeoutError') return 'slow';
+  return 'unavailable';
 }
 
 function leaksResult(message, question) {
@@ -157,12 +173,17 @@ function leaksResult(message, question) {
   return message.includes(solution) && /所以|应当选|结论|因此|本题|原题/.test(message);
 }
 
+function courseQuestion(source, event, sources) {
+  if (event.replace && sources.length > 1) return source.text + ' 再想一想。' + sources[1].text;
+  return source.text + ' 你可以用这个条件先检查自己的第一步。';
+}
+
 async function plan(state) {
   const { input, decision, sources } = state;
   const { run, event, unit, infer, signal } = input;
   const choices = candidates(unit, decision, event);
   const source = sources[0];
-  const defaultText = choices[0] === 'explain' ? source.text + ' 你可以用这个条件先检查自己的第一步。' : source.text;
+  const defaultText = choices[0] === 'explain' ? courseQuestion(source, event, sources) : source.text;
   const fallback = { text: defaultText, tool: choices[0], source, model: null };
   if (!infer) return { response: fallback, steps: ['course-only'] };
   try {
@@ -171,8 +192,8 @@ async function plan(state) {
     if (!matched || !choices.includes(result.tool) || leaksResult(result.message, unit.questions[run.task])) throw new Error('invalid');
     const response = { text: result.message, tool: result.tool, source: matched, model: result.model };
     return { response, steps: ['model-plan', 'validate'] };
-  } catch {
-    return { response: fallback, steps: ['model-plan', 'course-fallback'] };
+  } catch (error) {
+    return { response: { ...fallback, fallback: fallbackType(error) }, steps: ['model-plan', 'course-fallback'] };
   }
 }
 
@@ -182,7 +203,14 @@ function genericTask(unit, focus) {
   return { id: String(index), title, prompt: text, choices: options, table };
 }
 
+async function measure({ input }) {
+  const step = input.event.step ?? 0.1;
+  const activity = await sampleTool.invoke({ lesson: input.unit.id, step });
+  return { activity, steps: [sampleTool.name] };
+}
+
 async function execute({ input, response }) {
+  if (response.tool === 'sample') return measure({ input });
   if (response.tool === 'explain') return { steps: ['explain'] };
   const { unit } = input;
   if (unit.id === 'limits') {
@@ -192,9 +220,17 @@ async function execute({ input, response }) {
   return { activity: genericTask(unit, response.tool), steps: ['check-' + unit.id + '-' + response.tool] };
 }
 
+async function checkSample(unit, event, step) {
+  if (experimentAnswer(unit.id, event.response)) return { decision: { status: 'withdraw' }, steps: ['recheck', 'withdraw'] };
+  if (step >= 2) return { decision: { status: 'pause' }, steps: ['recheck', 'pause'] };
+  const next = unit.id === 'limits' ? (await buildProbe('point')).task : genericTask(unit, 'point');
+  return { decision: { status: 'switch' }, activity: next, steps: ['recheck', 'switch'] };
+}
+
 async function recheck({ input }) {
   const { unit, run, event } = input;
   const { activity, step } = run.coach;
+  if (activity.id === 'sample') return checkSample(unit, event, step);
   if (unit.id === 'limits') {
     const result = await evaluateProbe(activity, event.response, step);
     return { decision: { status: result.status }, activity: result.next?.task, steps: ['recheck', result.next?.tool ?? result.status] };
@@ -214,11 +250,12 @@ const graph = new StateGraph(schema)
   .addNode('plan', plan)
   .addNode('execute', execute)
   .addNode('probe', recheck)
+  .addNode('measure', measure)
   .addEdge(START, 'understand').addEdge('understand', 'observe')
-  .addConditionalEdges('observe', ({ decision }) => ({ deliver: 'retrieve', recheck: 'probe' })[decision.status] ?? END)
+  .addConditionalEdges('observe', ({ decision }) => ({ deliver: 'retrieve', recheck: 'probe', measure: 'measure' })[decision.status] ?? END)
   .addEdge('retrieve', 'plan')
   .addEdge('plan', 'execute')
-  .addEdge('probe', END).addEdge('execute', END).compile();
+  .addEdge('measure', END).addEdge('probe', END).addEdge('execute', END).compile();
 
 export async function runTutor(input) {
   const { decision, activity, response, steps } = await graph.invoke({ input }, { recursionLimit: 8 });

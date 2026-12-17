@@ -8,7 +8,7 @@ import * as study from './study.js';
 import * as teaching from './teaching.js';
 
 const noArgs = z.strictObject({});
-const publicRoutes = new Set(['/register', '/login', '/recover', '/state']);
+const publicRoutes = new Set(['/register', '/login', '/recover', '/state', '/course/question']);
 
 function updateSettings({ store, user, now }, values) {
   accounts.saveProfile(store, { ...user, ...values });
@@ -37,6 +37,7 @@ function handler(fn) {
 
 const routes = new Map([
   ['/state', [noArgs, state]],
+  ['/course/question', [study.openQuestion, study.courseQuestion]],
   ['/register', [accounts.signUp, (ctx, data) => accounts.register(ctx.store, data, rooms.addMember, ctx.now)]],
   ['/recover', [accounts.recovery, (ctx, data) => accounts.recover(ctx.store, data, ctx.now)]],
   ['/login', [accounts.login, (ctx, data) => accounts.signIn(ctx.store, data, ctx.now)]],
@@ -49,7 +50,9 @@ const routes = new Map([
   ['/rooms/invite', [rooms.roomInvite, handler(rooms.changeInvite)]],
   ['/rooms/assign', [rooms.assignment, handler(rooms.setAssignment)]],
   ['/study/start', [study.start, handler(study.begin)]],
+  ['/study/personal/delete', [z.strictObject({ lesson: rooms.courseId, latest: accounts.id }), handler(study.removePersonalLesson)]],
   ['/study/read', [study.byRun, handler(study.resume)]],
+  ['/study/cancel', [study.byRun.extend({ eventId: accounts.id }), cancel]],
   ['/study/submit', [study.submit, study.applyEvent]],
   ['/teacher/overview', [rooms.selectTask, handler(teaching.classOverview)]],
   ['/teacher/preview', [inputSchema, preview]],
@@ -100,25 +103,40 @@ function limit(ctx, path) {
   consume(store, scope, user ? 180 : 300, 60_000, now);
 }
 
+function cancel({ locks, user }, { run, eventId }) {
+  const lock = locks.get(user.id + '/' + run);
+  if (!lock || lock.eventId !== eventId || !lock.cancellable) return { cancelled: false };
+  lock.controller.abort();
+  return { cancelled: true };
+}
+
+async function locked(run, ctx, input) {
+  const { user, signal, locks } = ctx;
+  const key = user.id + '/' + input.run;
+  requireThat(!locks.has(key), '上一条学习操作还在处理中，请稍后再试。', 409);
+  const controller = new AbortController();
+  const cancellable = ['ask', 'next', 'accept', 'redirect'].includes(input.event.action);
+  locks.set(key, { controller, eventId: input.eventId, cancellable });
+  ctx.signal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
+  try {
+    return await run(ctx, input);
+  } finally {
+    locks.delete(key);
+  }
+}
+
 export function createService({ store, infer, clock = Date.now, daily = 600 }) {
   const inference = provider(store, infer, clock, daily);
-  const locks = new Set();
+  const locks = new Map();
   async function invoke(path, data, token, signal) {
     const current = () => accounts.sessionAccount(store, token, clock());
     const user = current();
     requireThat(user || publicRoutes.has(path), '登录已过期，请重新登录。', 401);
-    const ctx = { user, current, inference, store, token, clock, now: clock(), signal, connected: Boolean(infer) };
+    const ctx = { locks, user, current, inference, store, token, clock, now: clock(), signal, connected: Boolean(infer) };
     limit(ctx, path);
     const { run, input } = parse(path, data);
     if (path !== '/study/submit') return run(ctx, input);
-    const key = user.id + '/' + input.run;
-    requireThat(!locks.has(key), '上一条学习操作还在处理中，请稍后再试。', 409);
-    locks.add(key);
-    try {
-      return await run(ctx, input);
-    } finally {
-      locks.delete(key);
-    }
+    return locked(run, ctx, input);
   }
   return invoke;
 }

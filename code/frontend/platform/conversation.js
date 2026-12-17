@@ -1,0 +1,146 @@
+import { api, box, button, by, form, h, notify, p, showDialog, submit, title } from './ui.js';
+import { maskContacts, reviewInput } from './guardrails.js';
+
+function showReason(element, block, message) {
+  const label = {
+    risk: '风险提醒', private: '隐私保护', restricted: '请换一种问法',
+    length: '检查字数', missing: '本课暂未收录'
+  }[block] ?? '发送失败';
+  element.hidden = false;
+  element.dataset.type = block;
+  const icon = block === 'missing' ? 'ⓘ' : '⚠';
+  element.replaceChildren(h('strong', {}, icon + ' ' + label), p(message));
+}
+
+export function validate(text, run, message, reasoning = false) {
+  const result = reviewInput(text, run.summary.lesson, run.messages.length > 0, reasoning);
+  if (!result.block) return true;
+  showReason(message, result.block, result.message);
+  if (result.block === 'private') {
+    const field = message.closest('form')?.querySelector(reasoning ? '[name=rationale]' : '[name=text]');
+    if (field) message.append(button('移除个人信息', () => {
+      const safe = maskContacts(text);
+      field.value = safe !== text.normalize('NFKC') ? safe : '';
+      message.hidden = true;
+      field.focus();
+    }, 'secondary'));
+  }
+  return false;
+}
+
+export function eraseDialog(act, scope) {
+  const last = scope === 'last';
+  const name = last ? '撤回上一条提问' : '清空本轮对话';
+  showDialog(name, p(last ? '将同时删除上一条提问和回复。已经提交的作答不变。' :
+    '将清除本轮所有问答并收起引导，其他设备同步生效。作答、帮助次数和教师留言保留。'),
+  box('row', button('取消', () => by('modal').close(), 'secondary', { autofocus: true }),
+    button('确认' + name, async () => {
+      by('modal').close();
+      await act({ action: 'erase', scope });
+    }, 'plain danger')));
+}
+
+function controls(run, act, prompt, edit) {
+  if (!run.messages.length) return null;
+  const last = run.messages.at(-2);
+  const pair = last?.role === 'student' && run.messages.at(-1).role === 'tutor';
+  function revise() {
+    prompt.value = last.text;
+    prompt.dispatchEvent(new Event('input'));
+    prompt.focus();
+    edit.hidden = false;
+  }
+  return box('conversation-actions', pair && [
+    button('编辑', revise, 'quiet'), button('重新讲解', () => act({ action: 'ask', text: last.text, replace: true }), 'quiet'),
+    button('撤回', () => eraseDialog(act, 'last'), 'quiet')
+  ], button('清空对话', () => eraseDialog(act, 'all'), 'quiet'));
+}
+
+function enterToSend(e) {
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+  e.preventDefault();
+  e.target.form.requestSubmit(e.target.form.querySelector('[type=submit]'));
+}
+
+async function deliver(run, act, text, replacing, local, error) {
+  if (!validate(text, run, error)) return;
+  error.hidden = true;
+  try {
+    await act({ action: 'ask', text, replace: replacing, local });
+  } catch (err) {
+    if (err.status) throw err;
+    showReason(error, 'network', err.message);
+    error.append(p('如果多次失败，请保留原问题，联网后再试。'));
+    error.append(button('重试发送', () => deliver(run, act, text, replacing, local, error), 'secondary'));
+  }
+}
+
+const additional = {
+  limits: ['为什么分母为零不能直接代入？', '换个例子比较两侧的数值'],
+  sides: ['两侧高度能取平均吗？', '用一张表格说明可以吗？'],
+  continuity: ['能补上跳跃间断吗？', '换个例子比较点值和趋势'],
+  derivative: ['函数值和变化率有何区别？', '能换个差商的例子吗？'],
+  tangent: ['增量要加回哪里？', '用例子说明线性近似'],
+  chain: ['求导时外层代入什么？', '能举例说明两层变化率吗？']
+};
+
+export function starterQuestions(lesson, prompt, hint) {
+  return box('starters', [hint, ...additional[lesson]].map(text =>
+    button(text, () => {
+      prompt.value = text;
+      prompt.dispatchEvent(new Event('input'));
+      prompt.focus();
+    }, 'quiet')));
+}
+
+export function questionField(hint) {
+  const prompt = h('textarea', { name: 'text', required: true, rows: 2, maxlength: 160, 'aria-label': '向知点提问',
+    placeholder: hint, onkeydown: enterToSend });
+  const count = h('small', {}, '0 / 160');
+  prompt.addEventListener('input', () => { count.textContent = prompt.value.length + ' / 160'; });
+  return { prompt, count };
+}
+
+export function composeQuestion(run, act, app, hint) {
+  const { prompt, count } = questionField(hint);
+  const message = h('div', { hidden: true, role: 'alert', class: 'question-alert' });
+  const edit = box('row apart', h('small', {}, '正在编辑上一条提问'), button('取消编辑', () => {
+    prompt.value = '';
+    prompt.dispatchEvent(new Event('input'));
+    edit.hidden = true;
+  }, 'plain'));
+  edit.hidden = true;
+  const send = local => deliver(run, act, prompt.value, !edit.hidden, local, message);
+  const model = app.state.connected && app.state.user.allowInference;
+  const compose = form(() => send(false), edit, prompt, message,
+    box('row apart', count,
+      model && button('仅查课包', () => send(true), 'plain'), submit('发送 ↑')));
+  compose.dataset.pending = '知点正在查阅本课材料…';
+  return box('ask', controls(run, act, prompt, edit),
+    box('row apart', title('问知点', 3), button(model ? '在线讲解已开' : '课包讲解 · 设置', app.settings, 'plain')),
+    !run.messages.length && starterQuestions(run.summary.lesson, prompt, hint), compose,
+    p('仅讨论课内问题，请勿写个人信息。Enter 发送，Shift + Enter 换行。', 'muted'));
+}
+
+export function stopping(data) {
+  const { run, eventId, event } = data;
+  if (!['ask', 'next', 'accept', 'redirect'].includes(event.action)) return () => {};
+  const note = p('知点正在查阅课包…');
+  const stop = h('button', { type: 'button', class: 'secondary' }, '停止');
+  const waiting = box('waiting', note, stop);
+  waiting.setAttribute('role', 'status');
+  stop.onclick = async () => {
+    stop.disabled = true;
+    try {
+      const { cancelled } = await api('/study/cancel', { run, eventId });
+      if (!cancelled) notify('这条回复已结束或尚未开始。请检查最新记录。');
+    } catch {
+      notify('停止请求没有送达，请检查网络。', true);
+    } finally {
+      stop.disabled = false;
+    }
+  };
+  const delay = setTimeout(() => document.body.append(waiting), 320);
+  const slow = setTimeout(() => { note.textContent = '在线讲解还在准备，你可以停止或等待课包接替。'; }, 5000);
+  return () => { clearTimeout(delay); clearTimeout(slow); waiting.remove(); };
+}

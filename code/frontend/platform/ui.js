@@ -67,7 +67,9 @@ export async function perform(callback, control, pending) {
   const was = control?.disabled;
   if (control) control.disabled = true;
   document.body.setAttribute('aria-busy', 'true');
-  const indicator = setTimeout(() => notify(pending ?? '正在保存…', false, 0), 550);
+  const indicator = setTimeout(() => {
+    if (!document.querySelector('.waiting')) notify(pending ?? '正在保存…', false, 0);
+  }, 550);
   try {
     await callback();
   } catch (error) {

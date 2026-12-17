@@ -1,4 +1,5 @@
-import { box, button, details, form, h, p, submit, tag, title } from './ui.js';
+import { box, button, details, h, p, tag, title } from './ui.js';
+import { composeQuestion } from './conversation.js';
 import { graph } from './graph.js';
 import { citation, reason } from './trace.js';
 
@@ -11,15 +12,20 @@ const corrections = {
 const hints = { limits: '为什么要分开看点值和极限？', sides: '为什么需要看两侧？', continuity: '连续有哪些条件？',
   derivative: '割线斜率怎样变成导数？', tangent: '为什么位移有正负？', chain: '内层和外层的变化率怎么组合？' };
 
-function invitation({ summary, coach, patterns }, act) {
+function observations(items) {
+  if (!items.length) return null;
+  return box('observations', items.map(item => box('observation', h('small', {}, item.label), h('strong', {}, item.text))));
+}
+
+function invitation({ summary, coach, patterns, observations: history }, act) {
   const lesson = summary.lesson;
   const shift = ['point', 'contrast'].includes(coach.focus);
   const focus = shift ? (lesson === 'limits' ? 'domain' : 'gap') : 'point';
   const alternate = corrections[lesson][shift ? 1 : 0];
-  return box('invitation', title('要一起检查一步吗？', 3), p(reason(coach, patterns)),
+  return box('invitation', title('要一起检查一步吗？', 3), observations(history), p(reason(coach, patterns)),
     button('好，试一下', () => act({ action: 'accept' }), 'primary wide', { pending: '正在挑选一个合适的例子…' }),
     button(alternate + '，换个检查', () => act({ action: 'redirect', focus }), 'secondary wide'),
-    button('我想先自己试', () => act({ action: 'defer' }), 'plain'));
+    button(summary.pendingNext ? '跳过检查，继续下一题' : '我想先自己试', () => act({ action: summary.pendingNext ? 'continue' : 'defer' }), 'plain'));
 }
 
 function comparison(data) {
@@ -28,21 +34,37 @@ function comparison(data) {
     h('tr', {}, row.map((cell, j) => h(!i || !j ? 'th' : 'td', {}, cell))))));
 }
 
+function adjustStep(activity, act) {
+  return box('sample-step', h('small', {}, '取样间隔'), [1, 0.1, 0.01, 0.001].map(step =>
+    button(String(step), () => act({ action: 'sample', step }), 'quiet', { 'aria-pressed': String(step === activity.step), disabled: step === activity.step })));
+}
+
 function probe({ coach }, act) {
   const { activity } = coach;
   const showPlot = ['graph', 'hole'].includes(activity.visual);
   return box('probe', coach.status === 'switch' && p('刚才没对上，换一种方法试试。', 'highlight'),
     title(activity.title, 3), activity.setup && p(activity.setup),
     showPlot && graph(activity.visual === 'graph' ? 'point' : 'hole', { brief: true, className: 'mini' }),
+    activity.id === 'sample' && adjustStep(activity, act),
     activity.table && comparison(activity.table), h('strong', {}, activity.prompt),
     box('probe-options', activity.choices.map((option, response) =>
       button(option, () => act({ action: 'probe', response }), 'secondary'))),
     button('收起检查，回到原题', () => act({ action: 'dismiss' }), 'plain'));
 }
 
+function originText(item) {
+  const messages = {
+    quota: '在线讲解额度已用完，本次使用课包',
+    check: '在线回复未通过核对，本次使用课包',
+    slow: '在线讲解等待较久，本次使用课包',
+    unavailable: '在线讲解暂不可用，本次使用课包'
+  };
+  return item.model ? '在线讲解 · ' + item.model : (messages[item.fallback] ?? '使用本课材料');
+}
+
 function reply(item, compact = false) {
   if (item.role === 'student') return p(item.text, 'speech user-speech');
-  return box('reply', p(item.text), h('small', {}, item.model ? '在线讲解 · ' + item.model : '使用本课材料'),
+  return box('reply', p(item.text), h('small', {}, originText(item)),
     item.source && !compact && citation(item.source));
 }
 
@@ -67,18 +89,6 @@ function evaluate(run, act) {
     button('提醒太早', () => act({ action: 'feedback', value: 'early' }), 'quiet'));
 }
 
-function ask(run, act, app) {
-  const hint = hints[run.summary.lesson];
-  const prompt = h('textarea', { name: 'text', required: true, rows: 2, maxlength: 160, 'aria-label': '向知点提问', placeholder: hint });
-  const compose = form(({ text }) => act({ action: 'ask', text }), prompt,
-    box('row apart', button('填入示例', () => { prompt.value = hint; prompt.focus(); }, 'plain'), submit('发送 ↑')));
-  compose.dataset.pending = '知点正在查阅本课材料…';
-  const model = app.state.connected && app.state.user.allowInference;
-  return box('ask', box('row apart', title('问知点', 3),
-    button(model ? '在线讲解已开' : '课包讲解 · 设置', app.settings, 'plain')), compose,
-  p('只讨论本课内容。请勿输入个人信息。', 'muted'));
-}
-
 function ongoing(run, act) {
   const { coach } = run;
   if (coach?.status === 'invite') return invitation(run, act);
@@ -86,8 +96,9 @@ function ongoing(run, act) {
   const exits = { withdraw: '小检查通过。引导已收起，回原题试一下吧。', pause: '先不加新提示。可以重试原题，或记下想问老师的问题。' };
   return box('assist',
     exits[coach?.status] && p(exits[coach.status], 'highlight'),
-    !coach && !run.messages.length && p('你先试。我会对照预测和作答，有足够线索时再提醒。', 'muted'),
-    button(run.messages.length ? '换个例子再练' : '给我一个小检查', () => act({ action: 'next' }), 'secondary'));
+    !coach && !run.messages.length && p('这里可以换例子、核对思路和追问。我会把最后一步留给你。', 'muted'),
+    box('row', button(run.messages.length ? '换个例子再练' : '给我一个小检查', () => act({ action: 'next' }), 'secondary'),
+      button('动手算一张表', () => act({ action: 'sample', step: 0.1 }), 'secondary')));
 }
 
 function panelContent(app, run, act) {
@@ -98,13 +109,13 @@ function panelContent(app, run, act) {
     p('试着改变左图里的数值。知点会把这次预测和下一步的作答放在一起看。'),
     p('预测不计入独立题结果。', 'muted'));
   if (app.state.user.mode === 'off') return box('intro', p('你已暂停练习帮助。'), button('调整学伴设置', app.settings, 'secondary'));
-  return [latest(run), ongoing(run, act), evaluate(run, act), ask(run, act, app),
+  return [latest(run), ongoing(run, act), evaluate(run, act), composeQuestion(run, act, app, hints[lesson]),
     details('查看本课要点', p(run.reading), graph(run.instrument), p(hints[lesson], 'muted'))];
 }
 
 export function companion(app, run, act) {
   const normal = run.summary.phase === 'practice';
-  const badge = helper[run.coach?.status] ?? (normal ? '等你先试' : '暂不介入');
+  const badge = helper[run.coach?.status] ?? (normal && !['manual', 'off'].includes(app.state.user.mode) ? '等你先试' : '暂不介入');
   const element = h('aside', { class: 'card companion', id: 'coach', tabindex: -1 },
     box('row apart', box('row', h('img', { src: './mark.svg', alt: '', width: 32 }), title('知点')), tag(badge, 'green')),
     panelContent(app, run, act));

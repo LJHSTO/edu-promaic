@@ -1,4 +1,5 @@
 import { box, details, button, form, h, input, label, link, number, p, stages, submit, tag, title } from './ui.js';
+import { eraseDialog, validate } from './conversation.js';
 import { graph } from './graph.js';
 import { companion, thread } from './coach.js';
 import { trace } from './trace.js';
@@ -49,9 +50,11 @@ function promptCard(run, act, selected, active) {
   const { phase, task, round } = run.summary;
   const names = { predict: '记录预测，开始练习', practice: '提交作答', verification: '提交独立题' };
   const subtitle = { predict: '动手预测', practice: round ? '换题复习' : '课前练习  ' + task + ' / 2', verification: '独立作答  ·  只提交一次' };
-  const content = form(data => act({
-    action: 'answer', choice: Number(data.choice), confidence: data.confidence ?? 'unsure', rationale: data.rationale || undefined
-  }), choices(run.question), phase === 'practice' && active && rationale(), phase !== 'predict' && confidence(),
+  const warning = h('div', { hidden: true, class: 'question-alert', role: 'alert' });
+  const content = form(data => {
+    if (data.rationale && !validate(data.rationale, run, warning, true)) return;
+    return act({ action: 'answer', choice: Number(data.choice), confidence: data.confidence ?? 'unsure', rationale: data.rationale || undefined });
+  }, choices(run.question), phase === 'practice' && active && rationale(), warning, phase !== 'predict' && confidence(),
   run.notice && p(run.notice, 'notice'), submit(names[phase] + '  →', 'primary wide'));
   content.dataset.pending = '正在核对作答和本课线索…';
   if (selected != null) content.querySelectorAll('[name=choice]')[selected].checked = true;
@@ -91,7 +94,7 @@ function resultView(app, run, act) {
     box('columns', reviewRows(run), box('side-stack',
       run.teacher && box('card', title('老师的留言'), p(run.teacher.text)),
       box('card', trace(run.log, run.patterns)), box('card', privateNote(run, act),
-        run.messages.length ? thread(run.messages) : null))));
+        run.messages.length ? [thread(run.messages), button('清空本轮对话', () => eraseDialog(act, 'all'), 'plain danger')] : null))));
 }
 
 function activeView(app, run, act, selected) {
