@@ -1,3 +1,4 @@
+import { quietAttempt, studioEvent } from './studio.js';
 import { runTutor } from './coach.js';
 import { patternFor } from './curriculum.js';
 import { courseFor, reviewAfter, followUpText } from './review.js';
@@ -24,11 +25,12 @@ export function summaryOf(run) {
   const wrong = practice.filter(item => !item.correct);
   const previous = events.findLast(item => item.receipt?.status === 'deliver');
   return {
-    id, phase, task, lesson, room, round, revision, started, result,
+    id, phase, task, lesson, room, round, revision, started, result, lessonRevision: run.edition?.revision ?? 0,
+    moved: count('move'), parameterChanges: count('parameter'), reflected: any('reflect'), reconsidered: count('reconsider'), challenged: Boolean(run.challengeResult),
     pendingNext: run.pendingNext, rationaleChecks: starts.filter(item => item.receipt.reason.startsWith('RATIONALE')).length,
     wrong: wrong.length, patterns: [...new Set(wrong.map(item => item.pattern))],
     lastFocus: previous?.receipt.focus ?? null, uncertain: practice.some(item => item.confidence === 'low'),
-    help: any('deliver') || any('measure'), proactive: starts.length, invited: any('invite'), direct: starts.some(item => item.receipt.status === 'deliver'),
+    help: any('deliver') || any('measure'), proactive: starts.length + count('reconsider') + Number(any('reflect')), invited: any('invite') || any('reflect'), direct: starts.some(item => item.receipt.status === 'deliver'),
     accepted: count('accept') + count('redirect'), redirected: count('redirect'), deferred: count('defer'),
     paused: any('pause'), switched: any('switch'), withdrew: any('withdraw'), questions: count('ask'), experiments: count('sample'),
     feedback: events.findLast(item => item.action === 'feedback')?.value ?? null
@@ -62,8 +64,8 @@ function advance(run, event) {
 }
 
 function addMessage(run, role, text, response = {}) {
-  const { model, source, tool, fallback } = response;
-  run.messages.push({ task: run.task, role, text, model, source, tool, fallback });
+  const { model, source, tool, fallback, guide, example } = response;
+  run.messages.push({ task: run.task, role, text, model, source, tool, fallback, guide, example });
 }
 
 function afterProbe(run, event, receipt, activity) {
@@ -102,7 +104,7 @@ function afterTutor(input, output) {
     run.lastHelp = now;
     return;
   }
-  if (event.action === 'answer') run.budget++;
+  if (['answer', 'reconsider'].includes(event.action)) run.budget++;
   run.lastHelp = now;
   run.feedback = null;
   const { focus, status, reason, diagnosis } = receipt;
@@ -112,6 +114,7 @@ function afterTutor(input, output) {
     run.level = receipt.level;
     event.hintLevel = run.level;
   }
+  if (activity?.id === 'courseware') run.courseLab = run.coach.lab;
   run.coach = { status, focus, reason, diagnosis, activity, step: 1 };
   if (activity) event.activity = activity.title;
 }
@@ -153,7 +156,18 @@ export async function transition(context, data) {
   const event = { ...data, at: now, task: run.task, phase: run.phase };
   const input = { ...context, event, unit: courseFor(run) };
   if (data.replace) run.messages.splice(-2);
-  switch (data.action) {
+  if (!studioEvent(input)) await learningEvent(input);
+  if (event.receipt && context.profile) event.settings = context.profile;
+  delete event.text;
+  delete event.rationale;
+  run.events.push(event);
+  run.revision++;
+  return event;
+}
+
+async function learningEvent(input) {
+  const { event, run, now } = input;
+  switch (event.action) {
     case 'erase':
       erase(run, event.scope);
       break;
@@ -183,11 +197,6 @@ export async function transition(context, data) {
       afterTutor(input, await runTutor(input));
       run.notice = null;
   }
-  delete event.text;
-  delete event.rationale;
-  run.events.push(event);
-  run.revision++;
-  return event;
 }
 
 function report(run, unit) {
@@ -205,7 +214,7 @@ function report(run, unit) {
 
 function publicEvent(event) {
   const { phase, task, action, receipt, correct, at, value, activity, next, confidence, choice, pattern } = event;
-  return { phase: action === 'predict' ? 'predict' : phase, task, action, receipt, correct, at, value, activity, next, confidence, choice, pattern };
+  return { settings: event.settings, pageTitle: event.pageTitle, phase: action === 'predict' ? 'predict' : phase, task, action, receipt, correct, at, value, activity, next, confidence, choice, pattern };
 }
 
 export function timeline(run) {
@@ -230,13 +239,14 @@ export function present(run, user) {
   const { title, aim, instrument, reading, patterns, source, version } = unit;
   const { text, options } = unit.questions[run.task];
   const complete = run.phase === 'complete';
-  const visible = run.phase === 'practice' && user.mode !== 'off';
+  const visible = ['practice', 'predict'].includes(run.phase) && user.mode !== 'off';
   const messages = run.messages.filter(item => complete || (visible && item.task === run.task));
   return {
     summary: summaryOf(run), version, title, aim, instrument, reading, source, patterns,
     question: complete ? null : { text, options }, notice: run.notice, messages,
     observations: visible ? observedChoices(run, unit) : [],
     coach: visible ? run.coach : null, feedback: run.feedback, note: run.note,
+    recentAttempt: run.events.at(-1)?.at ?? null, quietEligible: quietAttempt(run),
     review: complete ? report(run, unit) : null, log: complete ? timeline(run) : null
   };
 }

@@ -76,21 +76,42 @@ function embedScripts(raw, path) {
 }
 
 // Record only a completed change on an authored range input, never arbitrary text or click streams.
-const adapter = '<script>(' + function classWidget() {
+const adapter = '<script>(' + function classWidget(){
   const { window, document } = globalThis;
   function announce(type, payload = {}) { window.parent.postMessage({ type, ...payload }, '*'); }
+  const sliders = () => Array.from(document.querySelectorAll('input[type=range]')).filter(item => item.id);
+  const scenarioButtons = () => Array.from(document.querySelectorAll('button[onclick^="setFunctionType("], .func-btn[data-func]'));
+  function restore(data) {
+    if (Number.isInteger(data.scenario)) scenarioButtons()[data.scenario]?.click();
+    for (const slider of sliders()) {
+      const value = data.parameters?.[slider.id];
+      if (!Number.isFinite(value)) continue;
+      slider.value = String(value);
+      slider.dispatchEvent(new window.Event('input', { bubbles: true }));
+    }
+    const advance = document.getElementById('rv');
+    const seen = document.querySelectorAll('.step.on').length;
+    if (advance && data.steps <= 8) for (let i = seen; i < data.steps; i++) advance.click();
+  }
+  window.addEventListener('message', ({ data, source }) => {
+    if (source === window.parent && data?.type === 'promaic:resume') restore(data);
+  });
   function listen() {
-    const sliders = () => Array.from(document.querySelectorAll('input[type=range]'));
     document.addEventListener('change', e => {
-      if (!e.isTrusted || !e.target.matches('input[type=range]')) return;
-      const index = sliders().indexOf(e.target);
+      if (!e.isTrusted || !e.target.matches('input[type=range]') || !e.target.id) return;
+      const control = e.target.id;
       const value = Number(e.target.value);
-      if (index >= 0 && Number.isFinite(value)) announce('promaic:parameter', { index, value });
+      const scenario = scenarioButtons().findIndex(item => item.classList.contains('active'));
+      if (Number.isFinite(value)) announce('promaic:parameter', { control, value, scenario: Math.max(0, scenario) });
     }, true);
-    announce('promaic:activity-ready');
+    if (!document.getElementById('rv')) announce('promaic:activity-ready');
   }
   window.addEventListener('load', listen, { once: true });
 }.toString() + ')()</script>';
+
+function instrument(source) {
+  return source.replace(/<\/body>/i, () => adapter + '</body>');
+}
 
 function interaction(point, resource) {
   const path = 'resources/' + resource.root + '/' + resource.file;
@@ -101,14 +122,14 @@ function interaction(point, resource) {
     raw = raw.replace(' / (gx * 2);', ' / Math.max(2, gx * 2);');
   }
   const source = embedScripts(raw, path).replace(/,url\(about:invalid\) format\("[^"]+"\)/g, '');
-  const content = source.replace(/<\/body>/i, () => adapter + '</body>');
+  const content = instrument(source);
   const key = point.id + '-' + resource.type + '.html';
   const file = asset(key, content, 'lab-' + point.id.slice(3, 5));
   const ranges = [...raw.matchAll(/<input\b[^>]*type=["']range["'][^>]*>/gi)].map(([tag]) => {
     const attr = name => new RegExp('\\b' + name + '=["\\x27]([^"\\x27]+)').exec(tag)?.[1];
     return { id: attr('id')?.slice(0, 56), min: Number(attr('min') ?? 0), max: Number(attr('max') ?? 100) };
   });
-  return { kind: resource.type, file, title: resource.title, point: point.id, ranges };
+  return { kind: resource.type, file, title: resource.title, point: point.id, ranges: ranges.filter(row => row.id) };
 }
 
 function tracks(actions, path, code) {
@@ -139,7 +160,7 @@ function chapter(point, folder) {
   for (const extra of slide.lecturePages ?? []) {
     const src = root + 'pro-supplements-r11/' + id + '.html';
     const narration = tracks(extra.teachingActions, root + 'pro-supplements-r11', id);
-    pages.push({ kind: 'worked', point: id, title: extra.title, file: asset(id + '.html', read(src)), tracks: narration });
+    pages.push({ kind: 'worked', point: id, title: extra.title, file: asset(id + '.html', instrument(read(src))), tracks: narration });
   }
   for (const resource of point.resourceCandidates) {
     if (['simulation', 'mindMap'].includes(resource.type)) pages.push(interaction(point, resource));

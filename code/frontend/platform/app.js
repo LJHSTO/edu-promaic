@@ -1,42 +1,46 @@
-import { api, box, button, by, logo, notify, p, perform } from './ui.js';
-import { landing, privacy, settings } from './auth.js';
+import { api, box, button, by, notify, p, perform } from './ui.js';
+import { landing, settings } from './auth.js';
 import { studentView } from './student.js';
 import { teacherView, initTeacher } from './teacher.js';
-import { stopping } from './conversation.js';
-import { studyView } from './study.js';
+import { studyView, updatePanel } from './study.js';
+import { releasePlayer } from './player.js';
+import { shell } from './workspace.js';
+import { openPreferences } from './preferences.js';
+import { cancelIdle, enqueue, keepDrafts, idleInvitation, passiveEvent } from './record.js';
 
 const app = {
   state: {}, selected: {}, current: null, home, open, start, send, refresh,
   switch: options => perform(() => home(options)),
-  settings: () => settings(app),
+  account: () => settings(app),
+  settings: () => openPreferences(app),
+  observe: (run, event) => passiveEvent(app, run, event),
+  updateStudy: async () => {
+    const current = app.active;
+    const run = await api('/study/read', { run: current.summary.id });
+    if (app.active === current) await update(current, run, { action: 'settings' });
+  },
   logout: async all => {
     await api('/logout', { all });
     return signedOut();
   }
 };
 
-function shell() {
-  const { user } = app.state;
-  const actions = user ? [
-    p((user.role === 'teacher' ? '教师' : '学生') + ' · ' + user.handle, 'account-name'),
-    button(user.role === 'teacher' ? '账号设置' : '学伴设置', app.settings, 'quiet'),
-    button('退出', () => app.logout(false), 'quiet')
-  ] : [];
-  const brand = user ? button(logo(), () => home(app.selected), 'brand-button', { 'aria-label': '知点 Edu ProMAIC 首页' }) : logo();
-  by('header').replaceChildren(box('header-inner', brand, box('row', actions)));
-  by('footer').replaceChildren(box('footer-inner', p('知点 ProMAIC  ·  微积分翻转课堂'), button('隐私与记录', privacy, 'plain')));
-  document.body.classList.toggle('anonymous', !user);
+function leave() {
+  cancelIdle();
+  releasePlayer();
+  app.current = null;
+  app.active = null;
 }
 
 async function render() {
-  shell();
+  shell(app);
   const { user } = app.state;
   const main = by('content');
   if (!user) main.replaceChildren(landing(app));
   else if (user.role === 'teacher') {
     main.replaceChildren(await teacherView(app));
-    initTeacher();
-  } else main.replaceChildren(studentView(app));
+    initTeacher(app);
+  } else main.replaceChildren(await studentView(app));
   document.title = '知点 ProMAIC · ' + (user?.role === 'teacher' ? '我的班级' : '微积分学习空间');
 }
 
@@ -47,27 +51,31 @@ function updateHash(value) {
 function signedOut() {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   app.state = { user: null, connected: app.state.connected };
-  app.current = null;
+  leave();
   app.selected = {};
   history.replaceState(null, '', location.pathname);
   return render();
 }
 
 async function home(selected = {}) {
-  app.current = null;
+  leave();
   app.selected = selected;
   app.state = await api('/state');
-  updateHash('');
+  updateHash(selected.page && selected.page !== 'home' ? '#' + selected.page : '');
   await render();
   window.scrollTo(0, 0);
 }
 
-function show(run, selected) {
+function show(run) {
+  leave();
+  app.active = run;
   app.current = run.summary.id;
   app.selected = { room: run.summary.room };
   updateHash('#learn/' + run.summary.id);
   document.title = run.title + ' · 知点 ProMAIC';
-  by('content').replaceChildren(studyView(app, run, selected));
+  shell(app, run);
+  by('content').replaceChildren(studyView(app, run));
+  idleInvitation(app, run);
 }
 
 async function open(id) {
@@ -82,48 +90,54 @@ async function start(lesson, room, reviewOf) {
   window.scrollTo(0, 0);
 }
 
-function refocus(next, action, changed) {
-  if (changed) return window.scrollTo(0, 0);
+function refocus(run, action) {
   if (action === 'erase') return notify('对话已移除。');
   if (action === 'note') return notify('私人笔记已保存');
-  const toCoach = next.coach && ['deliver', 'switch', 'invite'].includes(next.coach.status);
-  const focus = toCoach ? by('coach') : document.querySelector('.question');
+  if (['move', 'reveal', 'parameter', 'reconsider', 'settings', 'feedback'].includes(action)) return;
+  const toCoach = ['deliver', 'switch', 'invite', 'reflect'].includes(run.coach?.status);
+  const focus = toCoach ? document.querySelector('.beside') ?? by('coach') : document.querySelector('.question');
   if (!focus) return;
   const bounds = focus.getBoundingClientRect();
   if (bounds.top < -60 || bounds.top > window.innerHeight * 0.55) focus.scrollIntoView({ block: 'start' });
-  if (toCoach) focus.focus({ preventScroll: true });
 }
 
-async function submitEvent(data) {
-  const end = stopping(data);
-  try {
-    return await api('/study/submit', data);
-  } catch (error) {
-    if (error.message.startsWith('已停止')) return notify(error.message);
-    if (error.status === 409) await refresh();
-    throw error;
-  } finally {
-    end();
+function screenChanged(run, next) {
+  return run.summary.task !== next.summary.task || run.summary.phase !== next.summary.phase
+    || run.coursePage !== next.coursePage || run.scene !== next.scene;
+}
+
+function samePanel(run, next, action) {
+  return ['move', 'reveal', 'parameter'].includes(action) && run.coach?.status === next.coach?.status;
+}
+
+async function update(run, next, { action }) {
+  if (next.summary.result || action === 'feedback') app.state = await api('/state');
+  if (app.active !== run) return;
+  if (screenChanged(run, next)) {
+    show(next);
+    window.scrollTo(0, 0);
+    return;
   }
+  const restore = keepDrafts(action);
+  const keepSurface = samePanel(run, next, action);
+  Object.assign(run, next);
+  if (keepSurface) return;
+  if (run.summary.phase === 'predict' && action !== 'compare') updatePanel(app, run);
+  else by('content').replaceChildren(studyView(app, run));
+  if (action !== 'answer') restore();
+  idleInvitation(app, run);
+  refocus(run, action);
 }
 
-async function send(run, event) {
-  const { id, revision } = run.summary;
-  const data = { run: id, revision, event, eventId: crypto.randomUUID() };
-  const selected = document.querySelector('[name="choice"]:checked')?.value;
-  const next = await submitEvent(data);
-  if (!next || app.current !== id) return;
-  if (next.summary.result || event.action === 'feedback') app.state = await api('/state');
-  const changed = run.summary.task !== next.summary.task || run.summary.phase !== next.summary.phase;
-  show(next, changed || event.action === 'answer' ? null : selected);
-  refocus(next, event.action, changed);
+function send(run, event) {
+  return enqueue(app, run, event, (next, input) => update(run, next, input));
 }
 
 async function refresh() {
   const state = await api('/state');
   app.state = state;
   if (!state.user) return signedOut();
-  shell();
+  shell(app);
   const target = location.hash.match(/^#learn\/([\da-f-]{36})$/);
   if (target && state.user.role === 'student') {
     try {
@@ -133,11 +147,17 @@ async function refresh() {
       history.replaceState(null, '', location.pathname);
     }
   }
-  app.current = null;
+  leave();
+  const page = location.hash.slice(1);
+  const allowed = state.user.role === 'teacher' ? ['editor', 'replay'] : ['prefs', 'notes', 'history'];
+  app.selected = { ...app.selected, page: allowed.includes(page) ? page : 'home' };
   await render();
 }
 
 function setup() {
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.body.classList.contains('menu-open')) document.querySelector('.mobile-shade').click();
+  });
   window.addEventListener('session-ended', signedOut);
   window.addEventListener('popstate', () => perform(refresh));
   window.addEventListener('pageshow', e => { if (e.persisted) void perform(refresh); });

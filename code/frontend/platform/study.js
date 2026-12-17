@@ -1,18 +1,12 @@
-import { box, details, button, form, h, input, label, link, number, p, stages, submit, tag, title } from './ui.js';
+import { box, by, details, button, form, h, input, label, link, p, submit, tag, title } from './ui.js';
 import { eraseDialog, validate } from './conversation.js';
 import { graph } from './graph.js';
-import { companion, thread } from './coach.js';
+import { companion, thread, nextToTask, comparison } from './coach.js';
 import { trace } from './trace.js';
 
-function stepper(summary) {
-  const current = summary.phase;
-  const list = summary.round ? ['practice', 'verification', 'complete'] : Object.keys(stages);
-  return h('ol', { class: 'steps', 'aria-label': '学习进度' }, list.map((key, i) => {
-    const done = list.indexOf(current) > i;
-    return h('li', { class: done ? 'done' : '', 'aria-current': current === key ? 'step' : null },
-      h('span', {}, done ? '✓' : i + 1), stages[key]);
-  }));
-}
+import { player } from './player.js';
+import { glyph } from './symbols.js';
+import { stageOf, milestones } from './workspace.js';
 
 function mathText(text) {
   const match = /\(([^()]+)\)\s*\/\s*\(([^()]+)\)/u.exec(text);
@@ -46,7 +40,8 @@ function nextCard(run, act) {
     button('继续下一题 →', () => act({ action: 'continue' })));
 }
 
-function promptCard(run, act, selected, active) {
+function promptCard(app, run, act) {
+  const active = ['auto', 'ask'].includes(app.state.user.mode);
   const { phase, task, round } = run.summary;
   const names = { predict: '记录预测，开始练习', practice: '提交作答', verification: '提交独立题' };
   const subtitle = { predict: '动手预测', practice: round ? '换题复习' : '课前练习  ' + task + ' / 2', verification: '独立作答  ·  只提交一次' };
@@ -57,10 +52,9 @@ function promptCard(run, act, selected, active) {
   }, choices(run.question), phase === 'practice' && active && rationale(), warning, phase !== 'predict' && confidence(),
   run.notice && p(run.notice, 'notice'), submit(names[phase] + '  →', 'primary wide'));
   content.dataset.pending = '正在核对作答和本课线索…';
-  if (selected != null) content.querySelectorAll('[name=choice]')[selected].checked = true;
   return box('card question', box('section-heading', p(subtitle[phase], 'eyebrow'),
     run.summary.help && phase === 'practice' && tag('本轮用过帮助')),
-  phase === 'predict' && [p(run.reading, 'reading'), graph(run.instrument)], content);
+  taskMedia(app, run, act), run.contrast ? compareTask(run, act) : content);
 }
 
 function privateNote(run, act) {
@@ -91,26 +85,129 @@ function resultView(app, run, act) {
     box('hero outcome', p('独立题  /  ' + (summary.round ? '第 ' + summary.round + ' 轮复习' : '首轮'), 'kicker'),
       title(result.firstPass ? '换一道题，你独立答对了。' : '独立题还有一步没想通。'),
       p(result.plan, 'lead'), nextAction(app, summary)),
-    box('columns', reviewRows(run), box('side-stack',
+    box('columns', box('side-stack', extension(run, act), reviewRows(run)), box('side-stack',
       run.teacher && box('card', title('老师的留言'), p(run.teacher.text)),
       box('card', trace(run.log, run.patterns)), box('card', privateNote(run, act),
         run.messages.length ? [thread(run.messages), button('清空本轮对话', () => eraseDialog(act, 'all'), 'plain danger')] : null))));
 }
 
-function activeView(app, run, act, selected) {
-  return box('columns classroom',
-    box('side-stack', run.summary.pendingNext ? nextCard(run, act) : promptCard(run, act, selected, ['auto', 'ask'].includes(app.state.user.mode)),
-      run.summary.phase !== 'verification' && box('card compact', privateNote(run, act))),
-    companion(app, run, act));
+function activityChoices(task, act, action) {
+  return box('probe-options', task.choices.map((text, response) =>
+    button(text, () => act({ action, response }), 'secondary')));
 }
 
-export function studyView(app, run, selected) {
-  const { lesson, room, round, phase } = run.summary;
-  const unit = app.state.catalog.find(row => row.id === lesson);
+function compareTask(run, act) {
+  const task = run.contrast;
+  return box('side-stack', tag('教师布置 · 条件对比'), comparison(task.table), p(task.prompt),
+    run.notice && p(run.notice, 'notice'), activityChoices(task, act, 'compare'));
+}
+
+function extension(run, act) {
+  const { challenge: task, challengeResult: result } = run;
+  if (!task) return null;
+  const answer = result && p(result.correct ? '这次判断正确。' : '请再看表里的两行，正确判断是“' + task.choices[1 - result.response] + '”。', 'notice');
+  return box('card side-stack', box('section-heading', title('换个条件，再试一次'), tag('选做')),
+    comparison(task.table), p(task.prompt), answer || activityChoices(task, act, 'challenge'));
+}
+
+function taskMedia(app, run, act) {
+  const { phase, task, lesson, round } = run.summary;
+  if (phase === 'predict') return [
+    box('row apart', p(run.reading, 'reading grow'), button([glyph('book', 16), '回看课件'], () => act({ action: 'page', scene: run.scene }), 'secondary')),
+    graph(run.instrument, { value: run.exploration.at(-1), onChange: value => app.observe(run, { action: 'move', value }) })
+  ];
+  if (lesson !== 'values' || round) return null;
+  const check = phase === 'verification';
+  return box('problem-figure', p(check ? 'g(x) = 2x + 1　 (x ≠ 1)　　 g(1) = 5' :
+    'f(x) = x + 1　 (x ≠ 1)　　 f(1) = ' + (task === 1 ? 4 : 5), 'equation'),
+  graph(check ? 'check' : 'value', { static: true, value: task === 1 ? 4 : 5 }));
+}
+
+function openNote(run, act) {
+  const area = h('textarea', { name: 'text', rows: 8, maxlength: 480, 'aria-label': '私人笔记',
+    placeholder: '写下一步推理，或记下想在课上讨论的问题。' }, run.note);
+  return box('note-tab', title('我的笔记', 3), p('只对你可见，可在其他设备接续。', 'muted'),
+    form(({ text }) => act({ action: 'note', text }), area, submit('保存笔记')));
+}
+
+function sideTools(app, run, act, selected) {
+  const content = box('study-pane');
+  const tabs = box('pane-tabs');
+  const tools = [
+    ['coach', '知点', () => companion(app, run, act)],
+    ['notebook', '笔记', () => openNote(run, act)],
+    ['prefs', '帮助偏好', app.settings]
+  ];
+  const choose = id => {
+    if (id === 'prefs') return app.settings();
+    content.dataset.tab = id;
+    for (const child of content.children) child.hidden = child.dataset.pane !== id;
+    for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.pane === id));
+  };
+  for (const [id, name, render] of tools) {
+    tabs.append(button(name, () => choose(id), 'quiet', { 'data-pane': id }));
+    if (id === 'prefs') continue;
+    const panel = render();
+    panel.dataset.pane = id;
+    content.append(panel);
+  }
+  choose(selected === 'notebook' ? 'notebook' : 'coach');
+  return box('card studio-side', tabs, content);
+}
+
+export function updatePanel(app, run) {
+  const previous = document.querySelector('.studio-side');
+  const tab = previous.querySelector('.study-pane').dataset.tab;
+  previous.replaceWith(sideTools(app, run, event => app.send(run, event), tab));
+  const notice = by('studio-message');
+  if (notice) {
+    notice.textContent = run.notice ?? '';
+    notice.hidden = !run.notice;
+  }
+}
+
+function position(run) {
+  const { scene, parameters, scenarios, stepsSeen, slides } = run;
+  const entries = (slides[scene].ranges ?? []).map(({ id }, i) => [id, parameters[scene + '-' + i]]);
+  return { steps: stepsSeen[scene], parameters: Object.fromEntries(entries), scenario: scenarios[scene] };
+}
+
+function lessonPlayer(app, run, act) {
+  const select = text => {
+    const field = document.querySelector('[aria-label="向知点提问"]');
+    if (!text || !field) return;
+    field.value = '这页里“' + String(text).slice(0, 105) + '”是什么意思？';
+    field.dispatchEvent(new Event('input'));
+  };
+  return player(run.slides, run.scene, {
+    position: position(run),
+    action: (action, signal) => app.observe(run, { action, scene: run.scene, ...signal }),
+    change: scene => act({ action: 'page', scene }), select,
+    continue: button(['开始图形探索', glyph('arrow', 16)], () => act({ action: 'explore' }))
+  });
+}
+
+function activeView(app, run, act) {
+  const teaching = stageOf(run) === 0;
+  const independent = run.summary.phase === 'verification';
+  const right = independent ? box('card studio-side', companion(app, run, act)) : sideTools(app, run, act);
+  const question = () => run.summary.pendingNext ? nextCard(run, act) : promptCard(app, run, act);
+  const pane = teaching ? lessonPlayer(app, run, act) : question();
+  const notice = h('p', { class: 'notice', id: 'studio-message', hidden: !run.notice }, run.notice);
+  return box('classroom studio-grid',
+    box('side-stack workarea', run.edition.question && !independent && box('teacher-brief', h('strong', {}, '老师的问题'), p(run.edition.question)),
+      pane, nextToTask(app, run, act), teaching && notice), right);
+}
+
+export function studyView(app, run) {
+  const { room, round, phase } = run.summary;
   const name = app.state.rooms.find(row => row.id === room)?.name ?? '自主学习';
   const act = event => app.send(run, event);
+  const step = stageOf(run);
+  const current = step === 0 ? run.aim : milestones[step];
   const top = box('course-top',
-    box('grow', box('row', button('← 我的课程', () => app.home({ room }), 'plain'), h('small', {}, name, '  /  ', number(unit.index + 1), round ? '  /  复习' : '')),
-      title(unit.title, 1)), stepper(run.summary));
-  return box('page study', top, phase === 'complete' ? resultView(app, run, act) : activeView(app, run, act, selected));
+    box('grow', box('row', button([glyph('back', 15), '我的课程'], () => app.home({ room }), 'plain'),
+      h('small', {}, name, '  /  ', run.title, round ? '  /  复习' : '')), title(current, 1)),
+    tag('课程 v1.' + run.edition.revision));
+  return box('page study', top, phase === 'complete' ? resultView(app, run, act) : activeView(app, run, act));
 }

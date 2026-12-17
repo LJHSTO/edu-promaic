@@ -1,0 +1,178 @@
+import { h, box, button, p, notify, number } from './ui.js';
+import { glyph } from './symbols.js';
+
+const labels = { slide: '概念讲解', worked: '例题推理', simulation: '拖动实验', mindMap: '关系图' };
+const origin = file => './maic/' + encodeURIComponent(file);
+let stopPrevious = () => {};
+
+export function releasePlayer() {
+  stopPrevious();
+  stopPrevious = () => {};
+}
+
+function narration(frame, scene) {
+  const tracks = scene.tracks ?? [];
+  const caption = p('', 'narration-text');
+  const voice = h('audio', { preload: 'none' });
+  let index = 0, speed = 1;
+  const status = h('span', { class: 'time-label' });
+  const play = button('播放讲解', toggle, 'player-play');
+  const speeds = [1, 1.25, 1.5, 0.8];
+  const rate = button('1×', () => {
+    speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
+    voice.playbackRate = speed;
+    rate.textContent = speed + '×';
+    rate.setAttribute('aria-label', rate.textContent + ' · 切换播放速度');
+  }, 'quiet', { 'aria-label': '1× · 切换播放速度' });
+  const clock = n => Math.floor(n / 60) + ':' + number(Math.floor(n % 60));
+  const seek = h('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': '本段播放进度' });
+  function post(action) {
+    if (scene.kind !== 'slide') return;
+    const type = action ? 'cq:playback-effect' : 'cq:playback-clear';
+    frame.contentWindow?.postMessage({ type, action, source: 'authored_playback' }, '*');
+  }
+  function progress() {
+    const duration = voice.duration || 0;
+    seek.value = duration ? Math.round(voice.currentTime / duration * 1000) : 0;
+    status.textContent = (index + 1) + '/' + tracks.length + '　' + clock(voice.currentTime) + (duration ? ' / ' + clock(duration) : '');
+  }
+  function loadTrack(i) {
+    index = i;
+    voice.src = origin(tracks[index].file);
+    voice.playbackRate = speed;
+    caption.textContent = tracks[index].text;
+    progress();
+  }
+  async function toggle() {
+    if (!voice.paused) return voice.pause();
+    try {
+      await voice.play();
+    } catch (error) {
+      if (error.name !== 'AbortError') notify('讲解音频暂时无法播放，仍可查看文字讲解。', true);
+    }
+  }
+  async function jump(i) {
+    const playing = !voice.paused;
+    loadTrack(i);
+    if (playing) await toggle();
+  }
+  voice.onplay = () => { play.replaceChildren(glyph('pause'), '暂停'); post(tracks[index].effect); };
+  voice.onpause = () => { play.replaceChildren(glyph('play'), '播放讲解'); post(); };
+  voice.ontimeupdate = progress;
+  voice.onloadedmetadata = progress;
+  voice.onended = () => {
+    if (index + 1 < tracks.length) { loadTrack(index + 1); void toggle(); }
+    else loadTrack(0);
+  };
+  seek.oninput = () => { if (voice.duration) voice.currentTime = voice.duration * Number(seek.value) / 1000; };
+  const prev = button(glyph('previous'), () => jump((index + tracks.length - 1) % tracks.length), 'quiet', { 'aria-label': '上一段讲解' });
+  const next = button(glyph('next'), () => jump((index + 1) % tracks.length), 'quiet', { 'aria-label': '下一段讲解' });
+  const text = button(glyph('text'), () => { caption.hidden = !caption.hidden; }, 'quiet', { 'aria-label': '显示或隐藏逐段讲解' });
+  caption.hidden = true;
+  play.replaceChildren(glyph('play'), '播放讲解');
+  if (tracks.length) loadTrack(0);
+  const controls = tracks.length ? box('narrator', voice, prev, play, next, seek, status, rate, text) : null;
+  return { controls, caption, stop: () => { voice.onended = null; voice.pause(); } };
+}
+
+async function loadCanvas(frame, scene, alive) {
+  const res = await fetch(origin(scene.file), { credentials: 'same-origin' });
+  if (!res.ok) throw new Error('课件加载失败。');
+  const slide = await res.json();
+  if (!alive()) return;
+  const elementRefs = Object.fromEntries(slide.elements.map(item => [item.id, scene.point + '/' + item.id]));
+  frame.contentWindow.postMessage({
+    type: 'cq:openmaic-slide-load', slide, context: { unitId: scene.point, scope: 'presentation' }, elementRefs
+  }, '*');
+}
+
+function selectedParameter(scene, data, callbacks) {
+  const index = scene.ranges?.findIndex(row => row.id === data.control) ?? -1;
+  if (index >= 0) callbacks.action('parameter', { index, value: data.value, scenario: data.scenario });
+}
+
+function connect(frame, scene, callbacks) {
+  const expected = { slide: 'cq:openmaic-rendered', worked: 'cq:authored-lecture-ready' }[scene.kind] ?? 'promaic:activity-ready';
+  let ended = false;
+  const alive = () => !ended && frame.isConnected;
+  const timeout = setTimeout(() => { if (alive()) callbacks.failed(); }, 13_000);
+  function receive({ source, origin: sender, data }) {
+    if (!alive() || source !== frame.contentWindow || sender !== 'null' || !data) return;
+    if (data.type === expected) {
+      clearTimeout(timeout);
+      if (callbacks.position) frame.contentWindow.postMessage({ type: 'promaic:resume', ...callbacks.position }, '*');
+      callbacks.ready();
+      return;
+    }
+    forward(data);
+  }
+  function forward(data) {
+    switch (data.type) {
+      case 'cq:openmaic-ready': void loadCanvas(frame, scene, alive).catch(callbacks.failed); break;
+      case 'cq:openmaic-render-error':
+      case 'cq:authored-lecture-error': callbacks.failed(); break;
+      case 'cq:authored-lecture-step': callbacks.action('reveal', { step: data.step }); break;
+      case 'promaic:parameter': selectedParameter(scene, data, callbacks); break;
+      case 'cq:text-selection': callbacks.select(data.contextRef?.excerpt); break;
+    }
+  }
+  window.addEventListener('message', receive);
+  frame.src = origin(scene.kind === 'slide' ? 'frame.html' : scene.file);
+  return () => { clearTimeout(timeout); window.removeEventListener('message', receive); ended = true; };
+}
+
+function frameSurface(scene, actions) {
+  const frame = h('iframe', {
+    class: 'maic-frame', title: 'OpenMAIC · ' + scene.title, sandbox: 'allow-scripts',
+    allow: 'autoplay', referrerpolicy: 'no-referrer', 'data-kind': scene.kind
+  });
+  const state = box('frame-state', p('正在加载 OpenMAIC 课件…'));
+  const holder = box('maic-frame-holder', frame, state);
+  const voice = narration(frame, scene);
+  const ready = () => {
+    state.hidden = true;
+    holder.dataset.ready = 'yes';
+  };
+  let close;
+  function failed() {
+    state.hidden = false;
+    state.replaceChildren(p('这页课件没有加载完成。请检查网络后重试。'), button('重新加载课件', () => {
+      close();
+      state.replaceChildren(p('正在重新加载…'));
+      close = connect(frame, scene, { action() {}, select() {}, ...actions, ready, failed });
+    }, 'secondary'));
+  }
+  close = connect(frame, scene, { action() {}, select() {}, ...actions, ready, failed });
+  stopPrevious = () => { close(); voice.stop(); };
+  return { holder, voice };
+}
+
+function enlarge(surface) {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (surface.requestFullscreen) return surface.requestFullscreen();
+  surface.classList.toggle('window-full');
+}
+
+export function player(pages, index, actions = {}) {
+  releasePlayer();
+  const active = pages[index];
+  const { holder, voice } = frameSurface(active, actions);
+  const sameKind = kind => pages.filter(row => row.kind === kind).length > 1;
+  const tabs = box('maic-tabs', pages.map((item, i) => {
+    const name = (sameKind(item.kind) ? item.point.slice(-1) + ' · ' : '') + labels[item.kind];
+    return button(name, () => actions.change(i), i === index ? 'current' : 'quiet',
+      { 'aria-pressed': String(i === index), title: item.title });
+  }));
+  const full = button(glyph('expand'), () => enlarge(surface), 'quiet', { 'aria-label': '全屏课件' });
+  const zoom = button(glyph('search', 17), () => {
+    const enlarged = holder.classList.toggle('enlarged');
+    zoom.setAttribute('aria-pressed', String(enlarged));
+  }, 'quiet zoom-page', { 'aria-label': '放大课件文字', 'aria-pressed': 'false' });
+  const info = box('maic-toolbar', tabs, box('row maic-actions', zoom, full));
+  const footer = box('maic-footer', h('span', {}, 'OpenMAIC', h('small', {}, (index + 1) + ' / ' + pages.length)),
+    box('row', index > 0 && button('上一页', () => actions.change(index - 1), 'plain'),
+      index + 1 < pages.length && button('下一页', () => actions.change(index + 1), 'secondary'), actions.continue));
+  const surface = h('section', { class: 'maic', 'aria-label': '互动课件' }, info, holder,
+    voice.caption, voice.controls, footer);
+  return surface;
+}

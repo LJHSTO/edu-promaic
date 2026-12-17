@@ -39,7 +39,8 @@ function counts(rows) {
     invited: n('invited'), accepted: n('accepted'), redirected: n('redirected'), deferred: n('deferred'),
     switched: n('switched'), withdrawn: n('withdrew'), paused: n('paused'), questions: n('questions'),
     outreachCompleted: proactive.filter(item => item.result).length, outreachPassed: check(proactive),
-    reviewed: rows.filter(row => row.latest?.round && row.latest.result).length
+    classroom: n('reflected'), changed: started.filter(item => item.parameterChanges || item.moved).length,
+    quiet: n('reconsidered'), compared: n('challenged'), reviewed: rows.filter(row => row.latest?.round && row.latest.result).length
   };
 }
 
@@ -68,7 +69,7 @@ export function reviewStudent(store, teacher, data, now) {
   const note = store.get('SELECT content FROM annotations WHERE run=?', run.id);
   const comment = note ? store.open('comment:' + run.id, note.content).text : '';
   store.audit('teacher-view', run.id, now);
-  return { handle, log, comment, title: unit.title, patterns: unit.patterns };
+  return { handle, log, comment, title: unit.title, patterns: unit.patterns, revision: run.edition?.revision ?? 0 };
 }
 
 export function annotate(store, user, data, now) {

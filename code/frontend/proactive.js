@@ -165,7 +165,7 @@ function decisionNote(event) {
   if (diagnosis.code === 'TRY_AFTER_SUPPORT') return '刚结束引导，先观察一次新尝试。';
   if (outcome === 'silent') return '只有一次误选，先让学生自己试。';
   const rationales = {
-    CROSS_TASK_MATCH: '图像与算式两次判断指向同一个疑点，先征求学生同意。',
+    CROSS_TASK_MATCH: '预测和练习指向同一个疑点，先征求学生同意。',
     REPEATED_PATTERN: '相邻两次作答重复选择同一错误项。',
     REPRESENTATION_GAP: '图上判断正确，算式反复误选。先检查约分前提。',
     OSCILLATION: '三个选择来回切换，先核对正在观察的位置。'
@@ -242,7 +242,7 @@ function simulatedRow(attempt, index) {
   return item;
 }
 
-export function bindPreview(api) {
+export function bindPreview(api, lesson = 'limits') {
   const dialog = byId('previewDialog');
   const result = byId('previewResult');
   let run = 0;
@@ -252,6 +252,7 @@ export function bindPreview(api) {
     if (byId('thirdChoice').disabled) byId('thirdChoice').value = '';
     const [prediction, ...values] = fieldIds.map(key => byId(key).value);
     const payload = { prediction, choices: values.filter(Boolean) };
+    if (lesson === 'values') payload.lesson = lesson;
     result.textContent = '正在比较两种策略…';
     byId('retryPreview').hidden = true;
     try {
@@ -266,6 +267,14 @@ export function bindPreview(api) {
   function preset(name) {
     fieldIds.forEach((key, index) => { byId(key).value = scenarios[name][index]; });
     void simulate();
+  }
+  const intro = byId('comparisonHint');
+  if (intro) {
+    const pointLesson = lesson === 'values';
+    const name = pointLesson ? '函数值与极限' : '约分条件与极限';
+    intro.textContent = '用「' + name + '」的预测和前三次误选对比两种策略。按自动帮助模式重新计算，班级记录保持不变。';
+    byId('prior').options[1].textContent = pointLesson ? '极限仍然是 2' : '极限仍然是 3';
+    byId('previewPresets').lastElementChild.textContent = pointLesson ? '两次都选点值' : '换到约分检查';
   }
   byId('openPreview').onclick = () => { dialog.showModal(); preset('early'); };
   byId('closePreview').onclick = () => dialog.close();

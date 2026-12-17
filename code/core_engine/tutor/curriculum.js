@@ -1,3 +1,4 @@
+import { studioLessons } from './studio-lessons.js';
 // Question keys stay on the server. Each wrong option is mapped to one observable pattern.
 function question(text, answers, correct, primary, explanation) {
   const options = answers.split('|');
@@ -13,8 +14,8 @@ function activity(title, text, a, b, correct, table) {
 
 const units = [
   {
-    id: 'limits', title: '函数值与极限', section: '2.2', slug: '2-2-the-limit-of-a-function',
-    aim: '区分点上的取值和两侧靠近的高度。', prerequisite: null,
+    id: 'limits', title: '约分条件与极限', section: '2.2', slug: '2-2-the-limit-of-a-function',
+    aim: '分母为零时，怎样判断附近的变化？', prerequisite: 'values',
     reading: '当 x ≠ 1 时，h(x) = x + 2。我们单独规定 h(1) = 5。先想象把实心点向下移，左右两段直线会发生什么变化？',
     instrument: 'point', patterns: ['把点值当成极限', '从原式的空缺推断极限不存在'],
     concepts: [
@@ -162,6 +163,15 @@ units.push(
   }
 );
 
+const [functions, values, integral] = studioLessons(question, activity);
+units.unshift(values, functions);
+units.push(integral);
+
+const modules = {
+  functions: 1, values: 2, limits: 2, sides: 2, continuity: 2, derivative: 3, tangent: 3, chain: 3, integral: 4
+};
+const titles = ['函数与表征', '极限与连续', '导数与变化率', '积分与累积'];
+
 export const lessons = units.map((unit, index) => ({
   ...unit, index, version: unit.id + '-v1',
   source: {
@@ -170,8 +180,8 @@ export const lessons = units.map((unit, index) => ({
   }
 }));
 
-export const catalog = lessons.map(({ id, title, aim, index, prerequisite, section }) => ({
-  id, title, aim, index, prerequisite, section, module: index < 3 ? '极限与连续' : '导数与变化'
+export const catalog = lessons.map(({ id, title, aim, index, prerequisite, section, instrument }) => ({
+  id, title, aim, index, prerequisite, section, instrument, unit: modules[id], module: titles[modules[id] - 1]
 }));
 
 export function lessonById(id) {

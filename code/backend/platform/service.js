@@ -3,6 +3,7 @@ import { catalog } from '../../core_engine/tutor/curriculum.js';
 import { inputSchema, previewStrategy } from '../strategy-preview.js';
 import { consume, requireThat } from './store.js';
 import * as accounts from './accounts.js';
+import * as editions from './editions.js';
 import * as rooms from './classes.js';
 import * as study from './study.js';
 import * as teaching from './teaching.js';
@@ -50,9 +51,12 @@ const routes = new Map([
   ['/rooms/assign', [rooms.assignment, handler(rooms.setAssignment)]],
   ['/study/start', [study.start, handler(study.begin)]],
   ['/study/personal/delete', [z.strictObject({ lesson: rooms.courseId, latest: accounts.id }), handler(study.removePersonalLesson)]],
+  ['/study/notes', [noArgs, handler(study.notebook)]],
   ['/study/read', [study.byRun, handler(study.resume)]],
   ['/study/cancel', [study.byRun.extend({ eventId: accounts.id }), cancel]],
   ['/study/submit', [study.submit, study.applyEvent]],
+  ['/teacher/editor', [rooms.selectTask, handler(editions.courseEditor)]],
+  ['/teacher/design', [editions.editCourse, handler(editions.saveCourse)]],
   ['/teacher/overview', [rooms.selectTask, handler(teaching.classOverview)]],
   ['/teacher/preview', [inputSchema, preview]],
   ['/teacher/review', [study.byRun, handler(teaching.reviewStudent)]],

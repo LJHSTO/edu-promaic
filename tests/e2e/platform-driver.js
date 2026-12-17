@@ -44,16 +44,18 @@ export async function choose(page, i) {
 
 export async function startStudent(page, take) {
   await take(page, 'student');
-  await page.locator('.hero button').first().click();
+  await press(page, '进入学习');
+  await page.locator('.maic-frame-holder[data-ready=yes]').waitFor();
+  await take(page, 'openmaic');
+  await press(page, '开始图形探索');
   await settle(page);
   await page.locator('.question input[type=range]').focus();
-  await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await page.inputValue('.question input[type=range]'), '2');
   await take(page, 'prediction');
   await choose(page, 0);
-  await choose(page, 0);
+  await choose(page, 1);
   await page.locator('.invitation').waitFor();
   await take(page, 'invitation');
 }
@@ -68,19 +70,19 @@ export async function intervention(page, take) {
   await press(page, '只有 x = 1 这一列');
   await page.locator('[data-stage="withdraw"]').waitFor();
   await take(page, 'withdraw');
-  await page.fill('[aria-label="向知点提问"]', '约分时为什么要先排除分母为零的点？');
+  await page.fill('[aria-label="向知点提问"]', '实心点为什么不能代表附近的趋势？');
   await press(page, '发送 ↑');
   await page.locator('.reply:visible').first().waitFor();
   await take(page, 'chat');
 }
 
 export async function finishLesson(page, take) {
-  await choose(page, 1);
+  await choose(page, 0);
   await choose(page, 0);
   await page.locator('.independent').waitFor();
   assert.equal(await page.locator('#coach textarea').count(), 0);
   await take(page, 'independent');
-  await choose(page, 2);
+  await choose(page, 1);
   await page.locator('.outcome').waitFor();
   assert.match(await page.innerText('.outcome'), /独立答对/);
   await take(page, 'result');
@@ -98,7 +100,7 @@ export async function teacherReport(page, take) {
   await press(page, '回看');
   const log = await page.innerText('#modal');
   assert.match(log, /换个方法/);
-  assert.doesNotMatch(log, /为什么要先排除分母/);
+  assert.doesNotMatch(log, /为什么不能代表附近/);
   await take(page, 'trace');
   await press(page, '用这组选择做对照 ↗');
   await page.locator('.simulation-row').first().waitFor();

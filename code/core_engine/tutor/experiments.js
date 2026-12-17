@@ -3,6 +3,21 @@ import { z } from 'zod';
 import { catalog } from './curriculum.js';
 
 const examples = {
+  functions: {
+    setup: '对 q(x) = 3x + 2，在 x = 1 附近分别取三个输入。',
+    rows: { x: h => 1 + h, 'q(x)': h => 3 * (1 + h) + 2 },
+    prompt: '图像在横坐标 1 处的纵坐标是多少？', choices: ['1', '5'], correct: 1
+  },
+  values: {
+    setup: 'x ≠ 1 时 f(x) = x + 1。只把 f(1) 从 4 改成 5。',
+    rows: { x: h => 1 + h, 移动前: h => h === 0 ? 4 : 2 + h, 移动后: h => h === 0 ? 5 : 2 + h },
+    prompt: '缩小间隔后，对比两行，哪一处改变了？', choices: ['只有点上', '左右也变了'], correct: 0
+  },
+  integral: {
+    setup: '固定每段的宽度。左段高 3，右段高 −2。两段之间有一个分界点。',
+    rows: { 宽度: h => Math.abs(h), 贡献: h => h < 0 ? -3 * h : -2 * h },
+    prompt: '两段的带符号面积相加，净贡献是什么符号？', choices: ['正', '负'], correct: 0
+  },
   limits: {
     setup: 'x ≠ 0 时，q(x) = x + 8，单独规定 q(0) = 2。',
     rows: { x: x => x, 'q(x)': x => x === 0 ? 2 : x + 8 },

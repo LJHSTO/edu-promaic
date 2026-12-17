@@ -1,15 +1,18 @@
-import { box, button, details, h, p, tag, title } from './ui.js';
+import { box, button, details, h, p, title } from './ui.js';
+import { glyph } from './symbols.js';
+import { preferenceLabel } from './preferences.js';
 import { composeQuestion } from './conversation.js';
 import { graph } from './graph.js';
 import { citation, reason } from './trace.js';
 
-const helper = { invite: '想核对一步', switch: '换个角度', withdraw: '已收起引导', pause: '先停一下', deliver: '正在陪练' };
+const helper = { reflect: '邀请对照', invite: '想核对一步', switch: '换个角度', withdraw: '已收起引导', pause: '先停一下', deliver: '正在陪练' };
 const corrections = {
+  values: ['我想检查点值', '我想看空心点'], functions: ['我想检查输入', '我没分清斜率和高度'], integral: ['我想检查区间', '我没看懂正负号'],
   limits: ['我没分清点值', '我卡在约分'], sides: ['我想看另一侧', '我不懂为什么不能取平均'],
   continuity: ['我想检查点值', '我想判断两侧趋势'], derivative: ['我混淆了高度和斜率', '我想检查怎么取极限'],
   tangent: ['我想看起点', '我没分清位移'], chain: ['我想看内层', '我想看变化率怎么组合']
 };
-const hints = { limits: '为什么要分开看点值和极限？', sides: '为什么需要看两侧？', continuity: '连续有哪些条件？',
+const hints = { functions: '如何在图上找到对应的输出？', values: '为什么点值和极限可以不同？', integral: '怎样计算带符号的面积？', limits: '为什么要分开看点值和极限？', sides: '为什么需要看两侧？', continuity: '连续有哪些条件？',
   derivative: '割线斜率怎样变成导数？', tangent: '为什么位移有正负？', chain: '内层和外层的变化率怎么组合？' };
 
 function observations(items) {
@@ -25,10 +28,19 @@ function invitation({ summary, coach, patterns, observations: history }, act) {
   return box('invitation', title('要一起检查一步吗？', 3), observations(history), p(reason(coach, patterns)),
     button('好，试一下', () => act({ action: 'accept' }), 'primary wide', { pending: '正在挑选一个合适的例子…' }),
     button(alternate + '，换个检查', () => act({ action: 'redirect', focus }), 'secondary wide'),
+    button('本题不再提醒', () => act({ action: 'snooze' }), 'quiet'),
     button(summary.pendingNext ? '跳过检查，继续下一题' : '我想先自己试', () => act({ action: summary.pendingNext ? 'continue' : 'defer' }), 'plain'));
 }
 
-function comparison(data) {
+function reflect({ coach }, act) {
+  return box('invitation', title('刚才，什么变了？', 3),
+    p(coach.prompt ?? '你刚调整了两次数值。我们一起对照一下，哪些量跟着变了？'),
+    coach.table && comparison(coach.table),
+    box('row', button('一起看看', () => act({ action: 'accept' })),
+      button('让我先试', () => act({ action: 'defer' }), 'secondary')));
+}
+
+export function comparison(data) {
   const rows = Array.isArray(data) ? data : [data.header, ...data.rows];
   return h('table', { class: 'values' }, h('tbody', {}, rows.map((row, i) =>
     h('tr', {}, row.map((cell, j) => h(!i || !j ? 'th' : 'td', {}, cell))))));
@@ -41,10 +53,10 @@ function adjustStep(activity, act) {
 
 function probe({ coach }, act) {
   const { activity } = coach;
-  const showPlot = ['graph', 'hole'].includes(activity.visual);
+  const visual = { graph: 'point', hole: 'hole', value: 'value' }[activity.visual];
   return box('probe', coach.status === 'switch' && p('刚才没对上，换一种方法试试。', 'highlight'),
     title(activity.title, 3), activity.setup && p(activity.setup),
-    showPlot && graph(activity.visual === 'graph' ? 'point' : 'hole', { brief: true, className: 'mini' }),
+    visual && graph(visual, { brief: true, className: 'mini' }),
     activity.id === 'sample' && adjustStep(activity, act),
     activity.table && comparison(activity.table), h('strong', {}, activity.prompt),
     box('probe-options', activity.choices.map((option, response) =>
@@ -64,7 +76,8 @@ function originText(item) {
 
 function reply(item, compact = false) {
   if (item.role === 'student') return p(item.text, 'speech user-speech');
-  return box('reply', p(item.text), h('small', {}, originText(item)),
+  return box('reply', p(item.text), item.guide && h('ol', { class: 'guide-list' }, item.guide.map(step => h('li', {}, step))),
+    item.example && box('example', h('strong', {}, '看一个例子'), p(item.example)), h('small', {}, originText(item)),
     item.source && !compact && citation(item.source));
 }
 
@@ -89,35 +102,77 @@ function evaluate(run, act) {
     button('提醒太早', () => act({ action: 'feedback', value: 'early' }), 'quiet'));
 }
 
-function ongoing(run, act) {
+function ongoing(run, act, user) {
   const { coach } = run;
+  if (coach?.status === 'reflect') return reflect(run, act);
   if (coach?.status === 'invite') return invitation(run, act);
   if (coach?.activity) return probe(run, act);
-  const exits = { withdraw: '小检查通过。引导已收起，回原题试一下吧。', pause: '先不加新提示。可以重试原题，或记下想问老师的问题。' };
+  if (coach?.status === 'withdraw') return afterHelp(run, act, user);
+  return options(run, act, user);
+}
+
+function options(run, act, user) {
+  const { coach } = run;
+  if (!coach && !run.messages.length && run.summary.phase === 'predict') return intro(run, user);
   return box('assist',
-    exits[coach?.status] && p(exits[coach.status], 'highlight'),
+    coach?.status === 'pause' && p('先停在这一步。可以自己试试，或记下想问老师的问题。', 'highlight'),
     !coach && !run.messages.length && p('这里可以换例子、核对思路和追问。我会把最后一步留给你。', 'muted'),
     box('row', button(run.messages.length ? '换个例子再练' : '给我一个小检查', () => act({ action: 'next' }), 'secondary'),
       button('动手算一张表', () => act({ action: 'sample', step: 0.1 }), 'secondary')));
 }
 
+function afterHelp(run, act, user) {
+  const back = () => document.querySelector('.question, .maic')?.scrollIntoView({ block: 'center' });
+  const again = () => act({ action: 'sample', step: 0.01 });
+  return box('assist', p('这一步核对好了。接下来由你判断。', 'highlight'),
+    box('row', user.after !== 'resume' && button('再练一次', again, user.after === 'more' ? 'primary' : 'secondary'),
+      button(run.summary.phase === 'practice' ? '回到原题' : '继续观察', back, 'plain')));
+}
+
+function intro(run, user) {
+  const lesson = run.coursePage === 'lecture';
+  const current = run.slides[run.scene];
+  const prompts = {
+    worked: '试着逐步展开推理。每次展开前，先猜一猜下一步要用什么条件。',
+    simulation: '拖动一个滑块，保留其余条件。对比两次结果，看看哪些量一起变化。',
+    mindMap: '从中心概念出发，试着用自己的话解释一条连线。',
+    slide: '可以听分段讲解，也可以问我当前这一页里的概念。'
+  };
+  return box('intro',
+    h('small', {}, lesson ? current.title : run.title + ' · 图形探索'),
+    title(lesson ? '先按你的节奏观察。' : '先说说你的判断。', 3),
+    p(lesson ? prompts[current.kind] : '移动图上的参数，再做一个预测。我会结合接下来的作答，判断是否需要帮忙。'),
+    box('current-prefs', h('small', {}, '当前帮助方式'),
+      h('span', {}, preferenceLabel(user, 'mode'), ' · ', preferenceLabel(user, 'approach'))));
+}
+
+function beside(app, run) {
+  if (run.summary.phase !== 'practice' || app.state.user.surface !== 'beside') return false;
+  return run.coach?.status === 'invite' || Boolean(run.coach?.activity);
+}
+
+export function nextToTask(app, run, act) {
+  if (!beside(app, run)) return null;
+  return box('beside', box('row', glyph('sparkle'), h('strong', {}, '知点助教')),
+    latest(run), ongoing(run, act, app.state.user));
+}
+
 function panelContent(app, run, act) {
   const { phase, lesson } = run.summary;
   if (phase === 'verification') return box('independent', title('现在由你独立完成', 3),
-    p('这一步会记录首次作答。提交前，提示、讲解和历史对话都会暂时收起。'));
-  if (phase === 'predict') return box('intro', title('先说说你的判断', 3),
-    p('试着改变左图里的数值。知点会把这次预测和下一步的作答放在一起看。'),
-    p('预测不计入独立题结果。', 'muted'));
-  if (app.state.user.mode === 'off') return box('intro', p('你已暂停练习帮助。'), button('调整学伴设置', app.settings, 'secondary'));
-  return [latest(run), ongoing(run, act), evaluate(run, act), composeQuestion(run, act, app, hints[lesson]),
-    details('查看本课要点', p(run.reading), graph(run.instrument), p(hints[lesson], 'muted'))];
+    p('只记录你的首次作答。提交后可以回看讲解、笔记和知点的判断过程。'));
+  if (app.state.user.mode === 'off') return box('intro', p('你已暂停练习帮助。'), button('调整帮助偏好', app.settings, 'secondary'));
+  const local = beside(app, run);
+  const content = local ? p('这次帮助放在题目旁了。', 'muted') : [latest(run), ongoing(run, act, app.state.user)];
+  return [content, evaluate(run, act), composeQuestion(run, act, app, hints[lesson]),
+    phase === 'practice' && details('查看本课要点', p(run.reading), graph(run.instrument), p(hints[lesson], 'muted'))];
 }
 
 export function companion(app, run, act) {
-  const normal = run.summary.phase === 'practice';
-  const badge = helper[run.coach?.status] ?? (normal && !['manual', 'off'].includes(app.state.user.mode) ? '等你先试' : '暂不介入');
-  const element = h('aside', { class: 'card companion', id: 'coach', tabindex: -1 },
-    box('row apart', box('row', h('img', { src: './mark.svg', alt: '', width: 32 }), title('知点')), tag(badge, 'green')),
+  const independent = run.summary.phase === 'verification';
+  const badge = helper[run.coach?.status] ?? (independent ? '提示已收起' : '跟随当前活动');
+  const element = h('aside', { class: 'companion', id: 'coach', tabindex: -1 },
+    box('row apart coach-title', box('row', glyph('sparkle', 20), title('知点助教')), h('small', {}, badge)),
     panelContent(app, run, act));
   if (run.coach?.status) element.dataset.stage = run.coach.status;
   return element;

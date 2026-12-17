@@ -5,6 +5,8 @@ import { ActiveDecisionEngine } from '../decision_engine.js';
 import { adaptDecision, collectEvidence } from '../learning_agent/diagnosis.js';
 import { buildProbe, evaluateProbe } from '../learning_agent/probes.js';
 import { compareRationale, inspectReasoning } from './rationale.js';
+import { comparePage, courseActivity } from './course-probe.js';
+import { reflection, correctComparison, adjustSupport } from './studio.js';
 import { sampleTool, experimentAnswer } from './experiments.js';
 import { lessonById } from './curriculum.js';
 
@@ -24,9 +26,10 @@ function evidenceFor(run, event) {
 }
 
 function restriction(run, mode, event) {
-  if (run.phase !== 'practice') return 'PROTECTED_ASSESSMENT';
+  if (!['practice', 'predict'].includes(run.phase)) return 'PROTECTED_ASSESSMENT';
   if (mode === 'off') return 'USER_OPTED_OUT';
   if (event.action === 'answer' && mode === 'manual') return 'MANUAL_ONLY';
+  if (['answer', 'reconsider'].includes(event.action) && run.task === run.quietTask) return 'SNOOZED';
 }
 
 function adjustToHistory(adapted, history, event, unit) {
@@ -46,9 +49,22 @@ function timingBaseline({ run, now }) {
   return { elapsed, baseline };
 }
 
+function preferredTime({ event, run, profile, preference }, baseline) {
+  if (event.correct || baseline.reasonCode !== 'OBSERVE') return;
+  if (profile?.evidence === 'repeat' && run.errors < 2) return { status: 'wait', reason: 'WAIT_FOR_RETRY' };
+  if (profile?.evidence !== 'early' || preference === 'more-time') return;
+  return { status: 'invite', reason: 'EARLY_PREFERENCE', level: 1, focus: event.pattern };
+}
+
+function waitLonger(preference, count, elapsed) {
+  return preference === 'more-time' && (count < 2 || (elapsed !== null && elapsed < 120));
+}
+
 function timeDecision(input, observation) {
   const { run, event, mode, preference, history, unit } = input;
   const { elapsed, baseline } = timingBaseline(input);
+  const preferenceGate = preferredTime(input, baseline);
+  if (preferenceGate) return preferenceGate;
   const crossCheck = compareRationale(input, observation, baseline);
   if (crossCheck) return crossCheck;
   if (event.correct) return { status: 'wait', reason: 'CORRECT' };
@@ -56,7 +72,7 @@ function timeDecision(input, observation) {
   const adapted = adjustToHistory(adaptDecision(baseline, evidence, run.level + 1), history, event, unit);
   const { diagnosis, reasonCode: reason } = adapted;
   if (adapted.action !== 'INTERVENE') return { status: 'wait', diagnosis, reason };
-  if (preference === 'more-time' && (run.errors < 2 || (elapsed !== null && elapsed < 120))) {
+  if (waitLonger(preference, run.errors, elapsed)) {
     return { status: 'wait', diagnosis, reason: 'MORE_TIME' };
   }
   const status = mode === 'auto' && !['CROSS_TASK_MATCH', 'PRIOR_REVIEW'].includes(reason) ? 'deliver' : 'invite';
@@ -76,6 +92,7 @@ function decide(input, observation) {
   if (denied) return { status: 'wait', reason: denied };
   if (event.action === 'answer') return timeDecision(input, observation);
   if (event.action === 'sample') return { status: 'measure', focus: 'contrast' };
+  if (event.action === 'reconsider') return { status: 'invite', reason: 'QUIET_RECHECK', level: 1, focus: run.lastPattern };
   if (event.action === 'probe') return { status: 'recheck' };
   if (!allowedActions.has(event.action)) return { status: 'wait', reason: 'UNSUPPORTED' };
   return manualDecision(run, event);
@@ -115,11 +132,25 @@ const retrieval = tool(({ lessonId, focus, query, recent }) => {
   schema: z.strictObject({ lessonId: z.string().max(32), focus: z.string().max(20), query: z.string().max(400), recent: z.array(z.string()).max(6) })
 });
 
+function addOpenMaic(material, sources, unit, query = '') {
+  const tokens = terms(query);
+  const pages = material.parts.map((text, index) => ({
+    id: material.point + '/' + material.kind + '/' + (index + 1),
+    label: material.title + ' · ' + (index + 1), text, chapter: unit.title, section: unit.section,
+    score: [...terms(text)].filter(token => tokens.has(token)).length * 3 + 3,
+    url: unit.source.url, courseware: true
+  }));
+  sources.push(...pages);
+  sources.sort((a, b) => b.score - a.score);
+  sources.splice(4);
+}
+
 async function retrieve({ input, decision }) {
   const { unit, run, event } = input;
   const recent = run.events.slice(-16).flatMap(item => item.receipt?.source ?? []).slice(-6);
   const sources = await retrieval.invoke({ lessonId: unit.id, focus: decision.focus, query: event.text ?? '', recent });
-  return { sources, steps: ['find_course_evidence'] };
+  if (input.material) addOpenMaic(input.material, sources, unit, event.text);
+  return { sources, steps: input.material ? ['openmaic-page', 'find_course_evidence'] : ['find_course_evidence'] };
 }
 
 function candidates(unit, decision, event) {
@@ -149,8 +180,9 @@ function modelRequest({ input, decision, sources }, choices) {
   const { run, unit, event, history } = input;
   const previous = run.messages.filter(item => item.task === run.task).slice(-4).map(({ role, text }) => ({ role, text }));
   return {
-    mode: event.action === 'ask' && choices.includes('explain') ? 'explain' : 'activity', lesson: unit.title, goal: unit.aim, stage: 'practice', problem: event.action === 'ask' ? unit.questions[run.task].text : undefined,
+    mode: event.action === 'ask' && choices.includes('explain') ? 'explain' : 'activity', lesson: unit.title, goal: unit.aim, stage: run.phase === 'predict' ? run.coursePage : 'practice', problem: event.action === 'ask' ? unit.questions[run.task].text : undefined,
     observation: event.action === 'ask' ? '学生主动提问' : subject(unit, decision.focus),
+    activity: input.material?.title, approach: input.profile?.approach,
     history, level: decision.level, previous, rephrase: Boolean(event.replace), question: event.text ?? '帮我检查一步。',
     sources: sources.map(({ id, label, text }) => ({ id, label, text })), choices,
     tools: Object.fromEntries(Object.entries(availableTools(unit)).filter(([key]) => choices.includes(key)))
@@ -178,9 +210,22 @@ function courseQuestion(source, event, sources) {
   return source.text + ' 你可以用这个条件先检查自己的第一步。';
 }
 
+function observedLessonTask(input, sources) {
+  const { run, event } = input;
+  if (event.action !== 'accept' || !run.coach?.lab) return null;
+  const activity = courseActivity(run.coach.lab);
+  const source = sources.find(row => row.courseware) ?? sources[0];
+  return {
+    response: { text: '先对照你刚才调过的参数，再回到课件核对。', tool: 'compare-lab', source, model: null },
+    activity, steps: ['parameter-context']
+  };
+}
+
 async function plan(state) {
   const { input, decision, sources } = state;
   const { run, event, unit, infer, signal } = input;
+  const observed = observedLessonTask(input, sources);
+  if (observed) return observed;
   const choices = candidates(unit, decision, event);
   const source = sources[0];
   const defaultText = choices[0] === 'explain' ? courseQuestion(source, event, sources) : source.text;
@@ -200,7 +245,8 @@ async function plan(state) {
 function genericTask(unit, focus) {
   const index = focus === 'point' ? 0 : focus === 'gap' ? 1 : 2;
   const { title, text, options, table } = unit.activities[index];
-  return { id: String(index), title, prompt: text, choices: options, table };
+  const visual = unit.id === 'values' && index === 0 ? 'value' : undefined;
+  return { id: String(index), title, prompt: text, choices: options, table, visual };
 }
 
 async function measure({ input }) {
@@ -210,6 +256,10 @@ async function measure({ input }) {
 }
 
 async function execute({ input, response }) {
+  if (response.tool === 'compare-lab') return { steps: ['compare-lab'] };
+  if (input.event.action === 'accept' && input.run.coach?.pair) {
+    return { activity: reflection(input.unit, input.run.coach.pair), steps: ['compare-instrument'] };
+  }
   if (response.tool === 'sample') return measure({ input });
   if (response.tool === 'explain') return { steps: ['explain'] };
   const { unit } = input;
@@ -220,8 +270,8 @@ async function execute({ input, response }) {
   return { activity: genericTask(unit, response.tool), steps: ['check-' + unit.id + '-' + response.tool] };
 }
 
-async function checkSample(unit, event, step) {
-  if (experimentAnswer(unit.id, event.response)) return { decision: { status: 'withdraw' }, steps: ['recheck', 'withdraw'] };
+async function checkSample(unit, event, step, correct = experimentAnswer(unit.id, event.response)) {
+  if (correct) return { decision: { status: 'withdraw' }, steps: ['recheck', 'withdraw'] };
   if (step >= 2) return { decision: { status: 'pause' }, steps: ['recheck', 'pause'] };
   const next = unit.id === 'limits' ? (await buildProbe('point')).task : genericTask(unit, 'point');
   return { decision: { status: 'switch' }, activity: next, steps: ['recheck', 'switch'] };
@@ -230,11 +280,17 @@ async function checkSample(unit, event, step) {
 async function recheck({ input }) {
   const { unit, run, event } = input;
   const { activity, step } = run.coach;
+  if (activity.id === 'courseware') return checkSample(unit, event, step, event.response === comparePage(run.courseLab).answer);
+  if (activity.id === 'reflection') return checkSample(unit, event, step, correctComparison(unit, event.response));
   if (activity.id === 'sample') return checkSample(unit, event, step);
   if (unit.id === 'limits') {
     const result = await evaluateProbe(activity, event.response, step);
     return { decision: { status: result.status }, activity: result.next?.task, steps: ['recheck', result.next?.tool ?? result.status] };
   }
+  return recheckLesson(unit, activity, step, event);
+}
+
+function recheckLesson(unit, activity, step, event) {
   if (unit.activities[Number(activity.id)].correct === event.response) {
     return { decision: { status: 'withdraw' }, steps: ['recheck', 'withdraw'] };
   }
@@ -260,7 +316,7 @@ const graph = new StateGraph(schema)
 export async function runTutor(input) {
   const { decision, activity, response, steps } = await graph.invoke({ input }, { recursionLimit: 8 });
   const receipt = { ...decision, steps, source: response?.source.id, model: response?.model ?? null, tool: response?.tool };
-  return { receipt, activity, response };
+  return { receipt, activity, response: response && adjustSupport(input.unit, input.profile, response, input.event) };
 }
 
 export async function teacherSuggestion(unit, aggregate, infer) {

@@ -2,6 +2,7 @@ import globals from 'globals';
 
 const browserFiles = [
   'code/frontend/**/*.js',
+  'tests/cross-user/*.js',
   'docs/software/prototype/*.js',
   'docs/software/walkthrough/*.js'
 ];

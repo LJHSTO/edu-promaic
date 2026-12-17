@@ -1,6 +1,8 @@
 // Only a short-lived copy of the optional rationale reaches this classifier.
 // Retain an observation code, never the wording or a grade from the model.
 const affirmative = {
+  functions: [/输入(?:就是|等于)输出/u, /(?:高度|输出)(?:就是|等于)斜率/u],
+  integral: [/只看(?:矩形)?高度/u, /负(?:数|贡献|面积).{0,4}(?:按正|取绝对值)/u],
   limits: [
     /(?:只要?看|就看|直接用)(?:函数的?)?(?:点值|函数值|实心点)|(?:极限|点值)(?:永远|一定|就是|等于|=)+(?:该点的?)?(?:函数值|点值|极限)/u,
     /(?:分母为?零|没定义|无定义|有空缺|分母是0).{0,6}(?:没有极限|极限不存在)/u
@@ -16,7 +18,7 @@ const qualified = /并非|不是|不能|不应|不用|不可以|不等于|不只
 export function literalFocus(id, text) {
   const value = text.replace(/\s/gu, '');
   if (qualified.test(value)) return null;
-  const index = affirmative[id].findIndex(rule => rule.test(value));
+  const index = affirmative[id === 'values' ? 'limits' : id].findIndex(rule => rule.test(value));
   return ['point', 'gap'][index] ?? null;
 }
 

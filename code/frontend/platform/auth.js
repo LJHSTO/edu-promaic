@@ -1,8 +1,6 @@
-import { api, box, button, by, check, details, download, form, groupCode, h, input, label, p, selection, showDialog, submit, title } from './ui.js';
+import { api, box, button, by, check, details, download, form, groupCode, h, input, label, p, showDialog, submit, title } from './ui.js';
 
 const names = { login: '登录', student: '学生注册', teacher: '教师注册', recover: '找回账号' };
-const modes = { auto: '按线索主动帮我', ask: '每次先问我', manual: '仅在我求助时回答', off: '暂停练习帮助' };
-const goals = { course: '优先完成课堂任务', review: '优先复习到期的内容', independent: '多留时间独立尝试' };
 const passwordHint = '10 至 128 个字符，包含字母和数字，避开账号。';
 const pass = (name, auto) => input(name, { type: 'password', placeholder: auto === 'current-password' ? '请输入密码' : '设置新密码', autocomplete: auto, minlength: 10, maxlength: 128 });
 const code = (name, hint) => input(name, { placeholder: hint, autocomplete: 'off', maxlength: 64, spellcheck: 'false' });
@@ -19,7 +17,7 @@ export function privacy() {
     p('学习内容在服务器加密保存，供你换设备继续。班级作答和反馈持续保留。自学记录可以在首页的学习记录里删除。对话在你撤回或清空前保留，选填思路只保留判断类别。连续两小时未操作会退出登录。用恢复码重设密码会退出所有旧设备。请妥善保管恢复码，在公用设备上用完请退出。'));
 }
 
-function inferenceOption(app, value, teacher) {
+export function inferenceOption(app, value, teacher) {
   if (!app.state.connected) return p('当前使用课程材料和互动检查。', 'muted');
   const scope = teacher ? '仅发送课包和班级汇总。' : '发送课内材料、学习摘要、选填思路和相关对话。';
   return check('启用 DeepSeek 在线讲解。' + scope, 'allowInference', value);
@@ -89,23 +87,15 @@ function passwordForm(handle) {
 export function settings(app) {
   const { user, devices } = app.state;
   const teacher = user.role === 'teacher';
-  const prefs = !teacher && [
-    label('主动帮助', selection('mode', modes, user.mode), '自动模式会在跨题出现相同误选时先询问，反复卡住时直接提供检查。'),
-    label('什么时候提醒', selection('pace', { normal: '正常间隔', 'more-time': '多等一会儿' }, user.pace), '多等一会儿时，至少错两次才提醒，两次提醒至少相隔两分钟。'),
-    label('下一步安排', selection('goal', goals, user.goal)),
-    check('允许跨课记忆，用以安排复习、联系先修课和调整提醒。', 'memory', user.memory)
-  ];
   const save = async values => {
-    await api('/settings', {
-      mode: values.mode ?? user.mode, pace: values.pace ?? user.pace, goal: values.goal ?? user.goal,
-      allowInference: Boolean(values.allowInference), memory: teacher || Boolean(values.memory)
-    });
+    await api('/settings', { mode: user.mode, goal: user.goal, pace: user.pace, memory: user.memory,
+      allowInference: Boolean(values.allowInference) });
     by('modal').close();
     await app.refresh();
   };
-  const reset = () => save({ mode: 'auto', pace: 'normal', goal: 'course', memory: true, allowInference: false });
-  showDialog(teacher ? '账号设置' : '学伴设置', form(save, prefs, inferenceOption(app, user.allowInference, teacher),
-    box('row', submit('保存设置'), !teacher && button('恢复默认设置', reset, 'secondary'))),
+  showDialog('账号设置', p(user.handle + ' · ' + (teacher ? '教师' : '学生')),
+    teacher && form(save, inferenceOption(app, user.allowInference, true), submit('保存设置')),
+    !teacher && button('帮助偏好', () => { by('modal').close(); return app.settings(); }, 'secondary'),
     details('账号与安全 · ' + devices + ' 个有效会话', passwordForm(user.handle), button('退出全部设备', () => app.logout(true), 'plain danger')),
-    button('隐私与记录', privacy, 'plain'));
+    box('row apart', button('隐私与记录', privacy, 'plain'), button('退出当前账号', () => app.logout(false), 'plain danger')));
 }

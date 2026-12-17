@@ -19,8 +19,8 @@ function fixture(overrides = {}) {
   return { ctx, run, act, answer };
 }
 
-test('UT-P01 六课和每种生成参数都有一个正确项和两种不同的误选观测，刷新不会换题', () => {
-  assert.equal(catalog.length, 6);
+test('UT-P01 九课和每种生成参数都有一个正确项和两种不同的误选观测，刷新不会换题', () => {
+  assert.equal(catalog.length, 9);
   for (const unit of lessons) {
     for (let seed = 0; seed < 264; seed++) {
       const run = { lesson: unit.id, seed, round: 2 };
@@ -256,5 +256,5 @@ test('UT-P12 学习计划区分临近截止、未完成、复习目标和已完�
   assert.equal(studyPlan([earlier], [], user, now).recommendation.lesson, 'derivative');
   const neverDue = catalog.map(unit => ({ ...row, lesson: unit.id, result: { firstPass: true, reviewAt: now + day } }));
   assert.equal(studyPlan(neverDue, [], student, now).recommendation, null);
-  assert.equal(studyPlan(neverDue, [], student, now + day).review, 6);
+  assert.equal(studyPlan(neverDue, [], student, now + day).review, 9);
 });

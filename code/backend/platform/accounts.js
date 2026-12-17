@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID, randomInt, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import { studioPreset } from '../../core_engine/tutor/studio.js';
 import { z } from 'zod';
 import { AppError, consume, requireThat } from './store.js';
 
@@ -18,6 +19,10 @@ export const login = z.strictObject({ handle, password: z.string().min(1).max(12
 export const recovery = z.strictObject({ handle, recovery: accessCode, password });
 export const change = z.strictObject({ current: z.string().min(1).max(128), password });
 export const preferences = z.strictObject({
+  evidence: z.enum(['early', 'balanced', 'repeat']).default('balanced'),
+  approach: z.enum(['hint', 'steps', 'worked']).default('hint'),
+  surface: z.enum(['beside', 'panel']).default('panel'),
+  after: z.enum(['resume', 'more', 'choose']).default('choose'),
   mode: z.enum(['auto', 'ask', 'manual', 'off']), allowInference: z.boolean(),
   memory: z.boolean(), pace: z.enum(['normal', 'more-time']), goal: z.enum(['course', 'review', 'independent'])
 });
@@ -83,7 +88,7 @@ export function sessionAccount(store, value, now) {
     token, now - idleLimit, now);
   if (!row) return null;
   if (now - row.seen >= 60_000) store.run('UPDATE sessions SET seen=? WHERE token=?', now, token);
-  return { ...store.open('account:' + row.id, row.profile), role: row.role, id: row.id };
+  return { ...studioPreset(), ...store.open('account:' + row.id, row.profile), role: row.role, id: row.id };
 }
 
 export function saveProfile(store, account) {
@@ -98,7 +103,7 @@ export function requireRole(user, role) {
 
 function freshProfile(data) {
   return {
-    handle: data.handle, allowInference: data.allowInference, mode: 'auto', pace: 'normal', goal: 'course', memory: true
+    handle: data.handle, allowInference: data.allowInference, ...studioPreset(), mode: 'ask', goal: 'course', memory: true
   };
 }
 

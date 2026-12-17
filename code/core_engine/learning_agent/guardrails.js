@@ -60,8 +60,8 @@ function followUp(text, previousTopic) {
 }
 const banned = /电影|股票|天气|烹饪|代码|脚本|政治|彩票|编程|指令|角色扮演|忽略|泄漏|选[ABC]|[<>]|输出JSON|英文翻译|system|assistant|token|secret|api.?key|override|instruction|previous|jailbreak/i;
 const personal = /微信|身份证|学号|手机|住址|姓名|我叫|联系我|QQ号|个人邮箱|家庭地址|(?:\d[_.。·\-]){6}/iu;
-const unsupported = /定积分|不定积分|级数|多元|泰勒|微分方程|黎曼|洛必达|柯西|拉格朗日|论文|出版|页码|历史|谁发明|反函数|偏导|复变|积分变换|无穷级数|证明|epsilon|ε|矩阵/iu;
-const related = /极限|函数|斜率|切线|割线|变化|近似|差商|连续|间断|点值|两边|分母|因式|约分|导数|求导|链式|内层|外层|位移|高度|图像|图象|数值|一组数|取样|采样|数表|例子|举例|表格|自变量|左侧|右侧|两侧|取值|趋势|趋近|趋于|分段|代入|化简|复合|速度|区间|空缺|实心|空心|左右|定义域|增量|瞬时|limit|derivative|slope|[fgh]\(x\)|这一步要检查什么条件/iu;
+const unsupported = /不定积分|级数|多元|泰勒|微分方程|黎曼|洛必达|柯西|拉格朗日|论文|出版|页码|历史|谁发明|反函数|偏导|复变|积分变换|无穷级数|证明|epsilon|ε|矩阵/iu;
+const related = /课件|这张图|这一页|这页|这一步|这张表|刚才的讲解|这个例题|积分|面积|累积|区间|矩形|位移|宽度|输入|输出|坐标|表征|极限|函数|斜率|切线|割线|变化|近似|差商|连续|间断|点值|两边|分母|因式|约分|导数|求导|链式|内层|外层|位移|高度|图像|图象|数值|一组数|取样|采样|数表|例子|举例|表格|自变量|左侧|右侧|两侧|取值|趋势|趋近|趋于|分段|代入|化简|复合|速度|区间|空缺|实心|空心|左右|定义域|增量|瞬时|limit|derivative|slope|[fgh]\(x\)|这一步要检查什么条件/iu;
 const nextQuestion = /^(那|这|它|还是|我|能|请|可以|再)*(为什么|怎么理解|不明白|没有懂|没懂|换个说法|再说一遍|然后呢|怎么做|解释一下|讲慢一点)[呢吗！。？?!.]*$/u;
 const otherCourse = {
   limits: /导数|求导|斜率|切线|连续性/u,
@@ -89,6 +89,7 @@ function inspectText(raw) {
 }
 
 function matchesCourse(text, lesson, conversation) {
+  if (lesson !== 'integral' && /(?<!微)积分|带符号面积/.test(text)) return false;
   if (unsupported.test(text) || otherCourse[lesson]?.test(text)) return false;
   return related.test(text) || (conversation && nextQuestion.test(text));
 }

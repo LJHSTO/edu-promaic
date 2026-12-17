@@ -1,4 +1,6 @@
 import { api, box, button, by, date, details, download, form, h, input, label, notify, number, p, selection, showDialog, submit, tag, title } from './ui.js';
+import { editorView } from './editor.js';
+import { glyph } from './symbols.js';
 import { bindPreview } from './proactive.js';
 import { citation, trace } from './trace.js';
 import { statusText } from './student.js';
@@ -60,8 +62,9 @@ function taskStatus(task, now) {
 
 function teacherHeader(app, room) {
   const choices = Object.fromEntries(app.state.rooms.map(item => [item.id, item.name]));
-  const choose = selection('room', choices, room?.id, { 'aria-label': '当前班级', onchange: e => app.switch({ room: e.target.value }) });
-  return box('teacher-heading', box('grow', title('我的班级', 1),
+  const choose = selection('room', choices, room?.id, { 'aria-label': '当前班级', onchange: e => app.switch({ room: e.target.value, page: app.selected.page }) });
+  const label = { replay: '过程回放', editor: '课程管理' }[app.selected.page] ?? '我的班级';
+  return box('teacher-heading', box('grow', title(label, 1),
     room && box('row', choose, tag(room.size + ' 人', 'green'))),
   box('row', room && button('班级邀请码', () => classInvite(app, room), 'secondary'),
     h('button', { type: 'button', class: 'secondary', id: 'openPreview' }, '预演知点的判断'),
@@ -72,7 +75,7 @@ function tasks(app, room, unit) {
   return box('card task-menu', title('课程任务'), app.state.catalog.map(item => {
     const task = room.assignments.find(row => row.lesson === item.id);
     return button([box('row', h('small', {}, number(item.index + 1)), h('strong', {}, item.title)),
-      h('small', {}, taskStatus(task, app.state.now))], () => app.home({ room: room.id, lesson: item.id }),
+      h('small', {}, taskStatus(task, app.state.now))], () => app.home({ room: room.id, lesson: item.id, page: app.selected.page }),
     'task-item' + (unit.id === item.id ? ' current' : ''), { 'aria-pressed': String(unit.id === item.id) });
   }));
 }
@@ -80,11 +83,11 @@ function tasks(app, room, unit) {
 let previewSelections;
 
 function compareSelections(lesson, log) {
-  if (lesson !== 'limits') return null;
+  if (!['limits', 'values'].includes(lesson)) return null;
   const prediction = log.find(event => event.action === 'predict')?.pattern;
   const attempts = log.filter(row => row.action === 'answer' && row.task === 1 && !row.correct);
   if (!prediction || !attempts.length) return null;
-  const choices = attempts.slice(0, 3).map(row => row.choice === 0 ? 'a' : 'c');
+  const choices = attempts.slice(0, 3).map(row => row.pattern === 'point' ? 'a' : 'c');
   return button('用这组选择做对照 ↗', () => previewSelections(prediction, choices), 'secondary');
 }
 
@@ -96,7 +99,7 @@ async function review(row, latest, reload) {
   const choose = selection('round', Object.fromEntries(row.rounds.map(item =>
     [item.id, item.round ? '复习 ' + item.round : '首轮学习'])), run,
   { 'aria-label': '查看轮次', onchange: e => reload(row.rounds.find(item => item.id === e.target.value)) });
-  showDialog(data.handle + ' · ' + data.title, choose, compareSelections(latest.lesson, data.log), trace(data.log, data.patterns),
+  showDialog(data.handle + ' · ' + data.title, box('row', tag('课程 v1.' + data.revision), choose), compareSelections(latest.lesson, data.log), trace(data.log, data.patterns),
     form(async ({ text }) => {
       await api('/teacher/comment', { run, text });
       notify('已保存，学生可以在学习空间看到。');
@@ -173,23 +176,32 @@ function emptyClassroom(app) {
 }
 
 async function board(app, room) {
-  const { catalog, now } = app.state;
+  const { catalog } = app.state;
   const selected = app.selected.lesson ?? room.assignments[0]?.lesson;
   const unit = catalog.find(item => item.id === selected) ?? catalog[0];
   const task = room.assignments.find(item => item.lesson === unit.id);
-  const action = () => assign(app, room, unit, task);
   const data = { room: room.id, lesson: unit.id };
-  app.selected = data;
+  const { page } = app.selected;
+  app.selected = { ...data, page };
+  if (page === 'editor') return editorView(app, unit, room);
+  return overviewPanel(app, { unit, task, room, data, page });
+}
+
+async function overviewPanel(app, { unit, task, room, data, page }) {
+  const { now } = app.state;
+  const action = () => assign(app, room, unit, task);
   const top = box('card', box('section-heading', box('grow', title(unit.title), p(taskStatus(task, now), 'muted')),
-    box('row', task && button('刷新', () => app.home(data), 'quiet'),
+    box('row', task && button('刷新', () => app.home(app.selected), 'quiet'),
+      button([glyph('book'), '编辑课程'], () => app.home({ ...data, page: 'editor' }), 'secondary'),
       task && button('导出 CSV', () => exportResults(data), 'secondary'),
       button(task ? '管理任务' : '发布任务', action))),
   !task && p(unit.aim + '发布后学生就可以开始。', 'muted'));
   const overview = await api('/teacher/overview', data);
+  if (page === 'replay') return replay(app, room, unit, overview);
   top.append(metrics(overview.aggregate));
   const analysis = outreach(overview.aggregate, overview.patterns);
   return box('teacher-columns', tasks(app, room, unit), box('side-stack', top,
-    task && [analysis, suggestions(data, overview, app)], room.size > 0 && roster(overview.rows)));
+    task && [insight(app, overview), analysis], room.size > 0 && roster(overview.rows), task && suggestions(data, overview, app)));
 }
 
 export async function teacherView(app) {
@@ -199,6 +211,25 @@ export async function teacherView(app) {
   return box('page teacher', teacherHeader(app, room), body);
 }
 
-export function initTeacher() {
-  previewSelections = bindPreview((path, options) => api(path, options.payload));
+export function initTeacher(app) {
+  const lesson = app.selected.lesson === 'limits' ? 'limits' : 'values';
+  previewSelections = bindPreview((path, options) => api(path, options.payload), lesson);
+}
+function insight(app, { aggregate: a, patterns }) {
+  const values = [a.point, a.gap];
+  const rows = patterns.map((name, i) =>
+    box('pattern', box('row apart', h('span', {}, name), h('strong', {}, values[i] + ' 人')),
+      h('progress', { value: values[i], max: Math.max(1, a.started), 'aria-label': name + '的人数' })));
+  const see = () => app.home({ ...app.selected, page: 'replay' });
+  return box('card side-stack', box('section-heading', title('学生在哪一步卡住了'), button(['查看过程', glyph('arrow', 16)], see, 'plain')),
+    box('patterns', rows), p('首轮有 ' + (a.changed ?? 0) + ' 人调整过参数，' + (a.classroom ?? 0) + ' 人收到课件对照邀请。每类误选按学生去重。', 'muted'));
+}
+
+function replay(app, room, unit, overview) {
+  const a = overview.aggregate;
+  const opened = a.started > 0;
+  const course = box('card', box('section-heading', title(unit.title),
+    button('按回放调整课程', () => app.home({ ...app.selected, page: 'editor' }), 'secondary')),
+  p(opened ? '选一位学生，回看作答、课件操作、知点的介入依据和独立检查。' : '学生打开班级任务后，这里会出现学习记录。', 'muted'));
+  return box('teacher-columns', tasks(app, room, unit), box('side-stack', course, opened && roster(overview.rows), insight(app, overview)));
 }

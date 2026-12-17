@@ -99,7 +99,77 @@ function chain(root, value) {
   return '试着改变输入增量，观察两层如何接力。';
 }
 
+function singlePoint(root, value, check = false) {
+  const { line, dot, text } = plane(root, 0, 2.08, 6);
+  const limit = check ? 3 : 2;
+  for (let i = 1; i <= 6; i++) text(0, i, i, -19, 5, i === limit ? 'function' : '');
+  for (let i = 0; i <= 2; i++) text(i, 0, i, -4, 19);
+  line(1, 0, 1, 6, 'guide');
+  line(0, limit, 1, limit, 'guide');
+  line(0, 1, 2, check ? 5 : 3);
+  dot(1, limit, 'hole');
+  dot(1, value, 'aura');
+  dot(1, value);
+  text(1, value, (check ? 'g' : 'f') + '(1) = ' + value, 17, value <= limit ? 20 : -5, 'focus');
+  return value === limit ? '两点现在重合了。' : '橙点表示单独的取值，蓝线表示两侧的趋势。';
+}
+
+function byInput(root, value) {
+  const { line, dot, text } = plane(root, 0, 5.5, 12);
+  const height = value * 2 + 1;
+  line(0, 1, 5.5, 12);
+  line(value, 0, value, height, 'guide');
+  line(0, height, value, height, 'guide');
+  dot(value, height);
+  text(value, 0, value, -4, 18);
+  text(0, height, height, -21, 6);
+  text(3, 4, 'f(x) = 2x + 1', -4, 12, 'function');
+  return '输入 ' + value + '，对应的输出是 ' + height + '。';
+}
+
+function area(root, width) {
+  const zero = 132, left = 30, middle = left + width * 43, right = middle + 86;
+  const rect = (x, y, w, height, name) => svg('rect', { x, y, width: w, height, class: name });
+  root.append(rect(left, 36, width * 43, 96, 'positive-area'), rect(middle, zero, 86, 64, 'negative-area'));
+  root.append(svg('path', { d: 'M30 10V206 M18 132H410', class: 'axis' }));
+  const label = (x, y, value) => root.append(svg('text', { x, y, 'text-anchor': 'middle' }, value));
+  label(left / 2, 43, 3);
+  label(left / 2, 196, '−2');
+  label(left, 151, 0);
+  label((left + middle) / 2, 90, '+' + (width * 3));
+  label(middle, 151, width);
+  label((middle + right) / 2, 170, '−4');
+  label(right, 151, width + 2);
+  return '正向宽度 ' + width + '，负向宽度固定为 2。';
+}
+
+function dragPoint(plot, slider, commit) {
+  let dragging = false;
+  function move(e) {
+    if (!dragging) return;
+    const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(plot.getScreenCTM().inverse());
+    slider.value = String(Math.round((202 - point.y) / 30));
+    slider.dispatchEvent(new Event('input'));
+  }
+  plot.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.filled, .aura')) return;
+    dragging = true;
+    plot.setPointerCapture(e.pointerId);
+    move(e);
+  });
+  plot.addEventListener('pointermove', move);
+  plot.addEventListener('lostpointercapture', () => {
+    if (!dragging) return;
+    dragging = false;
+    commit();
+  });
+}
+
 const plots = {
+  function: ['改变输入 x', 1, 5, 3, byInput],
+  area: ['调整正向区间的宽度', 1, 6, 2, area],
+  value: ['移动实心点', 1, 5, 4, singlePoint],
+  check: ['独立检查图像', 1, 5, 5, (root, value) => singlePoint(root, value, true)],
   point: ['移动实心点', 1, 5, 5, point],
   continuity: ['调整点值', 1, 5, 5, point],
   sides: ['调整右侧高度', 2, 5, 4, sides],
@@ -113,7 +183,7 @@ export function graph(kind, options = {}) {
   const [name, min, max, initial, draw] = plots[kind];
   const plot = svg('svg', { viewBox: '0 0 436 228', role: 'img', 'aria-label': name });
   const output = h('output', { 'aria-live': 'polite' });
-  const slider = h('input', { type: 'range', 'aria-label': name, min, max, value: initial });
+  const slider = h('input', { type: 'range', 'aria-label': name, min, max, value: options.value ?? initial });
   const shown = h('b');
   function refresh() {
     const n = Number(slider.value);
@@ -127,6 +197,18 @@ export function graph(kind, options = {}) {
   }
   slider.oninput = refresh;
   refresh();
+  if (options.static) return box('plot static-plot', plot);
+  let last = slider.value;
+  function commit() {
+    if (last === slider.value) return;
+    last = slider.value;
+    options.onChange?.(Number(last));
+  }
+  slider.onchange = commit;
+  if (kind === 'value') {
+    plot.classList.add('draggable');
+    dragPoint(plot, slider, commit);
+  }
   const control = kind !== 'hole' && h('label', { class: 'slider' }, name, slider, shown);
   return box('plot ' + (options.className ?? ''), plot, control, kind !== 'hole' && !options.brief && output);
 }

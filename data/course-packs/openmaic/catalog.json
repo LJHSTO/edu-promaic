@@ -98,14 +98,6 @@
             "id": "speed-slider",
             "min": 0.1,
             "max": 3
-          },
-          {
-            "min": 25,
-            "max": 400
-          },
-          {
-            "min": -100,
-            "max": 100
           }
         ]
       },
@@ -1027,27 +1019,27 @@
     "GH-01-K01.html": {
       "group": "slides",
       "start": 1413,
-      "length": 3636,
+      "length": 4265,
       "gzip": true,
-      "sha256": "4e709fd4fbbff440ec64170078686847d666915f7942eb104fbe7e18990d65a8"
+      "sha256": "528e9835d3583d0e1777d995608cea423e78d95dfe1bb71dbb0afac7b210ba5a"
     },
     "GH-01-K01-simulation.html": {
       "group": "lab-01",
       "start": 0,
-      "length": 320053,
+      "length": 320371,
       "gzip": true,
-      "sha256": "d1dc88a4bfc35c65b49ce39eabebc7b396b0e44848d42a4dcfb79dcd18de68bf"
+      "sha256": "908d4838f09ee452e2c3165bc87e5365d1f1b3a75eea06d5ea4aa7d24c397786"
     },
     "GH-01-K01-mindMap.html": {
       "group": "lab-01",
-      "start": 320053,
-      "length": 301763,
+      "start": 320371,
+      "length": 302097,
       "gzip": true,
-      "sha256": "7016d1f748b7672d42dba2a7cbe5cb3af9b3e9e53a93fbb7b28acdb0b291f220"
+      "sha256": "58f143e6dd7353a4bc6798196c04b90678c0ffd6beddf4ea4518b0a001912809"
     },
     "GH-01-K02.json": {
       "group": "slides",
-      "start": 5049,
+      "start": 5678,
       "length": 2294,
       "gzip": true,
       "sha256": "46d5d054b72b8619c6d1d02fa1b6dfb23e9e7ed0ef885b3bcd3e269665ede206"
@@ -1117,28 +1109,28 @@
     },
     "GH-01-K02.html": {
       "group": "slides",
-      "start": 7343,
-      "length": 3375,
+      "start": 7972,
+      "length": 4004,
       "gzip": true,
-      "sha256": "98d2fb366183b3498776ff447f032558c8741634e8fc7cb5de0ff823ea36fd5c"
+      "sha256": "17f9c0504b762d723018d701d234442da22eccfca573f1b041dbfecc16c6d727"
     },
     "GH-01-K02-simulation.html": {
       "group": "lab-01",
-      "start": 621816,
-      "length": 44840,
+      "start": 622468,
+      "length": 45174,
       "gzip": true,
-      "sha256": "2a675598a7c835bc2ede6a394732c51717dc37a7ca71a9445c919221b3607ec9"
+      "sha256": "a47bb13b1cb05b543a0acd60cccdf79acf3c23d697b5342c901e9d10982d1bb6"
     },
     "GH-01-K02-mindMap.html": {
       "group": "lab-01",
-      "start": 666656,
-      "length": 302041,
+      "start": 667642,
+      "length": 302374,
       "gzip": true,
-      "sha256": "7ea0744f22591ecae1d2a32611dcc9a3b0c8f586e12dfaf90ec95bc254204af2"
+      "sha256": "a6de2bcd807ecd54b4e5702b989f1181f65d307bcb56569bfc29380e41da9aab"
     },
     "GH-02-K01.json": {
       "group": "slides",
-      "start": 10718,
+      "start": 11976,
       "length": 2046,
       "gzip": true,
       "sha256": "86dd2d0b6489c6fb60fcb59ecd548be94edb2de9572bb70544d7bc1601dfffc4"
@@ -1208,28 +1200,28 @@
     },
     "GH-02-K01.html": {
       "group": "slides",
-      "start": 12764,
-      "length": 3487,
+      "start": 14022,
+      "length": 4117,
       "gzip": true,
-      "sha256": "9d30722c16a5993035193758fc7a0b9692e0caff7ff54fc0b459faadcec4e29e"
+      "sha256": "96ba4c74589ed97efa55a0a0105a5bc992a6a71c7411327b245a20dd058d7ce2"
     },
     "GH-02-K01-simulation.html": {
       "group": "lab-02",
       "start": 0,
-      "length": 322879,
+      "length": 323213,
       "gzip": true,
-      "sha256": "71f1bdeea4fdaca9d23bcbfb35c2908db4a4ffb8a3fd10bde84446be092e7dcd"
+      "sha256": "266bbb63bda82db84464efb6c870782fdb5d3c10fcf14f1554273fe14f53aadc"
     },
     "GH-02-K01-mindMap.html": {
       "group": "lab-02",
-      "start": 322879,
-      "length": 302344,
+      "start": 323213,
+      "length": 302675,
       "gzip": true,
-      "sha256": "b89930394b98193eaa7727d140ecd890311efa010551b9e36fa872354d4631a2"
+      "sha256": "5f1b90776b44ea24ab20e834975b3a3c96620f008336ef144afaf99c26837b96"
     },
     "GH-02-K02.json": {
       "group": "slides",
-      "start": 16251,
+      "start": 18139,
       "length": 1363,
       "gzip": true,
       "sha256": "7c26eb93128b098f0bf132b9b878042be3b3d6f4378cd384ee2368f213159161"
@@ -1306,28 +1298,28 @@
     },
     "GH-02-K02.html": {
       "group": "slides",
-      "start": 17614,
-      "length": 3521,
+      "start": 19502,
+      "length": 4148,
       "gzip": true,
-      "sha256": "e19f520195d34f4e584f1027884da0dde50670d3500dee57e22764d65ac152d3"
+      "sha256": "bf4f0b5b46b4d1d810809afa481d410f856bb11889b65e9c4fae3d241bb27f05"
     },
     "GH-02-K02-simulation.html": {
       "group": "lab-02",
-      "start": 625223,
-      "length": 324743,
+      "start": 625888,
+      "length": 325074,
       "gzip": true,
-      "sha256": "965ba561786c28174c327eeb8a6bfd41fd1b54e127c6191af7f782a883e4cc5f"
+      "sha256": "532b445c85be4328bfda0b1ee25415fc47957b77cd126ff02c19a6704d163a3f"
     },
     "GH-02-K02-mindMap.html": {
       "group": "lab-02",
-      "start": 949966,
-      "length": 303230,
+      "start": 950962,
+      "length": 303560,
       "gzip": true,
-      "sha256": "8d425fb32c81ff1e4003a20307fd8748c1da5b8c740ee536ade6700c654d0e63"
+      "sha256": "4d801ef22b7fdd5de30080cc6f0d392681f000039b3e25eeb065b43a1918e81a"
     },
     "GH-02-K03.json": {
       "group": "slides",
-      "start": 21135,
+      "start": 23650,
       "length": 1374,
       "gzip": true,
       "sha256": "deb628ebd2e5510e6ee85e08a06690a7ef1f1b280faafcec849a7868b6912d55"
@@ -1397,28 +1389,28 @@
     },
     "GH-02-K03.html": {
       "group": "slides",
-      "start": 22509,
-      "length": 3497,
+      "start": 25024,
+      "length": 4128,
       "gzip": true,
-      "sha256": "09e9525cef8821a3a7575e4e6f8e91ca7827b2282dffe3088facc49357c1acb9"
+      "sha256": "ceecf484df89342a513b91d64b5579bcbe7768ab3fa2a0eea21ee2eb9022dcf3"
     },
     "GH-02-K03-simulation.html": {
       "group": "lab-02",
-      "start": 1253196,
-      "length": 316990,
+      "start": 1254522,
+      "length": 317326,
       "gzip": true,
-      "sha256": "a51cd5aeb0c7ffd1e3e4973e4c9afacee64f743b14c8ad01dd2ea08751037526"
+      "sha256": "a918e63d7e08db931561c950b2a1309dd7bf738a78222f46680357b9d8dcee8a"
     },
     "GH-02-K03-mindMap.html": {
       "group": "lab-02",
-      "start": 1570186,
-      "length": 303441,
+      "start": 1571848,
+      "length": 303771,
       "gzip": true,
-      "sha256": "7c0b9b964205bef57ffe4ef2e679a1613619abebbec1e6644a81e777d387bc02"
+      "sha256": "816842e980aa0f2d9499252f8c190223770ee434c4ec2e86b153a05901044708"
     },
     "GH-03-K01.json": {
       "group": "slides",
-      "start": 26006,
+      "start": 29152,
       "length": 1949,
       "gzip": true,
       "sha256": "69637812e0deb30dcdec7208ff8ea2bde3df2709595df22b9f2ba63dddf151e3"
@@ -1454,20 +1446,20 @@
     "GH-03-K01-simulation.html": {
       "group": "lab-03",
       "start": 0,
-      "length": 287860,
+      "length": 288170,
       "gzip": true,
-      "sha256": "b04402731a92c1948cf60c8524e336c16b61592e483e65706667d6a14269ce73"
+      "sha256": "ac040c663ed939ddb1b3a0db3474c4877223f012cfe313d559a07ed3d128f1a3"
     },
     "GH-03-K01-mindMap.html": {
       "group": "lab-03",
-      "start": 287860,
-      "length": 287663,
+      "start": 288170,
+      "length": 287976,
       "gzip": true,
-      "sha256": "423d512582c0f6b180a8d32058acccd9ead7184b42120871ec5f04255a21615c"
+      "sha256": "6a968de48a200ec1b32bbd1253c2e78b68d87b681c6e0a39f29e2e0450677385"
     },
     "GH-03-K02.json": {
       "group": "slides",
-      "start": 27955,
+      "start": 31101,
       "length": 2260,
       "gzip": true,
       "sha256": "e1bbda98829f99c230cadc90e9e213f9f71dffdaa2eab8c821777d7bcc459657"
@@ -1516,21 +1508,21 @@
     },
     "GH-03-K02-simulation.html": {
       "group": "lab-03",
-      "start": 575523,
-      "length": 290502,
+      "start": 576146,
+      "length": 290818,
       "gzip": true,
-      "sha256": "9695837fe79406ce89eb0629ed6ffcd91dbea37c0276beab376e7d569940c6da"
+      "sha256": "ecb5845defb8b71bf44ebd5861174de1bc865f81de7cc110ee13b428eb6adbe5"
     },
     "GH-03-K02-mindMap.html": {
       "group": "lab-03",
-      "start": 866025,
-      "length": 287132,
+      "start": 866964,
+      "length": 287447,
       "gzip": true,
-      "sha256": "11f2981da0b01ec294c67f140618778a971014869ad657d9682a67977b883b23"
+      "sha256": "05c53f010254518cde9becee105e8ea951270320d4d970b8ec45955c7a8c0345"
     },
     "GH-04-K03.json": {
       "group": "slides",
-      "start": 30215,
+      "start": 33361,
       "length": 2242,
       "gzip": true,
       "sha256": "2988a9bb6fd466565cefe1431cb5967ffe45a764c517b6739d723aab98e6fcb5"
@@ -1573,20 +1565,20 @@
     "GH-04-K03-simulation.html": {
       "group": "lab-04",
       "start": 0,
-      "length": 290220,
+      "length": 290517,
       "gzip": true,
-      "sha256": "de9429bceebc69251746e071c38113d1d09f1ad9535da6efa03cb94f243d7188"
+      "sha256": "21d6481035997c5791ac503c3d35a3611ad607d2573b5ed121d3dc60599cd4dc"
     },
     "GH-04-K03-mindMap.html": {
       "group": "lab-04",
-      "start": 290220,
-      "length": 288530,
+      "start": 290517,
+      "length": 288847,
       "gzip": true,
-      "sha256": "15935575efcbd71da66ba8920db5a9d0a426b43cf3ec7ab88b6339fad9cb56a7"
+      "sha256": "bd781cf85b1b96c9ce4cb6e1db96b3fbdfee6ca4cfc6da3cb00c784958f8528a"
     },
     "GH-06-K01.json": {
       "group": "slides",
-      "start": 32457,
+      "start": 35603,
       "length": 2708,
       "gzip": true,
       "sha256": "67e4539734e3db13d34ab54ee27f09a89ffeb47c69ddd2d4c36729b9a5040842"
@@ -1636,20 +1628,20 @@
     "GH-06-K01-simulation.html": {
       "group": "lab-06",
       "start": 0,
-      "length": 292500,
+      "length": 292807,
       "gzip": true,
-      "sha256": "47c9e5a80f7e4729997e3e055717f12812708298df10f7f3856d135b041aa228"
+      "sha256": "27d92333363ad13e944cfea8bc84078e11b73b8cc5766d34d5d6a8c60d9f5080"
     },
     "GH-06-K01-mindMap.html": {
       "group": "lab-06",
-      "start": 292500,
-      "length": 289463,
+      "start": 292807,
+      "length": 289772,
       "gzip": true,
-      "sha256": "b50f846386e7bf7872164c34669b5486cfef2a9dfddaa00cf3f2311b9eb1b732"
+      "sha256": "ac0d1d8f773c00b103d68029affa89208768771ddcd2824302d70c65920518bb"
     },
     "GH-06-K02.json": {
       "group": "slides",
-      "start": 35165,
+      "start": 38311,
       "length": 1759,
       "gzip": true,
       "sha256": "acb0bcce23423dfcf301b5f65bcd7054050ab88ad2ef93d7f1ba2bbe9b469440"
@@ -1691,17 +1683,17 @@
     },
     "GH-06-K02-simulation.html": {
       "group": "lab-06",
-      "start": 581963,
-      "length": 479497,
+      "start": 582579,
+      "length": 479794,
       "gzip": true,
-      "sha256": "3abd4436a7a4fb6b7893b65d40b871f71bf39c636b95c1514156815c55425873"
+      "sha256": "22df22dbc980b252cfe4a3730a91d2a832680143566ee465584f384fd4920c0e"
     },
     "GH-06-K02-mindMap.html": {
       "group": "lab-06",
-      "start": 1061460,
-      "length": 287474,
+      "start": 1062373,
+      "length": 287781,
       "gzip": true,
-      "sha256": "314b6ffbebc8cd74423c30a6e89c8c5b3f7f531f19c6ffd1c5635509bc7d681c"
+      "sha256": "50c0966b7d9c4543751a3f996354dd6ade4498f71ecc969116b9b7973061d2a4"
     }
   },
   "files": {

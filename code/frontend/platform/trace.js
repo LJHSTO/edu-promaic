@@ -1,6 +1,12 @@
 import { box, date, details, h, link, p, tag, title } from './ui.js';
 
 const labels = {
+  MAIC_BOUNDARY: '刚完成一组课件操作，可以换个条件检查理解。',
+  EXPLORATION_PAIR: '刚调整了两次数值，可以对照前后两次观察。',
+  EXPLORING: '保留操作结果，先让你继续观察。',
+  QUIET_RECHECK: '刚才尝试了一次，停了一会儿。可以先核对一个条件。',
+  WAIT_FOR_RETRY: '按偏好等你再试一次。', SNOOZED: '这道题已暂停主动提醒。',
+  EARLY_PREFERENCE: '根据你设置的介入时机，第一次误选后先询问。', CORRECT: '这一步已经答对，继续学习。',
   CROSS_TASK_MATCH: '预测和刚才的选择指向同一个疑点。',
   RATIONALE_CONFLICT: '选项是对的。你写的理由里有个地方值得再看一眼。', LOW_CONFIDENCE: '你选对了，也标了“不太确定”。用另一道小题检查一下？',
   RATIONALE_MATCH: '这次的选择和你写的理由指向同一个疑点。',
@@ -17,11 +23,13 @@ const labels = {
   LEARNER_CORRECTION: '根据学生的纠正换了检查内容。', REQUESTED_HELP: '根据学生的请求提供帮助。'
 };
 const actions = {
+  page: '切换课件', move: '调整图形', parameter: '课件实验', reveal: '例题推理',
+  explore: '图形探索', compare: '条件对比', challenge: '换条件挑战', snooze: '本题静默', reconsider: '自查后再询问',
   sample: '数值实验', erase: '学生整理了对话', continue: '继续下一题', predict: '初始预测', redirect: '学生纠正判断', probe: '小检查', feedback: '帮助反馈',
   defer: '学生暂缓', accept: '学生接受邀请', ask: '学生提问', next: '请求小检查', dismiss: '结束帮助'
 };
 const outcomes = {
-  measure: '重算数表', wait: '继续等待', invite: '先征求同意', deliver: '提供帮助', switch: '换个方法', withdraw: '收起引导', pause: '停在这一步'
+  reflect: '邀请对照', measure: '重算数表', wait: '继续等待', invite: '先征求同意', deliver: '提供帮助', switch: '换个方法', withdraw: '收起引导', pause: '停在这一步'
 };
 const feedback = { useful: '有帮助', early: '提醒太早', different: '需要换个说法' };
 
@@ -32,7 +40,7 @@ export function reason(receipt, patterns) {
 }
 
 export function citation(source) {
-  return details('材料依据 · ' + source.label, p(source.text), h('small', {}, source.chapter + ' · 自编课包 ' + source.id),
+  return details('材料依据 · ' + source.label, p(source.text), h('small', {}, source.chapter + (source.courseware ? ' · OpenMAIC ' : ' · 自编课包 ') + source.id),
     link('参考 OpenStax §' + source.section, source.url));
 }
 
@@ -42,7 +50,8 @@ function actionName(item) {
 }
 
 function resultText(event) {
-  if (event.value) return feedback[event.value];
+  if (event.action === 'feedback') return feedback[event.value];
+  if (event.action === 'move') return '参数调整到 ' + event.value;
   if (event.correct == null) return '';
   if (event.selected != null) return '选了「' + event.selected + '」 · ' + (event.correct ? '正确' : '未通过');
   return event.correct ? '通过' : '未通过';
@@ -59,6 +68,20 @@ function markerFor(receipt, phase) {
   return tag(outcomes[receipt.status], receipt.status === 'wait' ? '' : 'green');
 }
 
+const stepLabels = {
+  'parameter-context': '读取本页参数', 'compare-lab': '按函数规则对照',
+  guard: '检查权限与偏好', evidence: '组合学习线索', timing: '判断介入时机', 'openmaic-page': '读取当前课件',
+  'compare-reasoning': '核对选择和理由', 'parameter-commit': '记录参数', compare: '对照两次操作', invite: '发起邀请',
+  'course-only': '课内讲解', 'model-plan': '在线选择工具', validate: '核验来源与内容', 'course-fallback': '采用课内讲解',
+  find_course_evidence: '查阅课程材料', 'compare-instrument': '计算对照表', courseware: '读取课件操作',
+  withdraw: '收起引导', recheck: '验证小检查', grade: '核对作答', schedule: '安排复习', explain: '解释概念'
+};
+
+function execution(receipt) {
+  if (!receipt?.steps?.length) return null;
+  return details('查看执行过程', p(receipt.steps.map(name => stepLabels[name] ?? name).join(' → ')));
+}
+
 function evidence(event, patterns) {
   const { receipt } = event;
   const marker = markerFor(receipt, event.phase);
@@ -69,6 +92,7 @@ function evidence(event, patterns) {
     box('row', h('strong', {}, actionName(event)), marker, h('small', {}, date(event.at))),
     resultText(event) && p(resultText(event)), path && p(path, 'action-name'),
     receipt && p(reason(receipt, patterns), 'muted'),
+    execution(receipt),
     decision && comparison(decision),
     receipt?.source && h('small', {}, [receipt.model ?? '课包', receipt.source].join(' · ')));
 }

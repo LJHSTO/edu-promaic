@@ -67,7 +67,25 @@ function chain(a, k) {
   };
 }
 
-const generators = { limits, sides, continuity, derivative, tangent, chain };
+function functions(a, k) {
+  const slope = a === k ? k + 1 : k;
+  return {
+    text: '若 f(x) = ' + slope + 'x + 2，输入 ' + a + '，输出是多少？',
+    correct: slope * a + 2, primary: a, secondary: slope,
+    explanation: '把输入 ' + a + ' 代入函数，得到 ' + (slope * a + 2) + '。'
+  };
+}
+
+function integral(a, k) {
+  if (2 * a === k) k++;
+  return {
+    text: '第一段宽 3，高为 ' + a + '。第二段宽 1，高为 −' + k + '。整个区间的定积分是多少？',
+    correct: 3 * a - k, primary: a, secondary: 3 * a + k,
+    explanation: '分段相加，得到 ' + 3 * a + ' − ' + k + '。'
+  };
+}
+
+const generators = { functions, values: limits, integral, limits, sides, continuity, derivative, tangent, chain };
 
 export function courseFor(run) {
   const unit = lessonById(run.lesson);

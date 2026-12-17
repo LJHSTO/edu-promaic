@@ -8,6 +8,7 @@
     <title>知点 ProMAIC · 微积分学习空间</title>
     <link rel="icon" href="./mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./app.css">
+    <link rel="stylesheet" href="./studio.css">
     <script type="module" src="./app.js"></script>
   </head>
   <body class="anonymous">
@@ -23,7 +24,7 @@
         <button type="button" id="closePreview" class="quiet" autofocus>关闭</button>
       </div>
       <h2 id="previewTitle">换一个判断，知点还会提醒吗？</h2>
-      <p>比较第一课的两种策略。从回放进入时，只带入预测和前三次误选。按默认设置重新计算，不影响班级记录。</p>
+      <p id="comparisonHint"></p>
       <div id="previewPresets" class="examples">
         <button type="button" data-example="early">一次错答就询问</button>
         <button type="button" data-example="wait">错两次，先等一等</button>
@@ -38,7 +39,7 @@
             <option value="none">跳过预测</option>
           </select>
         </label>
-        <label>算式第一次
+        <label>首次作答
           <select id="firstChoice"><option value="a">选点值</option><option value="c">选不存在</option></select>
         </label>
         <label>第二次

@@ -76,6 +76,9 @@ async function deliver(run, act, text, replacing, local, error) {
 }
 
 const additional = {
+  values: ['只改点值会改变两侧趋势吗？', '用一组数说明空心点和实心点'],
+  functions: ['输入和输出在图像上怎么看？', '能用表格对照一下吗？'],
+  integral: ['横轴下方的面积怎么算？', '能举例说明累积量吗？'],
   limits: ['为什么分母为零不能直接代入？', '换个例子比较两侧的数值'],
   sides: ['两侧高度能取平均吗？', '用一张表格说明可以吗？'],
   continuity: ['能补上跳跃间断吗？', '换个例子比较点值和趋势'],
@@ -84,8 +87,8 @@ const additional = {
   chain: ['求导时外层代入什么？', '能举例说明两层变化率吗？']
 };
 
-export function starterQuestions(lesson, prompt, hint) {
-  return box('starters', [hint, ...additional[lesson]].map(text =>
+export function starterQuestions(lesson, prompt) {
+  return box('starters', additional[lesson].map(text =>
     button(text, () => {
       prompt.value = text;
       prompt.dispatchEvent(new Event('input'));
@@ -118,8 +121,8 @@ export function composeQuestion(run, act, app, hint) {
   compose.dataset.pending = '知点正在查阅本课材料…';
   return box('ask', controls(run, act, prompt, edit),
     box('row apart', title('问知点', 3), button(model ? '在线讲解已开' : '课包讲解 · 设置', app.settings, 'plain')),
-    !run.messages.length && starterQuestions(run.summary.lesson, prompt, hint), compose,
-    p('仅讨论课内问题，请勿写个人信息。Enter 发送，Shift + Enter 换行。', 'muted'));
+    !run.messages.length && starterQuestions(run.summary.lesson, prompt), compose,
+    p('请勿填写个人信息。Shift + Enter 换行。', 'muted'));
 }
 
 export function stopping(data) {
