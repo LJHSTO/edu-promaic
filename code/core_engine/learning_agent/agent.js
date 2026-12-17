@@ -1,5 +1,8 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import { expandConceptTool, searchPassagesTool, contrastTool } from './tools.js';
+import { adaptDecision } from './diagnosis.js';
+import { buildProbe, evaluateProbe } from './probes.js';
+import { checkedContrast } from './course-questions.js';
 import { expandKnowledge, focusConceptId, lookupKnowledge } from './knowledge.js';
 
 const stateSchema = Annotation.Root({
@@ -8,6 +11,8 @@ const stateSchema = Annotation.Root({
   tools: Annotation({ reducer: (history, events) => [...history, ...events], default: () => [] }),
   reason: Annotation(),
   policyReason: Annotation(),
+  diagnosis: Annotation(),
+  activity: Annotation(),
   level: Annotation(),
   neighbors: Annotation(),
   conceptScope: Annotation(),
@@ -26,12 +31,52 @@ function checkGuard({ input }) {
   return { steps: ['guard'], reason, outcome: reason ? 'blocked' : 'pending' };
 }
 
-function decide({ input }, engine) {
-  const decision = engine.evaluate(input.decisionContext);
+function assess({ input }, engine) {
+  const baseline = engine.evaluate(input.decisionContext);
+  const decision = input.evidence
+    ? adaptDecision(baseline, input.evidence, input.decisionContext.currentLevel + 1) : baseline;
   return {
-    steps: ['policy'], level: decision.level, policyReason: decision.reasonCode,
-    outcome: decision.action === 'INTERVENE' ? 'pending' : 'silent'
+    steps: input.evidence ? ['assess', 'policy'] : ['policy'],
+    diagnosis: decision.diagnosis ?? input.acceptedPlan ?? null, level: decision.level,
+    policyReason: decision.reasonCode, outcome: decision.action === 'INTERVENE' ? 'pending' : 'silent'
   };
+}
+
+function decide({ input, diagnosis }) {
+  if (input.decisionContext.requestedHelp) return { outcome: 'pending' };
+  if (input.mode === 'manual') return { outcome: 'silent', reason: 'MANUAL_ONLY' };
+  if (input.awaitingConsent) return { outcome: 'silent', reason: 'AWAITING_CONSENT' };
+  if (input.mode === 'ask' || diagnosis?.code === 'CROSS_TASK_MATCH') return { outcome: 'invited' };
+  return { outcome: 'pending' };
+}
+
+async function planActivity({ diagnosis }) {
+  try {
+    const { task, tool } = await buildProbe(diagnosis.focus);
+    return { steps: ['plan-activity'], tools: [tool], activity: { task, step: 1, status: 'check' } };
+  } catch {
+    return { steps: ['plan-activity'], reason: 'ACTIVITY_UNAVAILABLE' };
+  }
+}
+
+async function recheck({ input }) {
+  const { task, choice, step } = input.probe;
+  const { status, correct, next } = await evaluateProbe(task, choice, step);
+  return {
+    steps: ['recheck', status], outcome: status, reason: correct ? 'PROBE_CONFIRMED' : 'PROBE_MISSED',
+    tools: next ? [next.tool] : [],
+    activity: { status, task: next?.task ?? null, step: step + 1, correct }
+  };
+}
+
+function guardRoute(state) {
+  if (state.outcome !== 'pending') return END;
+  return state.input.probe ? 'recheck' : 'assess';
+}
+
+function deliveryRoute(state) {
+  if (state.outcome !== 'grounded') return 'fallback';
+  return state.diagnosis?.offer ? 'plan-activity' : END;
 }
 
 const teachingQueries = {
@@ -42,7 +87,9 @@ const teachingQueries = {
   5: '类比例子 类似例题'
 };
 
-function queryFor({ memory }, level) {
+function queryFor({ memory, evidence, acceptedPlan }, level) {
+  const pattern = acceptedPlan?.focus ?? evidence?.latest;
+  if (level === 1 && ['gap', 'domain'].includes(pattern)) return '空缺判断 分母为零的推断';
   const focus = memory.misconception ? '区分点值' : '左右趋势';
   return `${teachingQueries[level]} ${focus}`;
 }
@@ -77,14 +124,6 @@ async function retrieve({ input, level, neighbors }, search, broad = false) {
   }
 }
 
-const leadIns = {
-  1: '先说说你判断的依据。',
-  2: '用这个概念再看一次选项。',
-  3: '把点上的条件和附近的条件分开写。',
-  4: '先写清适用条件，再比较两侧。',
-  5: '先完成下面的小比较，再回到练习。'
-};
-
 function choosePassage(passages, seenSourceIds) {
   return passages.find(passage => !seenSourceIds.includes(passage.citation.id)) ?? passages[0];
 }
@@ -116,7 +155,7 @@ async function selectPassage(state, planner, trustPassage) {
 async function prepareCandidate({ selectedPassage: passage, level }, contrast) {
   if (!passage || level < 4) return { steps: ['compose'], candidate: { passage, example: null } };
   try {
-    const example = await contrast.invoke({ pointValue: 3 });
+    const example = checkedContrast(await contrast.invoke({ pointValue: 3 }));
     return { steps: ['compose'], tools: [contrast.name], candidate: { passage, example } };
   } catch {
     return { steps: ['compose'], tools: [contrast.name], candidate: { passage, example: null } };
@@ -133,8 +172,8 @@ function validateCandidate(state, trustPassage) {
   return {
     steps: ['validate'], outcome: 'grounded',
     hint: {
-      level, text: `${leadIns[level]}${approved.text}`, source: approved.citation,
-      citations: [approved.citation], example
+      level, text: approved.text, source: approved.citation,
+      citations: [approved.citation], excerpt: approved.text, example
     }
   };
 }
@@ -154,7 +193,10 @@ function afterRetrieve({ passages, neighbors }) {
 function makeGraph({ engine, approvedFallback, tools, trustPassage, planner }) {
   return new StateGraph(stateSchema)
     .addNode('guard', checkGuard)
-    .addNode('policy', state => decide(state, engine))
+    .addNode('assess', state => assess(state, engine))
+    .addNode('policy', decide)
+    .addNode('recheck', recheck)
+    .addNode('plan-activity', planActivity)
     .addNode('concept-graph', state => expand(state, tools.expand))
     .addNode('retrieve', state => retrieve(state, tools.search))
     .addNode('retrieve-related', state => retrieve(state, tools.search, true))
@@ -163,29 +205,39 @@ function makeGraph({ engine, approvedFallback, tools, trustPassage, planner }) {
     .addNode('validate', state => validateCandidate(state, trustPassage))
     .addNode('fallback', state => fallback(state, approvedFallback))
     .addEdge(START, 'guard')
-    .addConditionalEdges('guard', state => state.outcome === 'pending' ? 'policy' : END)
+    .addConditionalEdges('guard', guardRoute)
+    .addEdge('recheck', END)
+    .addConditionalEdges('assess', state => state.outcome === 'pending' ? 'policy' : END)
     .addConditionalEdges('policy', state => state.outcome === 'pending' ? 'concept-graph' : END)
     .addConditionalEdges('concept-graph', state => state.neighbors ? 'retrieve' : 'fallback')
     .addConditionalEdges('retrieve', afterRetrieve)
     .addConditionalEdges('retrieve-related', state => state.passages?.length ? 'rank' : 'fallback')
     .addEdge('rank', 'compose')
     .addEdge('compose', 'validate')
-    .addConditionalEdges('validate', state => state.outcome === 'grounded' ? END : 'fallback')
+    .addConditionalEdges('validate', deliveryRoute)
+    .addEdge('plan-activity', END)
     .addEdge('fallback', END)
     .compile();
 }
 
 const liveTools = { expand: expandConceptTool, search: searchPassagesTool, contrast: contrastTool };
 
+function citedSources(hint, activity) {
+  const sources = hint?.citations?.map(item => item.id) ?? [];
+  if (activity?.task) sources.push(activity.task.citation.id);
+  return [...new Set(sources)];
+}
+
 export function createLearningAgent({ engine, approvedFallback, tools = liveTools, trustPassage = lookupKnowledge, planner }) {
   const graph = makeGraph({ engine, approvedFallback, tools, trustPassage, planner });
   return async input => {
-    const { hint, steps, tools, outcome, reason, policyReason } = await graph.invoke({ input }, { recursionLimit: 12 });
-    const sourceIds = hint?.citations?.map(item => item.id) ?? [];
+    const { hint, steps, tools, outcome, reason, policyReason, diagnosis, activity } =
+      await graph.invoke({ input }, { recursionLimit: 16 });
+    const sourceIds = citedSources(hint, activity);
     return {
-      hint: hint ?? null,
+      hint: hint ?? null, activity: activity ?? null,
       trace: {
-        outcome, steps, tools, sourceIds, reason: reason ?? policyReason, policyReason: policyReason ?? null,
+        outcome, steps, tools, sourceIds, diagnosis: diagnosis ?? null, reason: reason ?? policyReason, policyReason: policyReason ?? null,
         memory: { pointValueErrors: input.memory.pointValueErrors, avoidedSources: input.memory.seenSourceIds.length }
       }
     };

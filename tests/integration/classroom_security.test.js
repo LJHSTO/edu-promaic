@@ -254,3 +254,25 @@ test('加密会话重启后可读，审计员只能查看本班的去标识记�
   assert.equal(denied.requestId, forbidden.headers.get('x-request-id'));
   assert.ok(!JSON.stringify(entries).includes(student));
 });
+
+test('IT-AG01 仅教师能预演，模拟判断不写入学习记录且保留访问审计', async t => {
+  const { request } = await startProtected(t);
+  const body = { prediction: 'point', choices: ['a'] };
+  const preview = (subject, status, input = body) => request('/teacher/preview', { subject, method: 'POST', body: input, status });
+  await preview(student, 403);
+  await preview(auditor, 403);
+  await preview(otherTeacher, 403);
+  await preview(teacher, 400, { ...body, choices: ['a', 'a', 'a', 'a'] });
+  await preview(teacher, 400, { ...body, subject: 'test' });
+  const { data } = await preview(teacher, 200);
+  assert.equal(data.attempts[0].outcome, 'invited');
+  assert.equal(data.attempts[0].baseline, 'SILENCE');
+  const overview = await request('/teacher', { subject: teacher });
+  assert.equal(overview.data.summary.sessions, 0);
+  assert.equal(overview.data.published, false);
+  assert.equal((await request('', { subject: student })).data.role, 'student');
+  assert.equal((await request('', { subject: teacher })).data.role, 'teacher');
+  const audit = await request('/audit', { subject: auditor });
+  assert.ok(audit.data.some(event => event.action === 'teacher.preview' && event.outcome === 'success'));
+  await request('/sessions/anything/forget', { subject: student, method: 'POST', status: 404 });
+});

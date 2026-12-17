@@ -5,6 +5,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
+import { createTrialServer } from '../../code/backend/trial.js';
 import { readAuditSnapshot } from '../../code/backend/classroom-audit.js';
 import { choosePort, classId, fixture, request, testCertificate, withServer } from '../fixtures/protected-http.js';
 
@@ -16,15 +17,25 @@ async function writeGateway(settings, frontend, { upstreamName = backendName, tr
   const prefix = await mkdtemp(join(settings.folder, 'gateway-'));
   const accessLog = join(prefix, 'access.log');
   const siteFile = join(prefix, 'classroom.conf');
-  const config = await readFile(templatePath, 'utf8');
+  const trial = settings.trial;
+  const source = trial ? new URL('../../deployment/linux/nginx-trial.example.conf', import.meta.url) : templatePath;
+  const config = await readFile(source, 'utf8');
   const replacements = new Map([
     ['listen 443 ssl;', `listen 127.0.0.1:${new URL(settings.origin).port} ssl;`],
+    ...trial ? [
+      ['/etc/nginx/tls/trial-chain.pem', frontend.tlsCertFile],
+      ['/etc/nginx/tls/trial-key.pem', frontend.tlsKeyFile],
+      ['http://127.0.0.1:3100', `http://127.0.0.1:${settings.port}`],
+      ['try.example.org', frontName],
+      ['/var/log/nginx/edu-trial-access.log', accessLog]
+    ] : [
     ['/etc/nginx/tls/classroom-chain.pem', frontend.tlsCertFile],
     ['/etc/nginx/tls/classroom-key.pem', frontend.tlsKeyFile],
     ['https://127.0.0.1:3443', `https://127.0.0.1:${settings.port}`],
     [backendName, upstreamName],
     ['/etc/nginx/trust/classroom-ca.pem', trustPath],
     ['/var/log/nginx/edu-promaic-access.log', accessLog]
+    ]
   ]);
   let site = config;
   for (const [original, replacement] of replacements) {
@@ -147,4 +158,40 @@ test('HTTPS 网关保留机构同源授权、拒绝跨源写入并关联签名�
   assert.deepEqual(outcome(bearer, 'lesson.read'), ['allowed', 'success']);
   assert.deepEqual(outcome(denied, 'lesson.publish'), ['denied']);
   assert.deepEqual(outcome(accepted, 'lesson.publish'), ['allowed', 'success']);
+});
+
+test('独立试用模式通过 HTTPS 网关分配两个隔离课堂，重置后原 Cookie 失效', { timeout: 20000 }, async t => {
+  const origin = `https://${frontName}:${await choosePort()}`;
+  const settings = await fixture(t, { publicOrigin: origin });
+  const frontendDir = await mkdtemp(join(settings.folder, 'trial-'));
+  const frontend = await testCertificate(frontendDir, frontName);
+  const client = { ...settings, ca: frontend.ca };
+  const config = await writeGateway({ ...settings, trial: true }, frontend);
+  const trial = createTrialServer({ origin });
+  trial.listen(settings.port, '127.0.0.1');
+  await once(trial, 'listening');
+  t.after(() => new Promise(resolve => trial.close(resolve)));
+  const lesson = '/api/classroom';
+  const create = async () => {
+    const response = await request(client, lesson);
+    assert.equal(response.status, 200);
+    assert.equal(response.result.data.role, 'trial');
+    return response.headers['set-cookie'][0].split(';')[0];
+  };
+  const secret = await withGateway(config, client, async health => {
+    assert.equal(health.status, 200);
+    const cookie = await create();
+    const other = await create();
+    assert.notEqual(cookie, other);
+    const post = { method: 'POST', cookie };
+    assert.equal((await request(client, lesson + '/publish', { ...post, requestOrigin: 'https://other.test' })).status, 403);
+    assert.equal((await request(client, lesson + '/publish', post)).status, 200);
+    assert.equal((await request(client, lesson + '/sessions', post)).status, 201);
+    assert.equal((await request(client, lesson + '/teacher', { cookie })).result.data.summary.sessions, 1);
+    assert.equal((await request(client, lesson + '/teacher', { cookie: other })).result.data.summary.sessions, 0);
+    assert.equal((await request(client, lesson + '/reset-trial', post)).status, 204);
+    assert.equal((await request(client, lesson + '/teacher', { cookie })).status, 401);
+    return cookie;
+  });
+  assert.equal((await readFile(config.accessLog, 'utf8')).includes(secret), false);
 });

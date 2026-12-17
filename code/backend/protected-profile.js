@@ -1,5 +1,5 @@
 import { createHmac, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { accessSync, constants, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createProtectedAccess } from './access.js';
 import { createClassroom } from './classroom.js';
@@ -31,6 +31,9 @@ export function createProtectedProfile({ access, classrooms, defaultClass, audit
     select(actor, classId, roles) {
       access.authorize(actor, classId, roles);
       return classrooms.get(classId);
+    },
+    viewRole(subject, classId) {
+      return access.authorize({ subject }, classId, ['student', 'teacher']).role;
     },
     auditTrail(classId) {
       return audit.tail({ classId });
@@ -102,6 +105,14 @@ export function loadProtectedProfile(configFile, { engine, agent, storeKeyText, 
   })]));
   const tls = { key: read('tlsKeyFile'), cert: read('tlsCertFile'), minVersion: 'TLSv1.2' };
   const profile = createProtectedProfile({ access, classrooms, defaultClass: config.defaultClass, audit, auditKey, tls });
+  profile.isReady = () => {
+    try {
+      accessSync(dataDirectory, constants.R_OK | constants.W_OK | constants.X_OK);
+      return statSync(dataDirectory).isDirectory() && audit.hasHeadroom();
+    } catch {
+      return false;
+    }
+  };
   if (config.sessionRetentionDays !== undefined) profile.sweepExpiredSessions = () => sweepClassrooms(classrooms);
   return profile;
 }

@@ -235,7 +235,8 @@ export function createAuditLog({ filePath, key, domain, checkpoint, onCapacityWa
   let state = loadAudit(filePath, signer);
   if (checkpoint !== undefined) verifyCheckpoint(checkpoint, state, domain, signer);
   const reportUsage = reportCapacity(onCapacityWarning);
-  reportUsage(Buffer.byteLength(JSON.stringify(state)));
+  let usedBytes = Buffer.byteLength(JSON.stringify(state));
+  reportUsage(usedBytes);
 
   function write(metadata, reservedBytes, reservedRecords) {
     const sequence = currentSequence(state) + 1;
@@ -244,15 +245,17 @@ export function createAuditLog({ filePath, key, domain, checkpoint, onCapacityWa
     const tag = signer.sign(record);
     const next = { ...state, head: tag, records: [...state.records, { ...record, tag }] };
     const serialized = JSON.stringify(next);
-    const usedBytes = Buffer.byteLength(serialized);
-    if (usedBytes + reservedBytes > maximumAuditBytes) throw new Error('审计文件已达到容量上限。');
+    const requiredBytes = Buffer.byteLength(serialized);
+    if (requiredBytes + reservedBytes > maximumAuditBytes) throw new Error('审计文件已达到容量上限。');
     replacePrivateFile(filePath, serialized);
     state = next;
+    usedBytes = requiredBytes;
     reportUsage(usedBytes);
   }
 
   return {
     ...auditReservations(write),
+    hasHeadroom: () => usedBytes <= maximumAuditBytes - 4096,
     tail({ classId, limit = 50 } = {}) {
       if (!isSecurityIdentifier(classId) || !Number.isInteger(limit) || limit < 1 || limit > 100) {
         throw new TypeError('审计查询需要班级标识和有效条数。');

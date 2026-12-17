@@ -9,8 +9,8 @@ const source = Object.freeze({
 export const lesson = Object.freeze({
   id: courseVersion,
   title: '函数值与极限',
-  objective: '区分函数在一点的取值与自变量趋近该点时函数的变化趋势。',
-  prework: '阅读教材第 2.2 节，用一句话写下“x 越来越接近某点”和“x 等于某点”的区别，再完成准备度练习。',
+  objective: '你先做判断。知点会把图上的预测和算式题的选择放在一起看，在需要时主动问你。',
+  prework: '当 x ≠ 1 时，h(x) = x + 2。左右拖动滑块，改变 h(1)，观察直线两侧的变化。',
   source
 });
 

@@ -40,6 +40,7 @@ test('受保护入口使用 TLS 和文件凭据，启动清理到期会话，停
   await withServer(settings, async () => {
     assert.equal(protection.open(await readFile(filePath, 'utf8')).sessions.length, 0);
     assert.equal((await request(settings, '/api/health')).status, 200);
+    assert.equal((await request(settings, '/api/ready')).status, 200);
     assert.equal((await request(settings, classroom)).status, 401);
     assert.equal((await request(settings, `${classroom}/publish`, { role: 'student', method: 'POST' })).status, 403);
     assert.equal((await request(settings, `${classroom}/publish`, { role: 'teacher', method: 'POST' })).status, 200);

@@ -5,12 +5,22 @@ const React=require(path.join(deps,'react'));
 const ReactDOM=require(path.join(deps,'react-dom/server'));
 const ts=require(path.join(deps,'typescript'));
 const {chromium}=require(process.env.ZHIDIAN_PLAYWRIGHT_MODULE||'playwright-core');
-const input=fs.readFileSync(path.join(__dirname,'平台界面.tsx'),'utf8');
+const reactPath=require.resolve(path.join(deps,'react'));
+const input=fs.readFileSync(path.join(__dirname,'平台界面.tsx'),'utf8')
+ .replace("from 'react'", 'from '+JSON.stringify(reactPath));
 const result=ts.transpileModule(input,{compilerOptions:{jsx:ts.JsxEmit.React,module:ts.ModuleKind.CommonJS,esModuleInterop:true,target:ts.ScriptTarget.ES2020},reportDiagnostics:true});
 assert.equal(result.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);
-const mod={exports:{}};
-new Function('require','module','exports',result.outputText)(name=>require(path.join(deps,name)),mod,mod.exports);
-const {Platform}=mod.exports,scenes=require('./场景.json');
+function loadPreview() {
+ const directory=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'zhidian-preview-'));
+ const file=path.join(directory,'platform.cjs');
+ try {
+  fs.writeFileSync(file,result.outputText,{mode:0o600,flag:'wx'});
+  return require(file);
+ } finally {
+  fs.rmSync(directory,{recursive:true,force:true});
+ }
+}
+const {Platform}=loadPreview(),scenes=require('./场景.json');
 const selectors={entry:['进入工作台',0],courses:['进入学习',0],help:['给我线索',0],check:['提交判断',0],teacher:['回放 ↗',2],publish:['确认发布',0]};
 const out=path.join(root,'output/v3');fs.mkdirSync(out,{recursive:true});
 assert.equal(scenes.reduce((n,s)=>n+s.seconds,0),140);

@@ -6,6 +6,6 @@ export function pointContrast({ pointValue }) {
     endpoint,
     pointValue,
     nearby,
-    text: `规定 q(0) = ${pointValue}。q(−0.01) = ${nearby[2][1]}，q(0.01) = ${nearby[3][1]}。分别说说点上的取值与两侧数值的趋势。`
+    text: `当 x ≠ 0 时，q(x) = 10 + x。规定 q(0) = ${pointValue}。q(−0.01) = ${nearby[2][1]}，q(0.01) = ${nearby[3][1]}。分别说说点上的取值与两侧数值的趋势。`
   };
 }

@@ -61,6 +61,12 @@ const passages = [
     source: limits, section: '利用数值表和图像估计极限'
   }),
   passage({
+    key: 'question-the-hole', conceptId: 'equivalent-nearby-expressions', level: 1,
+    terms: ['空缺判断', '分母为零的推断'],
+    text: '你刚才判断的是这个点有没有定义，还是它附近的式子能否化简？先分开这两个问题。',
+    source: limitLaws, section: '在目标点以外比较等价表达式'
+  }),
+  passage({
     key: 'two-sided-criterion', conceptId: 'sided-limits', level: 2,
     terms: ['左右极限', '单侧极限', '双侧极限', '两边趋近', '一侧趋近', 'one sided limit'],
     text: '分别从左侧和右侧考察变化趋势。两侧极限都存在且相等时，该公共值就是双侧极限。',

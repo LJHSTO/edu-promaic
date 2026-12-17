@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from '../../code/backend/server.js';
@@ -317,4 +317,119 @@ test('后台提示尚在执行时进入独立验证，迟到线索不会回写�
   assert.equal((await classroomRequest(base, `/sessions/${initial.id}`)).hint, null);
   const { sessions } = await classroomRequest(base, '/teacher');
   assert.deepEqual(sessions[0].timeline.map(event => event.eventId), ['advance']);
+});
+
+test('IT-22 教师可回看第 21 条之前的记录，筛选、分母、回放与全量导出一致', async t => {
+  const base = await startServer(t);
+  await publishClassroom(base);
+  const first = await startClassroom(base);
+  let round = first;
+  for (const [index, choice] of ['a', 'b', 'a', 'c'].entries()) {
+    round = await classroomEvent(base, round, 'choice-' + index, { action: 'answer', choice });
+  }
+  for (let i = 0; i < 20; i++) await startClassroom(base);
+  const current = await classroomRequest(base, '/teacher');
+  assert.equal(current.sessions.length, 20);
+  assert.deepEqual(current.range, { status: 'all', page: 1, pages: 2, pageSize: 20, total: 21 });
+  const older = await classroomRequest(base, '/teacher?page=2');
+  assert.equal(older.sessions.length, 1);
+  assert.equal(older.sessions[0].id, first.id);
+  assert.equal(older.sessions[0].timeline.length, 4);
+  assert.deepEqual(older.summary, current.summary);
+  assert.deepEqual(older.comparison, { practicePointWithVerification: 1, repeatedPoint: 1 });
+  for (const [status, count] of [['all', 21], ['not_submitted', 20], ['retry_pass', 1], ['first_pass', 0]]) {
+    const view = await classroomRequest(base, '/teacher?status=' + status);
+    assert.equal(view.summary.sessions, count);
+    assert.equal(view.summary.verificationStarted, status === 'all' || status === 'retry_pass' ? 1 : 0);
+    const csv = await fetch(base + classroomPath + '/teacher/export?status=' + status);
+    const rows = (await csv.text()).trim().split('\r\n').slice(1);
+    assert.equal(rows.length, count);
+    if (status !== 'all') assert.ok(rows.every(row => row.endsWith(',' + status)));
+  }
+  for (const query of ['?page=0', '?page=2a', '?page=1&page=1', '?status=unknown', '/export?status=all&status=first_pass']) {
+    await classroomRequest(base, '/teacher' + query, { status: 400 });
+  }
+});
+
+test('IT-23 邀请、暂缓、手动求助与验证阶段在刷新或重试后保持一致', async t => {
+  const base = await startServer(t);
+  await publishClassroom(base);
+  let session = await startClassroom(base);
+  const submit = async event => { session = await classroomEvent(base, session, 'step-' + session.revision, event); };
+  const wrong = { action: 'answer', choice: 'a' };
+  const initial = session;
+  await submit({ action: 'set-mode', mode: 'ask' });
+  await classroomEvent(base, initial, 'step-0', { action: 'set-mode', mode: 'auto' }, 409);
+  await submit(wrong);
+  assert.equal(session.invitation, false);
+  await submit(wrong);
+  assert.equal(session.invitation, true);
+  assert.equal(session.result.usedHint, false);
+  assert.equal(session.hint, null);
+  assert.deepEqual(await classroomRequest(base, '/sessions/' + session.id), session);
+  await submit({ action: 'defer' });
+  assert.equal(session.invitation, false);
+  await submit(wrong);
+  assert.equal(session.invitation, false);
+  await submit({ action: 'help' });
+  assert.equal(session.hint.level, 1);
+  assert.equal(session.hint.excerpt, session.hint.text);
+  assert.equal((session.hint.text.match(/判断依据/g) ?? []).length, 1);
+  await submit({ action: 'toggle-help' });
+  const consult = { action: 'consult', topic: 'table' };
+  await classroomEvent(base, session, 'paused', consult, 409);
+  await submit({ action: 'toggle-help' });
+  const beforeQuestion = session;
+  await submit(consult);
+  assert.equal(session.consultation.example.nearby[3][1], 10.01);
+  await classroomEvent(base, beforeQuestion, 'step-' + beforeQuestion.revision, { ...consult, topic: 'value' }, 409);
+  await submit({ action: 'clear-consultation' });
+  assert.equal(session.consultation, null);
+  await submit(consult);
+  await submit({ action: 'answer', choice: 'b' });
+  assert.equal(session.consultation, null);
+  for (const event of [consult, { action: 'set-mode', mode: 'manual' }, { action: 'help' }, { action: 'defer' }]) {
+    await classroomEvent(base, session, 'protected', event, 409);
+  }
+  const [record] = (await classroomRequest(base, '/teacher')).sessions;
+  assert.equal(record.timeline.length, session.revision);
+  assert.equal(record.timeline[2].agent.outcome, 'invited');
+  assert.equal(record.timeline[5].reference.text, record.timeline[5].reference.text.trim());
+  assert.equal(record.timeline.at(-2).reference.id, 'function-limits-v1/nearby-table');
+});
+
+test('IT-24 只接收已知操作和主题，原问题、错误类型和错用设置均不写盘', async t => {
+  const { classroomFile } = await temporaryClassroom(t);
+  const base = await startServer(t, { classroomFile });
+  await publishClassroom(base);
+  const session = await startClassroom(base);
+  const consult = { action: 'consult', topic: 'value' };
+  for (const input of [
+    { ...consult, raw: 'PRIVATE_FIXTURE' }, { action: 'consult', topic: 'PRIVATE_FIXTURE' },
+    { action: 'set-mode', mode: false }, { action: 'help', topic: 'sides' }, { action: 'help', choice: 'a' },
+    { action: 'set-mode', mode: 'bad' }, { action: 'answer', choice: 'b', phase: 'complete' }
+  ]) await classroomEvent(base, session, 'input', input, 400);
+  await classroomEvent(base, session, 'defer', { action: 'defer' }, 409);
+  const result = await classroomEvent(base, session, 'valid', consult);
+  assert.equal(result.revision, 1);
+  assert.equal(result.result.usedHint, true);
+  assert.equal(result.currentLevel, 0);
+  assert.doesNotMatch(await readFile(classroomFile, 'utf8'), /PRIVATE_FIXTURE/);
+});
+
+test('IT-25 本地只删除持有创建键的本轮，会话删除后不再计数', async t => {
+  const base = await startServer(t);
+  await publishClassroom(base);
+  const request = async (path, key, status) => {
+    const response = await fetch(base + classroomPath + path, { method: 'POST', headers: { 'Idempotency-Key': key } });
+    assert.equal(response.status, status);
+    return (await response.json()).data;
+  };
+  const session = await request('/sessions', 'first-key', 201);
+  await startClassroom(base);
+  const path = '/sessions/' + session.id + '/forget';
+  await request(path, 'other-key', 403);
+  await request(path, 'first-key', 200);
+  await request(path, 'first-key', 404);
+  assert.equal((await classroomRequest(base, '/teacher')).summary.sessions, 1);
 });

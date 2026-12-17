@@ -31,8 +31,13 @@ jobs:
         run: npm run check
       - name: 静态检查
         run: npm run lint
-      - name: 单元与接口测试
-        run: npm test
+      - name: 单元与接口测试及覆盖率
+        run: npm run test:coverage
+      - name: 课内问答与主动介入时机评测
+        run: npm run test:eval
+      - name: 浏览器交叉测试预演与可访问性检查
+        if: runner.os == 'Linux' && matrix.node == 22
+        run: npm run test:e2e
       - name: 受保护入口 HTTPS 测试
         if: runner.os == 'Linux'
         run: npm run test:protected
@@ -46,7 +51,8 @@ jobs:
           unit_dir="$RUNNER_TEMP/edu-promaic-unit"
           mkdir -p "$unit_dir"
           sed "s|^ExecStart=/usr/bin/node |ExecStart=$(command -v node) |" deployment/linux/edu-promaic.service > "$unit_dir/edu-promaic.service"
-          systemd-analyze --man=no --recursive-errors=no verify "$unit_dir/edu-promaic.service"
+          sed "s|^ExecStart=/usr/bin/node |ExecStart=$(command -v node) |" deployment/linux/edu-promaic-trial.service > "$unit_dir/edu-promaic-trial.service"
+          systemd-analyze --man=no --recursive-errors=no verify "$unit_dir/edu-promaic.service" "$unit_dir/edu-promaic-trial.service"
       - name: 启动安装后的 Linux 课堂服务
         if: runner.os == 'Linux' && matrix.node == 22
         run: bash tests/system/linux-service.sh

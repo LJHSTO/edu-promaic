@@ -25,6 +25,10 @@ export default [
     languageOptions: { globals: globals.nodeBuiltin }
   },
   {
+    files: ['tests/e2e/**/*.js'],
+    languageOptions: { globals: { document: 'readonly' } }
+  },
+  {
     files: browserFiles,
     languageOptions: { globals: globals.browser }
   },

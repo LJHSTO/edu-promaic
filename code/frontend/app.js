@@ -2,7 +2,6 @@ const problems = {
   practice: {
     title: '练习：极限与函数值',
     stem: '函数在 x ≠ 2 时由下式定义，另规定 f(2) = 1。',
-    formula: '<math display="block" aria-label="f(x) 等于 x 的平方减 4，除以 x 减 2"><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn></mrow><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow></mfrac></math>',
     question: '当 x 趋近于 2 时，f(x) 的极限是多少？',
     options: [['1', '1'], ['4', '4'], ['none', '极限不存在']],
     answer: '4', pointValue: '1'
@@ -10,7 +9,6 @@ const problems = {
   verification: {
     title: '独立验证：换一道题试试',
     stem: '函数在 x ≠ 3 时由下式定义，另规定 g(3) = 7。',
-    formula: '<math display="block" aria-label="g(x) 等于 x 的平方减 9，除以 x 减 3"><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>9</mn></mrow><mrow><mi>x</mi><mo>−</mo><mn>3</mn></mrow></mfrac></math>',
     question: '当 x 趋近于 3 时，g(x) 的极限是多少？',
     options: [['7', '7'], ['6', '6'], ['none', '极限不存在']],
     answer: '6', pointValue: '7'
@@ -69,7 +67,7 @@ function renderProblem() {
   const problem = problems[phase];
   byId('questionTitle').textContent = problem.title;
   byId('stem').textContent = problem.stem;
-  byId('formula').innerHTML = problem.formula;
+  byId('formula').replaceChildren(byId(phase + 'Formula').content.cloneNode(true));
   byId('question').textContent = problem.question;
   byId('options').replaceChildren(...problem.options.map(([value, label], index) => {
     const row = document.createElement('label');

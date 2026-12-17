@@ -106,9 +106,10 @@ export async function withServer(settings, execute) {
   return { result, stderr };
 }
 
-function requestHeaders(url, credential, { role, requestOrigin, authorization }) {
+function requestHeaders(url, credential, { role, requestOrigin, authorization, cookie }) {
   const headers = { Host: url.host };
   if (requestOrigin !== null) headers.Origin = requestOrigin;
+  if (cookie) headers.Cookie = cookie;
   if (role) headers.Cookie = `__Host-edu-promaic=${credential(role)}`;
   if (authorization !== undefined) headers.Authorization = authorization;
   return headers;

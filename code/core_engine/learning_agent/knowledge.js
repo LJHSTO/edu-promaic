@@ -21,9 +21,9 @@ function indexPassages(pack) {
   const sources = new Map(pack.sources.map(source => [source.id, source]));
   return pack.passages.filter(passage => passage.publicationStatus === 'published').map(passage => {
     const { label, url } = sources.get(passage.sourceId);
-    const { id, courseVersion, section } = passage;
+    const { id, courseVersion, section, reviewStatus } = passage;
     return {
-      passage: { ...passage, citation: { id, courseVersion, section, label, url } },
+      passage: { ...passage, citation: { id, courseVersion, section, label, url, reviewStatus } },
       terms: passage.terms.map(normalize)
     };
   });

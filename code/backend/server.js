@@ -7,6 +7,8 @@ import { resolve } from 'node:path';
 import { ActiveDecisionEngine } from '../core_engine/index.js';
 import { createLearningAgent } from '../core_engine/learning_agent/agent.js';
 import { ClassroomError, createClassroom } from './classroom.js';
+import { previewStrategy } from './strategy-preview.js';
+import { verificationFilters } from './teacher-records.js';
 import { hintAt } from './classroom-content.js';
 import { AccessError } from './access.js';
 import { loadProtectedProfile } from './protected-profile.js';
@@ -15,7 +17,10 @@ import { createModelPlanner } from './model-planner.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 const CLASSROOM_PREFIX = '/api/classroom';
-const protectedAssets = new Set(['/', '/classroom/', '/classroom/classroom.css', '/classroom/classroom.js']);
+const protectedAssets = new Set([
+  '/', '/classroom/', '/classroom/classroom.css', '/classroom/classroom.js',
+  '/classroom/proactive.js', '/classroom/guardrails.js', '/classroom/classroom-ui.js', '/classroom/classroom-view.js'
+]);
 const loopbackAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const classroomPage = ['../frontend/classroom.html', 'text/html; charset=utf-8'];
 const staticAssets = new Map([
@@ -25,6 +30,10 @@ const staticAssets = new Map([
   ['/classroom/', classroomPage],
   ['/classroom/classroom.css', ['../frontend/classroom.css', 'text/css; charset=utf-8']],
   ['/classroom/classroom.js', ['../frontend/classroom.js', 'text/javascript; charset=utf-8']],
+  ['/classroom/proactive.js', ['../frontend/proactive.js', 'text/javascript; charset=utf-8']],
+  ['/classroom/guardrails.js', ['../core_engine/learning_agent/guardrails.js', 'text/javascript; charset=utf-8']],
+  ['/classroom/classroom-view.js', ['../frontend/classroom-view.js', 'text/javascript; charset=utf-8']],
+  ['/classroom/classroom-ui.js', ['../frontend/classroom-ui.js', 'text/javascript; charset=utf-8']],
   ['/prototype/', ['../../docs/software/prototype/index.html', 'text/html; charset=utf-8']],
   ['/prototype/index.html', ['../../docs/software/prototype/index.html', 'text/html; charset=utf-8']],
   ['/prototype/prototype.css', ['../../docs/software/prototype/prototype.css', 'text/css; charset=utf-8']],
@@ -123,12 +132,21 @@ function handleDecision(req, res, engine) {
   }));
 }
 
-function allowClassroomRequest(req, res) {
+function allowClassroomRequest(req, res, trialOrigin) {
   if (!loopbackAddresses.has(req.socket.remoteAddress)) {
     sendJson(res, 403, { success: false, error: '课堂演示仅接受本机连接。' });
     return false;
   }
   const { origin, host } = req.headers;
+  if (trialOrigin) {
+    if (origin === trialOrigin || req.method === 'GET') return true;
+    sendJson(res, 403, { success: false, error: '请从本次试用页面提交。' });
+    return false;
+  }
+  if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?$/i.test(host)) {
+    sendJson(res, 403, { success: false, error: '请通过本机课堂地址访问。' });
+    return false;
+  }
   if (req.method !== 'POST' || !origin || origin === `http://${host}`) return true;
   sendJson(res, 403, { success: false, error: '请在同一课堂页面提交操作。' });
   return false;
@@ -158,29 +176,54 @@ const readRoles = ['student', 'teacher'];
 const teacherRoles = ['teacher'];
 const studentRoles = ['student'];
 
+function singleParameter(params, name, defaultValue) {
+  if (params.getAll(name).length > 1) throw new ClassroomError(400, '请勿重复指定筛选条件。');
+  return params.get(name) ?? defaultValue;
+}
+
+function teacherFilter(params) {
+  const status = singleParameter(params, 'status', 'all');
+  if (!verificationFilters.has(status)) throw new ClassroomError(400, '请选择有效的验证结果。');
+  return status;
+}
+
+function teacherQuery(params) {
+  const page = singleParameter(params, 'page', '1');
+  if (!/^[1-9][0-9]{0,3}$/.test(page)) throw new ClassroomError(400, '请输入有效的页码。');
+  return { status: teacherFilter(params), page: Number(page) };
+}
+
 const classroomRoutes = new Map([
   [CLASSROOM_PREFIX, { method: 'GET', action: 'lesson.read', roles: readRoles,
-    execute: ({ room }) => room.overview() }],
+    execute: ({ room, profile, owner, classId, demoRole }) => ({
+      ...room.overview(), role: profile ? profile.viewRole(owner, classId) : demoRole
+    }) }],
   [`${CLASSROOM_PREFIX}/publish`, { method: 'POST', action: 'lesson.publish', roles: teacherRoles,
     execute: ({ room }) => room.publish() }],
   [`${CLASSROOM_PREFIX}/sessions`, { method: 'POST', action: 'session.create', roles: studentRoles, status: 201,
     execute: ({ room, req, owner }) => room.createSession(req.headers['idempotency-key'], owner) }],
   [`${CLASSROOM_PREFIX}/teacher`, { method: 'GET', action: 'teacher.summary', roles: teacherRoles,
-    execute: ({ room }) => room.teacherOverview() }],
+    execute: ({ room, params }) => room.teacherOverview(teacherQuery(params)) }],
+  [`${CLASSROOM_PREFIX}/teacher/preview`, { method: 'POST', json: true, action: 'teacher.preview', roles: teacherRoles,
+    execute: ({ payload }) => previewStrategy(payload) }],
   [`${CLASSROOM_PREFIX}/teacher/export`, { method: 'GET', action: 'teacher.export', roles: teacherRoles, csv: true,
-    execute: ({ room }) => room.teacherExport() }],
+    execute: ({ room, params }) => room.teacherExport(teacherFilter(params)) }],
   [`${CLASSROOM_PREFIX}/audit`, { method: 'GET', action: 'audit.read', roles: ['auditor'], protectedOnly: true,
     execute: ({ profile, classId }) => profile.auditTrail(classId) }]
 ]);
 
 function classroomRoute(path) {
   if (classroomRoutes.has(path)) return classroomRoutes.get(path);
-  const match = /^\/api\/classroom\/sessions\/([^/]+)(\/events)?$/.exec(path);
+  const match = /^\/api\/classroom\/sessions\/([^/]+)(\/events|\/forget)?$/.exec(path);
   if (!match) return null;
   const [, id, events] = match;
+  if (events === '/forget') return {
+    method: 'POST', demoOnly: true,
+    execute: ({ room, req }) => room.forgetDemoSession(id, req.headers['idempotency-key'])
+  };
   return events ? {
     method: 'POST', json: true, action: 'session.event', roles: studentRoles,
-    execute: ({ room, owner, payload }) => room.submit(id, payload, owner)
+    execute: ({ room, owner, payload, res }) => room.submit(id, payload, owner, () => res.destroyed)
   } : {
     method: 'GET', action: 'session.read', roles: studentRoles,
     execute: ({ room, owner }) => room.getSession(id, owner)
@@ -233,57 +276,74 @@ function protectedContext(req, res, url, route, profile) {
   return { room, profile, classId: context.classId, owner: context.actor.subject };
 }
 
-function handleClassroom(req, res, url, classroom, profile) {
+function handleClassroom(req, res, url, classroom, profile, demoRole) {
   const route = classroomRoute(url.pathname);
-  if (!route || (route.protectedOnly && !profile)) {
+  if (!route || (route.protectedOnly && !profile) || (route.demoOnly && profile)) {
     sendJson(res, 404, { success: false, error: '未找到该资源。' });
     return;
   }
   if (!allowMethod(req, res, route.method)) return;
   const context = profile ? protectedContext(req, res, url, route, profile) : { room: classroom };
   if (!context) return;
-  const execute = payload => respond(res, () => route.execute({ ...context, req, payload }),
+  const execute = payload => respond(res, () => route.execute({ ...context, req, res, payload, params: url.searchParams, demoRole }),
     { ...defaultError, status: route.status, csv: route.csv });
   if (route.json) readJson(req, res, execute);
   else execute();
 }
 
+const contentPolicy = "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+
 function responseHeaders(res, protectedMode) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   if (protectedMode) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000');
-    res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Content-Security-Policy',
-      "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.setHeader('Content-Security-Policy', contentPolicy);
   }
 }
 
-function nonClassroomHandler(req, res, path, { engine, profile }) {
-  if (redirectDirectory(req, res, path)) return;
-  if (req.method === 'GET' && path === '/api/health') {
+function handleProbe(res, path, profile) {
+  if (path === '/api/health') {
     sendJson(res, 200, { status: 'ok', service: 'edu-promaic-backend' });
-    return;
+    return true;
   }
-  const availableAssets = profile ? protectedAssets : staticAssets;
+  if (path !== '/api/ready') return false;
+  const ready = profile?.isReady?.() ?? true;
+  sendJson(res, ready ? 200 : 503, { status: ready ? 'ready' : 'unavailable' });
+  return true;
+}
+
+function nonClassroomHandler(req, res, path, { engine, profile, restricted }) {
+  if (redirectDirectory(req, res, path)) return;
+  if (req.method === 'GET' && handleProbe(res, path, profile)) return;
+  const availableAssets = restricted ? protectedAssets : staticAssets;
   if (req.method === 'GET' && availableAssets.has(path)) {
     return serveAsset(res, staticAssets.get(path));
   }
-  if (!profile && path === '/api/decision/evaluate') return handleDecision(req, res, engine);
+  if (!restricted && path === '/api/decision/evaluate') return handleDecision(req, res, engine);
   sendJson(res, 404, { success: false, error: '未找到该资源。' });
 }
 
-export function createRequestListener({ engine = new ActiveDecisionEngine(), classroomFile, agent, profile } = {}) {
-  const classroom = profile ? null : createClassroom({ engine, agent, filePath: classroomFile });
+export function createRequestListener({ engine = new ActiveDecisionEngine(), classroomFile, agent, profile, trialOrigin } = {}) {
+  const restricted = Boolean(profile || trialOrigin);
+  const classroom = profile ? null : createClassroom({ engine, agent, filePath: classroomFile, sessionLimit: trialOrigin ? 12 : undefined });
   return (req, res) => {
-    responseHeaders(res, Boolean(profile));
+    responseHeaders(res, restricted);
     const url = requestUrl(req, res);
     if (!url) return;
+    if (!restricted && protectedAssets.has(url.pathname)) {
+      res.setHeader('Content-Security-Policy', contentPolicy);
+    }
     if (isClassroomRoute(url.pathname)) {
-      if (profile || allowClassroomRequest(req, res)) handleClassroom(req, res, url, classroom, profile);
+      if (profile || allowClassroomRequest(req, res, trialOrigin)) {
+        handleClassroom(req, res, url, classroom, profile, trialOrigin ? 'trial' : 'demo');
+      }
       return;
     }
-    nonClassroomHandler(req, res, url.pathname, { engine, profile });
+    nonClassroomHandler(req, res, url.pathname, { engine, profile, restricted });
   };
 }
 
@@ -308,6 +368,7 @@ export function createServer(options = {}) {
   if (profile && !profile.tls) throw new Error('受保护课堂必须使用 TLS。');
   const handler = createRequestListener(options);
   const server = profile ? https.createServer(profile.tls, handler) : http.createServer(handler);
+  server.headersTimeout = 8_000;
   server.requestTimeout = 10_000;
   scheduleSessionRetention(server, profile);
   return server;
