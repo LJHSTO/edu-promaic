@@ -47,11 +47,13 @@ function sendJson(res, status, body) {
   res.end(encoded);
 }
 
-async function serveAsset(res, [filename, type]) {
+async function serveAsset(res, [filename, type], basePath) {
   try {
     const content = await readFile(new URL(filename, import.meta.url));
     res.writeHead(200, { 'Content-Type': type });
-    res.end(content);
+    if (basePath && filename === classroomPage[0]) {
+      res.end(content.toString('utf8').replaceAll('="/classroom/', '="' + basePath + '/classroom/'));
+    } else res.end(content);
   } catch {
     sendJson(res, 500, { success: false, error: '页面资源暂时无法读取。' });
   }
@@ -164,9 +166,9 @@ function requestUrl(req, res) {
   }
 }
 
-function redirectDirectory(req, res, path) {
+function redirectDirectory(req, res, path, basePath) {
   if (req.method !== 'GET' || !['/prototype', '/classroom'].includes(path)) return false;
-  res.writeHead(308, { Location: `${path}/` });
+  res.writeHead(308, { Location: `${basePath}${path}/` });
   res.end();
   return true;
 }
@@ -316,18 +318,18 @@ function handleProbe(res, path, profile) {
   return true;
 }
 
-function nonClassroomHandler(req, res, path, { engine, profile, restricted }) {
-  if (redirectDirectory(req, res, path)) return;
+function nonClassroomHandler(req, res, path, { engine, profile, restricted, basePath }) {
+  if (redirectDirectory(req, res, path, basePath)) return;
   if (req.method === 'GET' && handleProbe(res, path, profile)) return;
   const availableAssets = restricted ? protectedAssets : staticAssets;
   if (req.method === 'GET' && availableAssets.has(path)) {
-    return serveAsset(res, staticAssets.get(path));
+    return serveAsset(res, staticAssets.get(path), basePath);
   }
   if (!restricted && path === '/api/decision/evaluate') return handleDecision(req, res, engine);
   sendJson(res, 404, { success: false, error: '未找到该资源。' });
 }
 
-export function createRequestListener({ engine = new ActiveDecisionEngine(), classroomFile, agent, profile, trialOrigin } = {}) {
+export function createRequestListener({ engine = new ActiveDecisionEngine(), classroomFile, agent, profile, trialOrigin, basePath = '' } = {}) {
   const restricted = Boolean(profile || trialOrigin);
   const classroom = profile ? null : createClassroom({ engine, agent, filePath: classroomFile, sessionLimit: trialOrigin ? 12 : undefined });
   return (req, res) => {
@@ -343,7 +345,7 @@ export function createRequestListener({ engine = new ActiveDecisionEngine(), cla
       }
       return;
     }
-    nonClassroomHandler(req, res, url.pathname, { engine, profile, restricted });
+    nonClassroomHandler(req, res, url.pathname, { engine, profile, restricted, basePath });
   };
 }
 

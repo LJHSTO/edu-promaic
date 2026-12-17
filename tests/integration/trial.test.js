@@ -82,3 +82,17 @@ test('IT-31 试用限定同源 HTTPS 网关，拒绝外源写和实验接口，�
   now += 1000;
   assert.equal((await send('', { cookie })).data.published, false);
 });
+
+test('IT-32 子目录发布不占站点根路径，Cookie 只作用于本项目', async t => {
+  for (const basePath of ['/a/b', 'demo', '/a/', '/demo;path=/', '//']) {
+    assert.throws(() => createTrialServer({ origin, basePath }), /单层/);
+  }
+  const send = await sandbox(t, { basePath: '/promaic' });
+  await send('/', { status: 404 });
+  await send('/promaic', { status: 308 });
+  await send('/promaic//other', { status: 404 });
+  const session = await send('/promaic/api/classroom');
+  assert.match(session.setCookie, /^__Secure-edu-trial-promaic=.+; Max-Age=7200; Path=\/promaic\/; HttpOnly; Secure; SameSite=Strict$/);
+  await send('/promaic/api/classroom/publish', { cookie: session.cookie, method: 'POST' });
+  assert.equal((await send('/promaic/api/classroom', session)).data.published, true);
+});

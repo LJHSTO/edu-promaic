@@ -7,7 +7,6 @@ import { createLearningAgent } from '../core_engine/learning_agent/agent.js';
 import { ActiveDecisionEngine } from '../core_engine/index.js';
 import { hintAt } from './classroom-content.js';
 
-const cookieName = '__Host-edu-trial';
 const ttlSeconds = 7200;
 const localAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 
@@ -16,14 +15,14 @@ function reject(res, status, error) {
   res.end(JSON.stringify({ success: false, error }));
 }
 
-function trialKey(req) {
+function trialKey(req, cookieName) {
   const values = (req.headers.cookie ?? '').split(';').map(item => item.trim())
     .filter(item => item.startsWith(cookieName + '='));
   return values.length === 1 ? values[0].slice(cookieName.length + 1) : null;
 }
 
-function setCookie(res, value, seconds) {
-  res.setHeader('Set-Cookie', `${cookieName}=${value}; Max-Age=${seconds}; Path=/; HttpOnly; Secure; SameSite=Strict`);
+function setCookie(res, value, seconds, { cookieName, basePath }) {
+  res.setHeader('Set-Cookie', `${cookieName}=${value}; Max-Age=${seconds}; Path=${basePath}/; HttpOnly; Secure; SameSite=Strict`);
 }
 
 function originHost(origin) {
@@ -46,13 +45,30 @@ function requestPath(req) {
   }
 }
 
+function stripPrefix(req, res, basePath) {
+  if (req.url.split('?')[0] === basePath && req.method === 'GET') {
+    res.writeHead(308, { Location: basePath + '/', 'Cache-Control': 'no-store' });
+    res.end();
+    return false;
+  }
+  if (!req.url.startsWith(basePath + '/') || req.url.startsWith(basePath + '//')) {
+    reject(res, 404, '未找到该试用路径。');
+    return false;
+  }
+  req.url = req.url.slice(basePath.length);
+  return true;
+}
+
 // One short-lived in-memory classroom per browser. No institution, disk or model credentials.
-export function createTrialServer({ origin, now = Date.now, capacity = 100 } = {}) {
+export function createTrialServer({ origin, basePath = '', now = Date.now, capacity = 100 } = {}) {
+  if (basePath !== '' && !/^\/[a-z][a-z0-9_-]{0,39}$/.test(basePath)) throw new Error('试用路径须为单层目录。');
+  const cookieName = basePath ? '__Secure-edu-trial-' + basePath.slice(1) : '__Host-edu-trial';
+  const cookieSettings = { cookieName, basePath };
   const host = originHost(origin);
   const rooms = new Map();
   const engine = new ActiveDecisionEngine();
   const agent = createLearningAgent({ engine, approvedFallback: hintAt });
-  const listener = () => createRequestListener({ trialOrigin: origin, engine, agent });
+  const listener = () => createRequestListener({ trialOrigin: origin, basePath, engine, agent });
   const assets = listener();
 
   function removeExpired() {
@@ -64,14 +80,14 @@ export function createTrialServer({ origin, now = Date.now, capacity = 100 } = {
     if (rooms.size >= capacity) return;
     const key = randomBytes(32).toString('base64url');
     const context = { handle: listener(), expiry: now() + ttlSeconds * 1000, tokens: 90, refill: now() };
-    setCookie(res, key, ttlSeconds);
+    setCookie(res, key, ttlSeconds, cookieSettings);
     rooms.set(key, context);
     return context;
   }
 
   function classroomRequest(req, res, path) {
     removeExpired();
-    const key = trialKey(req);
+    const key = trialKey(req, cookieName);
     let room = rooms.get(key);
     if (!room) {
       if (req.method !== 'GET' || path !== '/api/classroom') {
@@ -82,7 +98,7 @@ export function createTrialServer({ origin, now = Date.now, capacity = 100 } = {
     }
     if (req.method === 'POST' && path === '/api/classroom/reset-trial') {
       rooms.delete(key);
-      setCookie(res, '', 0);
+      setCookie(res, '', 0, cookieSettings);
       res.writeHead(204, { 'Cache-Control': 'no-store' });
       return res.end();
     }
@@ -99,6 +115,7 @@ export function createTrialServer({ origin, now = Date.now, capacity = 100 } = {
 
   const server = createServer({ requestTimeout: 10000, headersTimeout: 8000 }, (req, res) => {
     if (!fromGateway(req, host, origin)) return reject(res, 403, '请从指定的 HTTPS 试用站点访问。');
+    if (basePath && !stripPrefix(req, res, basePath)) return;
     const path = requestPath(req);
     if (!path) return reject(res, 400, '页面地址无效。');
     if (path === '/api/classroom' || path.startsWith('/api/classroom/')) return classroomRequest(req, res, path);
@@ -114,7 +131,7 @@ export function createTrialServer({ origin, now = Date.now, capacity = 100 } = {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const port = Number(process.env.PORT ?? 3100);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('试用端口无效。');
-  const server = createTrialServer({ origin: process.env.CLASSROOM_TRIAL_ORIGIN });
+  const server = createTrialServer({ origin: process.env.CLASSROOM_TRIAL_ORIGIN, basePath: process.env.CLASSROOM_TRIAL_PATH });
   for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => server.close());
   server.listen(port, '127.0.0.1', () => console.log('知点试用服务已就绪，等待本机 HTTPS 网关。'));
 }

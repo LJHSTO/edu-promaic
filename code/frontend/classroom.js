@@ -6,9 +6,11 @@ import { renderStudent, renderTeacher, renderHint, renderReplay } from './classr
 import { moveProbe, bindPreview } from './proactive.js';
 import { questionLimit, topicLabels } from './guardrails.js';
 
+const apiBase = new URL('../api/classroom', import.meta.url).pathname;
 const selectedClass = new URLSearchParams(location.search).get('class');
 
-const storageScope = selectedClass ? `.${encodeURIComponent(selectedClass)}` : '';
+const prefix = apiBase.slice(0, -'/api/classroom'.length);
+const storageScope = prefix + (selectedClass ? `.${encodeURIComponent(selectedClass)}` : '');
 const storageKeys = {
   session: `edu-promaic.classroom.session${storageScope}`,
   start: `edu-promaic.classroom.start${storageScope}`
@@ -77,7 +79,7 @@ function apiFailureMessage(status, result) {
 function endpoint(path, params) {
   const query = new URLSearchParams(params);
   if (selectedClass) query.set('class', selectedClass);
-  return '/api/classroom' + path + (query.size ? '?' + query : '');
+  return apiBase + path + (query.size ? '?' + query : '');
 }
 
 async function request(path, { method = 'GET', payload, headers, params } = {}) {
