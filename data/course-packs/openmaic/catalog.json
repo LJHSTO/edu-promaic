@@ -1,0 +1,1842 @@
+{
+  "source": "https://github.com/LJHSTO/calculus-quest-experiment/tree/0dee278d62fcbfce9ee3480558e91ffa36d33b54",
+  "engine": {
+    "version": "0.1.14",
+    "upstream": "729c044b5b737439c80856575f43c3de8c7f83f4",
+    "sha256": "94bafaf644502da4ce0b05859f3fc94ee2221fb3a9a2d5fd977b533cdbe39092"
+  },
+  "units": {
+    "GH-01-K01": [
+      {
+        "kind": "slide",
+        "point": "GH-01-K01",
+        "title": "输入、输出和函数规则",
+        "file": "GH-01-K01.json",
+        "tracks": [
+          {
+            "text": "这一页区分输入、函数规则和输出。函数把定义域内的每个输入对应到唯一的输出。请沿着页面上的箭头，观察这三个部分之间的关系。",
+            "file": "a79bd1aed4c679f46339.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_MwoPt9wh"
+            }
+          },
+          {
+            "text": "为了帮助大家理解，我们把这个过程分成三步来看。第一步，我们先看左边这个‘x’，它是我们的‘输入’。",
+            "file": "0f47cb22c46fbee9d5ba.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_O_wXocJO"
+            }
+          },
+          {
+            "text": "输入必须取自这条函数规则允许的定义域。在当前线性规则中，可以输入2、-5等实数，也可以用字母表示定义域中的未知输入。",
+            "file": "9ac3dc3b2a0290e12df3.mp3",
+            "effect": {
+              "type": "laser",
+              "elementId": "text_WkuRdt7h"
+            }
+          },
+          {
+            "text": "第二步是加工规则。这里的例子是乘以二，再加一。规则和它允许的输入范围一起，确定了输入与输出的对应关系。",
+            "file": "14a09af48a3adc13949d.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_kKU1_RtJ"
+            }
+          },
+          {
+            "text": "第三步，原材料根据规则加工后，就变成了最后的‘输出’，也就是这里的f(x)。比如，当输入x等于2时，代入规则算出结果是5；当x等于-5时，最后得到-9。所以，f(x)代表的是经过规则加工后得到的产物。",
+            "file": "5acdf4e6dab636984251.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_hTitnnr3"
+            }
+          },
+          {
+            "text": "函数 f 是对应规则，f(x) 是给定输入时的输出。常函数 f(x)=2 仍然是函数，因为每个合法输入恰好对应一个输出。不同输入可以得到相同的输出。",
+            "file": "e1ceb5fe6e96dad16541.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_Zg2SVkrJ"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "worked",
+        "point": "GH-01-K01",
+        "title": "对照：多对一仍是函数，一进多出不是",
+        "file": "GH-01-K01.html",
+        "tracks": [
+          {
+            "text": "这一页用一张对照图把两种情形分开看。上面这一组：规则已经给定为 g(x)=x²，负二到二里每个输入都只有一个平方值；负二和输入二都送到同一个输出四，仍然是函数。图里只画了三个输入。",
+            "file": "686197327217806b81e9.mp3"
+          },
+          {
+            "text": "下面这一组就不行了：同一个输入二同时连到三和五，这个输入的输出不唯一，所以不是函数。常函数把每个输入都送到同一个数，也仍然是一个输入一个输出。",
+            "file": "5bd0cd1a6d8490053c68.mp3"
+          },
+          {
+            "text": "再看定义域和值域：g(x)=x² 的定义域是负二到二，是可以使用的输入；值域是实际取到的输出，因为平方不超过四，所以是零到四。两个集合说的不是一件事。",
+            "file": "1012fd260bd55fb7cff3.mp3"
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-01-K01-simulation.html",
+        "title": "输入、输出和函数规则：拖动实验",
+        "point": "GH-01-K01",
+        "ranges": [
+          {
+            "id": "input_x-slider",
+            "min": -8,
+            "max": 8
+          },
+          {
+            "id": "speed-slider",
+            "min": 0.1,
+            "max": 3
+          },
+          {
+            "min": 25,
+            "max": 400
+          },
+          {
+            "min": -100,
+            "max": 100
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-01-K01-mindMap.html",
+        "title": "输入、输出和函数规则：关系图",
+        "point": "GH-01-K01",
+        "ranges": []
+      }
+    ],
+    "GH-01-K02": [
+      {
+        "kind": "slide",
+        "point": "GH-01-K02",
+        "title": "坐标点与函数图像",
+        "file": "GH-01-K02.json",
+        "tracks": [
+          {
+            "text": "这一页学习坐标点与函数图像。请看左边的四个点：横坐标表示输入，纵坐标表示对应的输出。我们将逐一读出这些有序对，并检查点与函数规则的关系。",
+            "file": "8e52b5927b17204b6d7d.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_UtVk82Fj"
+            }
+          },
+          {
+            "text": "首先，我们来建立一个关键理解。函数图像不是一幅随意画出的装饰画，它上面的每一个点，都代表着一种精确的对应关系。",
+            "file": "75ec3e4fe1e79f9f1486.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_4cF0wy_B"
+            }
+          },
+          {
+            "text": "输出的正负决定点在水平轴的哪一侧：正数在上方，负数在下方，零就在轴上。先读横坐标，按函数规则算出输出，再确定点的位置。",
+            "file": "373caf3ee837db4d7054.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_4mmsa_UA"
+            }
+          },
+          {
+            "text": "例如点 A 的横坐标是一，纵坐标也是一。它表示：输入等于一，对应的输出也等于一。",
+            "file": "94cd7159d93b61b22e93.mp3",
+            "effect": {
+              "type": "laser",
+              "elementId": "text_v9WlI24D"
+            }
+          },
+          {
+            "text": "再看点 B，坐标是 (2, 4)。它表示输入 2，对应输出 4。所有这些点，都是 (输入, 输出) 的真实映射，而不是随意的图形。",
+            "file": "61cc4f21792547068202.mp3",
+            "effect": {
+              "type": "laser",
+              "elementId": "text_V0EBKbC2"
+            }
+          },
+          {
+            "text": "图像上的每个点，都由一个输入和它的输出配成。判断一个点是否属于函数图像，要检查纵坐标是否等于这个横坐标对应的函数值。",
+            "file": "25d8654f20c6b4632667.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text__TMvCwhC"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "worked",
+        "point": "GH-01-K02",
+        "title": "对照：点(2,5)在图上，(2,4)不在",
+        "file": "GH-01-K02.html",
+        "tracks": [
+          {
+            "text": "规则是 y 等于 2x 加一。判断点在不在图像上，只看纵坐标是不是规则在这一处的输出。代入二，二乘二加一等于五，所以点二五在图像上。",
+            "file": "c8da27d2fbb1733dd2a8.mp3"
+          },
+          {
+            "text": "点二四不满足：横坐标是二时，规则给的是五，不是四，所以它不在图像上。图上过横坐标二的垂线，与图像只交于二五这一点。",
+            "file": "fc12e57f54feff80447e.mp3"
+          },
+          {
+            "text": "还要注意：有限个点不能唯一确定函数。把三个输入读清楚：输入零、一、二。规则 2x 加一，与 2x 加一再加上 x 乘以括号 x 减一、再乘以括号 x 减二，在这三个输入上都给出 1、3、5，取值完全相同；其余位置可能不同，所以点只提供线索。",
+            "file": "797305609c2da983b5a3.mp3"
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-01-K02-simulation.html",
+        "title": "坐标点与函数图像：拖动实验",
+        "point": "GH-01-K02",
+        "ranges": [
+          {
+            "id": "num_dots-slider",
+            "min": 3,
+            "max": 12
+          },
+          {
+            "id": "snap_tolerance-slider",
+            "min": 10,
+            "max": 80
+          },
+          {
+            "id": "show_hints-slider",
+            "min": 0,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-01-K02-mindMap.html",
+        "title": "坐标点与函数图像：关系图",
+        "point": "GH-01-K02",
+        "ranges": []
+      }
+    ],
+    "GH-02-K01": [
+      {
+        "kind": "slide",
+        "point": "GH-02-K01",
+        "title": "从数表观察趋近",
+        "file": "GH-02-K01.json",
+        "tracks": [
+          {
+            "text": "这一页从数表观察趋近。函数规则是，x 的平方减一，除以 x 减一。因为分母不能为零，x 不能取一。我们将观察 x 从左右两侧靠近一时，输出怎样变化。",
+            "file": "af1401d6493ed21c0f48.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "latex_ounrK2Jn"
+            }
+          },
+          {
+            "text": "现在，我们不直接看x等于1这个点，而是看它周围邻居们的表现。请大家观察这张数值表。它记录了x从左边，也就是比1小的数，慢慢向1靠近时，函数值在发生什么变化。",
+            "file": "bdec8e4234beb60c5c25.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "table_hYoNOMnW"
+            }
+          },
+          {
+            "text": "观察表格，当输入从左侧越来越靠近一时，输出越来越靠近二。这些数值提供了趋势线索；完整的判断还要结合函数规则。",
+            "file": "cb7a435ae5e8ee01cebe.mp3",
+            "effect": {
+              "type": "laser",
+              "elementId": "latex_A4JPEBNr"
+            }
+          },
+          {
+            "text": "再看从右侧趋近的数值。输入始终大于数字一，并逐渐靠近一。比较相应输出是否也趋向二。",
+            "file": "b741924a2a9a6e81904a.mp3",
+            "effect": {
+              "type": "laser",
+              "elementId": "latex_3jGF5BFX"
+            }
+          },
+          {
+            "text": "这个例子中，两侧输出都趋向二。因为在输入不等于一时，原式可以约成输入加一，所以这种趋势也可以从规则本身说明。",
+            "file": "164f9b2647ec1584f94d.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_T9IrDkK_"
+            }
+          },
+          {
+            "text": "这带出我们今天最核心的一个观念：极限，描述的是一种‘趋势’和‘目标’，它并不在乎目标点上发生了什么。你看，函数在x=1时无定义，是个空洞，但任何一边的趋近结果都毫不含糊地指向2。极限不依赖点值而独立存在，这正是突破直觉的关键。",
+            "file": "138c71945942d444913e.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_bKd15DtA"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "worked",
+        "point": "GH-02-K01",
+        "title": "用数表比较附近的趋势和点上的取值",
+        "file": "GH-02-K01.html",
+        "tracks": [
+          {
+            "text": "从左边读，输入从零点九走到零点九九，输出从一点九走到一点九九。从右边读，输入从一点一走到一点零一，输出从二点一走到二点零一。两边的输出都在靠近二。",
+            "file": "08552054f2ced19a67be.m4a"
+          },
+          {
+            "text": "在一的附近，用输入加一就能算出输出。恰好取一时，原式的分母为零，这一格没有函数值。你可以把附近的读数和正中央那一格分开记录。",
+            "file": "21f1e4727a4843881fd4.m4a"
+          },
+          {
+            "text": "现在只把正中央的读数设成五，其他输入仍然按原规则计算。从左边和右边重新读那四行，输出还是靠近二。附近的趋势和点上的实际读数可以不同。",
+            "file": "f808d276eeba08405a9e.m4a"
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-02-K01-simulation.html",
+        "title": "从数表观察趋近：拖动实验",
+        "point": "GH-02-K01",
+        "ranges": [
+          {
+            "id": "x-position-slider",
+            "min": -1,
+            "max": 5
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-02-K01-mindMap.html",
+        "title": "从数表观察趋近：关系图",
+        "point": "GH-02-K01",
+        "ranges": []
+      }
+    ],
+    "GH-02-K02": [
+      {
+        "kind": "slide",
+        "point": "GH-02-K02",
+        "title": "图像上的左右极限",
+        "file": "GH-02-K02.json",
+        "tracks": [
+          {
+            "text": "本场景聚焦“图像上的左右极限”。感受了函数值一点点向某个目标靠近的趋势。现在我们把这种直觉搬到图像上，就像看地图一样，来直观理解“左右极限”。",
+            "file": "5f447abaece378258596.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "limits-title"
+            }
+          },
+          {
+            "text": "看，屏幕上有一条函数曲线。想象一下，有两只小蚂蚁，一只从左边沿着曲线爬，另一只从右边沿着曲线爬，它们的目标都是去往 x₀ 这个位置。",
+            "file": "d4c1dd1a8207bfb59aad.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "limits-curve"
+            }
+          },
+          {
+            "text": "当输入始终小于目标点，并从左侧越来越靠近它时，如果输出趋向一个确定的数，这个数就是左极限。",
+            "file": "6077e99fa13fd76ff7a6.mp3",
+            "effect": {
+              "type": "laser",
+              "elementId": "limits-left-rule"
+            }
+          },
+          {
+            "text": "从右侧趋近时，输入始终大于目标横坐标。如果相应输出趋向一个确定的数，这个数就是右极限。",
+            "file": "c21f6a170906fbe26ad5.mp3",
+            "effect": {
+              "type": "laser",
+              "elementId": "limits-right-rule"
+            }
+          },
+          {
+            "text": "这里判断的是内点的双侧有限极限。只看一侧不够，需要左右两个有限极限都存在，而且相等。",
+            "file": "b3c98bb87b700d90767f.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "limits-both"
+            }
+          },
+          {
+            "text": "注意看这条说明，单一方向的趋势不代表整体极限。只有当我们确认左极限和右极限相等时，我们才能说这个函数的极限存在，并且就是这个共同的值。",
+            "file": "1883b468c4dcd89c4564.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "limits-point"
+            }
+          },
+          {
+            "text": "比较左右两侧输出趋向的高度。如果两个有限极限相等，双侧有限极限就存在；若它们不相等，双侧极限不存在。这一步不要求该点的函数值等于极限，也不要求该点有定义。",
+            "file": "597a7984c378343fc22a.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "limits-both"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "worked",
+        "point": "GH-02-K02",
+        "title": "对照：两侧趋近 2，点值却是 4",
+        "file": "GH-02-K02.html",
+        "tracks": [
+          {
+            "text": "恰好 x 等于一时，函数值取四；在附近但不等于一时，按 x 加一取值。左侧零点九得一点九，零点九九得一点九九，越来越靠近二；右侧一点一得二点一，一点零一得二点零一，也靠近二。",
+            "file": "2435bae04faf759d7ae8.mp3"
+          },
+          {
+            "text": "两侧靠向同一个数，双侧极限就是二。图上的一点二画空心点，表示图像不经过这一处；一点四画实心点，那是 f(1) 等于四，是另一条记录。",
+            "file": "16f91a179856a356e7c2.mp3"
+          },
+          {
+            "text": "极限和点值要分开写。如果左侧趋向一、右侧趋向二，两侧不相等，双侧极限就不存在，这时无论把 f(1) 改成什么数都补不上。",
+            "file": "f2fdb90bfd5cc405413f.mp3"
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-02-K02-simulation.html",
+        "title": "图像上的左右极限：拖动实验",
+        "point": "GH-02-K02",
+        "ranges": [
+          {
+            "id": "breakpoint-slider",
+            "min": -3,
+            "max": 3
+          },
+          {
+            "id": "approach_speed-slider",
+            "min": 0.1,
+            "max": 3
+          },
+          {
+            "id": "leftStart-slider",
+            "min": -5,
+            "max": -1
+          },
+          {
+            "id": "rightStart-slider",
+            "min": 1,
+            "max": 5
+          },
+          {
+            "id": "epsilon-slider",
+            "min": 0.05,
+            "max": 0.5
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-02-K02-mindMap.html",
+        "title": "图像上的左右极限：关系图",
+        "point": "GH-02-K02",
+        "ranges": []
+      }
+    ],
+    "GH-02-K03": [
+      {
+        "kind": "slide",
+        "point": "GH-02-K03",
+        "title": "连续：附近的趋势与点上的值对齐",
+        "file": "GH-02-K03.json",
+        "tracks": [
+          {
+            "text": "这一页学习函数在一点的连续性。我们将比较两侧共同的趋近趋势，与该点的函数值是否一致。",
+            "file": "cc1744f0259808cf589a.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "continuity-title"
+            }
+          },
+          {
+            "text": "来，我们先一起看左边这个完美的例子。当x趋近于a的时候，极限值是L。",
+            "file": "e632426722368ac9fbae.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "continuous-curve"
+            }
+          },
+          {
+            "text": "而函数在a这一点的值，f(a)，正好就等于L。趋势和点值完美对齐，接上了。这种状况，我们就说它在a点连续。",
+            "file": "74851400c3a347603895.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "continuous-point"
+            }
+          },
+          {
+            "text": "再看右边。趋势是一样的，极限依然是L。但是你看，点却跑到别的地方去了，f(a)不等于L。这就断了，我们叫它间断。",
+            "file": "14df1b089cc7ba6e51fb.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "discontinuous-value"
+            }
+          },
+          {
+            "text": "从这两个例子里，我们可以总结出连续必须满足的三个条件。函数值要存在，极限要存在，而且它俩必须完全相等，缺一不可。这就是今天最核心的一条铁律。",
+            "file": "da6b6fb6c2c8b55e0437.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "continuity-conditions"
+            }
+          },
+          {
+            "text": "所以，连续的精髓就是趋势与点值对齐。把这个逻辑理清了，本场景中，我们要看看，当这些条件被破坏时，函数会怎么跳开。准备好了就进入下一个实验吧。",
+            "file": "447e85e69f267874543f.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "continuity-note"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "worked",
+        "point": "GH-02-K03",
+        "title": "对照：改对点值就连续了吗",
+        "file": "GH-02-K03.html",
+        "tracks": [
+          {
+            "text": "左图里，f(1) 等于四有定义，两侧都趋向二，双侧共同有限极限 L 等于二存在；但二不等于四，第三条不成立，这一点不连续，是可去间断点。",
+            "file": "e0cbb1727e71de6bfdaf.mp3"
+          },
+          {
+            "text": "右图只把 f(1) 改成二：本例前两条本来就成立，改点值补齐的是第三条，图像接上，这一点连续。换到别处不一定：若原点没有定义，补一个点值可以满足第一条；若共同极限不存在，只改点值修不好第二条。",
+            "file": "355752a635c0e6b0c3ce.mp3"
+          },
+          {
+            "text": "两条边界：如果两侧趋向不同的数，极限不存在，改点值也补不上；",
+            "file": "18b4bcca76bf87606131.mp3"
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-02-K03-simulation.html",
+        "title": "连续就是不跳断：拖动实验",
+        "point": "GH-02-K03",
+        "ranges": [
+          {
+            "id": "point_y_coordinate-slider",
+            "min": 0,
+            "max": 10
+          },
+          {
+            "id": "gap_width-slider",
+            "min": 0.1,
+            "max": 2
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-02-K03-mindMap.html",
+        "title": "连续就是不跳断：关系图",
+        "point": "GH-02-K03",
+        "ranges": []
+      }
+    ],
+    "GH-03-K01": [
+      {
+        "kind": "slide",
+        "point": "GH-03-K01",
+        "title": "平均变化率和割线",
+        "file": "GH-03-K01.json",
+        "tracks": [
+          {
+            "text": "我们先给它下一个明确的定义。所谓平均变化率，顾名思义，就是看一个量平均下来是怎么变的。它的数学表达式非常简单，就是输出量的变化值Δy，除以输入量的变化值Δx。你可以把它想象成，在过去的一段时间里，事物平均快慢的一个度量。",
+            "file": "6084d49bae6e64915af5.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_SAsQaU48"
+            }
+          },
+          {
+            "text": "看这个公式，就是f(x₂) - f(x₁)除以x₂ - x₁。这其实就是在问：在这个区间里，输入量每改变一个单位，平均而言，输出量会跟着改变多少？这就是公式背后的直观故事。",
+            "file": "86011a9fd34400a54884.wav",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "latex_yrJ6N9WE"
+            }
+          },
+          {
+            "text": "这个公式还有一个生动的几何形象，我们管它叫割线。大家看这个图5.3，如果我们在曲线上取两个点，然后用一条直线把它们连起来，这条直线的斜率，就等于我们刚刚算出的平均变化率。它就像是这两个点之间变化趋势的一种宏观概括。",
+            "file": "1a1cc5851d264419cab5.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_LPfrL-jq"
+            }
+          },
+          {
+            "text": "所以，请牢牢记住这个画面：从x₀到x₀+Δx这段区间上的平均斜率，就是穿过这两个曲线点的割线斜率。这是我们之后理解“瞬时”变化一个非常重要的跳板。",
+            "file": "83e6e7cb20c6dcfbdf0b.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_EVimsB-_"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-03-K01-simulation.html",
+        "title": "平均变化率和割线：拖动实验",
+        "point": "GH-03-K01",
+        "ranges": [
+          {
+            "id": "x1-slider",
+            "min": -3,
+            "max": 3
+          },
+          {
+            "id": "x2-slider",
+            "min": -3,
+            "max": 3
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-03-K01-mindMap.html",
+        "title": "平均变化率和割线：关系图",
+        "point": "GH-03-K01",
+        "ranges": []
+      }
+    ],
+    "GH-03-K02": [
+      {
+        "kind": "slide",
+        "point": "GH-03-K02",
+        "title": "瞬时变化率和切线",
+        "file": "GH-03-K02.json",
+        "tracks": [
+          {
+            "text": "大家看这句话：当区间缩为一点，割线演变为切线。想象一下，就像你不断缩短两个观察点之间的距离，那条蓝色的线，在动态中最终会定格在一个特殊的位置。这个位置，就是我们所说的切线。",
+            "file": "47fb1c9be9f3228f0027.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_-HOzdSLQ"
+            }
+          },
+          {
+            "text": "我们来回想一下刚才的割线斜率公式。现在，我们让h无限趋近于0。h就是两点在x轴上的距离。当h趋近0时，这个比值会逼近一个什么样的数？这个趋近的过程，就是极限的思想，也是导数概念最关键的一步。",
+            "file": "000d6c0d9d507ab56af3.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_Bk5jn6qW"
+            }
+          },
+          {
+            "text": "看这个式子，f'(a)等于当h趋近于0时，f(a+h)减去f(a)，再除以h的极限。注意，这里的箭头上写的h趋近于0，意味着h在无限地靠近0，但它永远不是0。",
+            "file": "67cd33286cb51d6271d7.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "latex_VpxDbGMr"
+            }
+          },
+          {
+            "text": "所以，我们给切线下一个更精确的定义：切线就是割线的极限位置。它的斜率，就等于这个比值的极限。这就不再是两个点间的平均变化率了，而是这一个点上的瞬时变化率。",
+            "file": "a4e470e3ba2ab5d548b5.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_6D9i0Oow"
+            }
+          },
+          {
+            "text": "这一点特别重要，也是一个非常常见的误解。如果你直接把h=0代进去，你会发现分子分母都变成了0，也就是0除以0，这在数学上叫‘不定式’，是没有意义的。导数不是为了求一个毫无意义的算式，而是为了捕捉这个比值在0和0逼近的过程中，到底趋向了哪个确定的值。它是一个动态的过程，而不是一个静态的除法。",
+            "file": "d4fbaa808555a327fe7e.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_nxdYnsDm"
+            }
+          },
+          {
+            "text": "请关注这里的图示，它动态地展示了割线如何旋转，最终逼近切线位置的过程。这个图能帮助我们在大脑中建立清晰的几何直觉。好，关于瞬时变化率的概念，我们先聊到这。接下来，让我们亲手拖动滑块，来体验这个极限的逼近过程。",
+            "file": "ce53ff842f95744bc65f.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_UAf_Pdp5"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-03-K02-simulation.html",
+        "title": "瞬时变化率和切线：拖动实验",
+        "point": "GH-03-K02",
+        "ranges": [
+          {
+            "id": "h_value-slider",
+            "min": -7,
+            "max": 0
+          },
+          {
+            "id": "x0-slider",
+            "min": 0.2,
+            "max": 2.5
+          },
+          {
+            "id": "speed-slider",
+            "min": 0.2,
+            "max": 3
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-03-K02-mindMap.html",
+        "title": "瞬时变化率和切线：关系图",
+        "point": "GH-03-K02",
+        "ranges": []
+      }
+    ],
+    "GH-04-K03": [
+      {
+        "kind": "slide",
+        "point": "GH-04-K03",
+        "title": "链式法则",
+        "file": "GH-04-K03.json",
+        "tracks": [
+          {
+            "text": "先看它的核心公式。它告诉我们，复合函数 y 等于 g 在 u 处的值，对 x 的导数，等于 g 对 u 的导数，乘以 u 对 x 的导数。就像一个链条，一环扣一环。",
+            "file": "8c0487bd47c227434918.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "latex_G-4FF7eT"
+            }
+          },
+          {
+            "text": "所以我们的第一步，就是像'剥洋葱'一样，找到最外层 g 和最里层 u。只有分清了层次，我们才知道从哪里下手。",
+            "file": "86246fcf8a598f07d19e.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_2D-11kkf"
+            }
+          },
+          {
+            "text": "看这个例子，y 等于 sin 2x。最外层是 sin 函数，里层 u 就是 2x 这个一次函数。先识别，再动手，心里就不慌。",
+            "file": "f39e6a908ff285ea49ef.mp3",
+            "effect": {
+              "type": "laser",
+              "elementId": "latex_uHR4jPYX"
+            }
+          },
+          {
+            "text": "很多同学刚开始时，都会掉入一个经典误区——漏乘内层导数。我们来看看。右边这个错误案例，对 y 等于 x 平方加 1 的立方求导，如果只对外层的立方求导，答案就停在了 3 倍 x 平方加 1 的平方。",
+            "file": "c7272757c4b60784c7eb.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_rqb5CyOS"
+            }
+          },
+          {
+            "text": "但正确的做法是，必须再乘以内层 x 平方加 1 的导数 2x。这就补上了内层变化对整体变化的影响。你看，漏掉内层导数，整个导数值就完全不对了。",
+            "file": "44c14f3836b16894924b.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_HJN32Jc1"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-04-K03-simulation.html",
+        "title": "链式法则：拖动实验",
+        "point": "GH-04-K03",
+        "ranges": [
+          {
+            "id": "inner_slope_k-slider",
+            "min": 0.1,
+            "max": 5
+          },
+          {
+            "id": "x_pos-slider",
+            "min": -3,
+            "max": 3
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-04-K03-mindMap.html",
+        "title": "链式法则：关系图",
+        "point": "GH-04-K03",
+        "ranges": []
+      }
+    ],
+    "GH-06-K01": [
+      {
+        "kind": "slide",
+        "point": "GH-06-K01",
+        "title": "小矩形逼近面积",
+        "file": "GH-06-K01.json",
+        "tracks": [
+          {
+            "text": "这个过程，本质上就是从\"有限分割\"到\"无限逼近\"。就像用乐高积木去拼一个圆弧，用的积木越小，拼出来的形状就越接近真正的圆。",
+            "file": "39f513075a2b1d01c5a0.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_3kB6RLzA"
+            }
+          },
+          {
+            "text": "现在，我们把一条曲线下的区域，也就是这个曲边梯形，划分成几个窄条。看，这里我们用5个小矩形来近似它。每个矩形的面积都很容易算，就是底乘高。",
+            "file": "547ec4e9768c065ff9aa.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "shape_hamqnBQ7"
+            }
+          },
+          {
+            "text": "注意看这里，当前的分割数是 n=5。可以看到，这些矩形加起来，和真实的曲边梯形面积之间，还有很明显的空隙，这就是误差。",
+            "file": "cb428466893fccd9f165.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_F5qnnSfa"
+            }
+          },
+          {
+            "text": "那么，想象一下，如果我们把分割数增加，让 n 变成 10、100、甚至1000，每个矩形都变得越来越细。这时你会发现，面积估算值会趋于一个稳定的数。这就是极限的雏形。",
+            "file": "aef2db8fe7f78f1a2481.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_iOjRhavP"
+            }
+          },
+          {
+            "text": "把刚刚的想法用数学语言表达出来，就是黎曼和，英文叫 Riemann Sum。它把整个面积写成所有小矩形面积的和。这里 f(xᵢ*) 是矩形的高，Δx 是它的宽。",
+            "file": "6582bcea079b6c3e3aad.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "latex_JK1jAkMB"
+            }
+          },
+          {
+            "text": "所以，我们希望修复一个常见的误解：积分并不只是一个死板的几何公式。它是一个动态的、无限逼近的过程。理解了这一点，后面我们学习定积分计算的时候，才会真正明白符号背后的含义。",
+            "file": "2fcf209b4a6bf75a9c6b.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_aetF3kSr"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-06-K01-simulation.html",
+        "title": "小矩形逼近面积：拖动实验",
+        "point": "GH-06-K01",
+        "ranges": [
+          {
+            "id": "partition_count-slider",
+            "min": 1,
+            "max": 100
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-06-K01-mindMap.html",
+        "title": "小矩形逼近面积：关系图",
+        "point": "GH-06-K01",
+        "ranges": []
+      }
+    ],
+    "GH-06-K02": [
+      {
+        "kind": "slide",
+        "point": "GH-06-K02",
+        "title": "定积分作为累积",
+        "file": "GH-06-K02.json",
+        "tracks": [
+          {
+            "text": "我们这一页的核心目标，就是将大家熟悉的‘速度-时间图像’下的面积，重新解读为‘位移的累积’。如果这张图代表一辆车的速度随时间的变化，那么曲线下方覆盖的区域，就和车辆的位移有着直接的关系。",
+            "file": "46b5bfc058a01782a6ae.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_HGW9h2hq"
+            }
+          },
+          {
+            "text": "这里有一个非常重要的误解需要修复。我们平时谈论的‘面积’，通常是一个恒为正值的地理概念。但在微积分中，定积分的值是可以为正、为负或为零的，这完全取决于被积函数的方向。比如在速度曲线中，时间轴下方的面积，实际上就代表了反向运动带来的位移抵消。",
+            "file": "51d080c15bf89d338c20.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_N8ATATIK"
+            }
+          },
+          {
+            "text": "为了准确描述这种抵消后的最终结果，我们引入‘净变化量’的概念。净变化量不关心你总共走了多少路程，只关心你最终相对于起点的位置变化。用数学语言表达，它就是这样一个定积分。",
+            "file": "817242118c7bb7adc743.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "text_eNmg9ng0"
+            }
+          },
+          {
+            "text": "看这个公式，从a到b对变化率函数f(t)积分，其结果就等于这段时间内的净变化量。大家可以把它想象成一个蓄水池，f(t)如果是水流进流出的瞬时速率，那么积分结果就是一段时间后，池子里水的净增加量。",
+            "file": "11ad0d1be7eb01ff2589.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "latex_ApPSPbPo"
+            }
+          },
+          {
+            "text": "我们看一下这个表格里的实际数据，它清晰地对比了正向面积、反向面积以及最终的净面积，也就是位移。无论正向还是反向，每一小段的微元累积最终都会被考虑进来。请务必记住，定积分反映的是‘净变化’，而非绝对路径的总和。",
+            "file": "3d1af2f74ba4d2e0e673.mp3",
+            "effect": {
+              "type": "spotlight",
+              "elementId": "table_nJX3AwAr"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "simulation",
+        "file": "GH-06-K02-simulation.html",
+        "title": "定积分作为累积：拖动实验",
+        "point": "GH-06-K02",
+        "ranges": [
+          {
+            "id": "amplitude-slider",
+            "min": 0.1,
+            "max": 5
+          },
+          {
+            "id": "frequency-slider",
+            "min": 0.2,
+            "max": 4
+          },
+          {
+            "id": "offset-slider",
+            "min": -3,
+            "max": 3
+          },
+          {
+            "id": "sim_speed-slider",
+            "min": 0.2,
+            "max": 3
+          }
+        ]
+      },
+      {
+        "kind": "mindMap",
+        "file": "GH-06-K02-mindMap.html",
+        "title": "定积分作为累积：关系图",
+        "point": "GH-06-K02",
+        "ranges": []
+      }
+    ]
+  },
+  "sections": {
+    "frame.html": {
+      "group": "renderer",
+      "start": 0,
+      "length": 1065244,
+      "gzip": true,
+      "sha256": "10f9c16cfed23cd35f6fff42665dcdfe6961fe3a14f56a69ce3c4a9c465747fc"
+    },
+    "GH-01-K01.json": {
+      "group": "slides",
+      "start": 0,
+      "length": 1413,
+      "gzip": true,
+      "sha256": "8fcd41f06d114f4b24f136e9027ec64575f11754f8f06f73857b6c32af060c94"
+    },
+    "a79bd1aed4c679f46339.mp3": {
+      "group": "voice-01",
+      "start": 0,
+      "length": 100440,
+      "gzip": false,
+      "sha256": "a79bd1aed4c679f46339e9326dda481efd55cd19067ea207a40a54f341f68cf8"
+    },
+    "0f47cb22c46fbee9d5ba.mp3": {
+      "group": "voice-01",
+      "start": 100440,
+      "length": 67728,
+      "gzip": false,
+      "sha256": "0f47cb22c46fbee9d5baff46a0d5415f422c8d2cbb37c8bcbabba07e1a4a5057"
+    },
+    "9ac3dc3b2a0290e12df3.mp3": {
+      "group": "voice-01",
+      "start": 168168,
+      "length": 90912,
+      "gzip": false,
+      "sha256": "9ac3dc3b2a0290e12df3ded64ae23585a610e6f4aff0bd1b141e80657f69860c"
+    },
+    "14a09af48a3adc13949d.mp3": {
+      "group": "voice-01",
+      "start": 259080,
+      "length": 82200,
+      "gzip": false,
+      "sha256": "14a09af48a3adc13949d4fcb841e3cb9bf3fefaf981cf64c7aa3c51d867760a2"
+    },
+    "5acdf4e6dab636984251.mp3": {
+      "group": "voice-01",
+      "start": 341280,
+      "length": 179040,
+      "gzip": false,
+      "sha256": "5acdf4e6dab6369842515858bcaeda0314016361c328844c197f9dde3589d711"
+    },
+    "e1ceb5fe6e96dad16541.mp3": {
+      "group": "voice-01",
+      "start": 520320,
+      "length": 130680,
+      "gzip": false,
+      "sha256": "e1ceb5fe6e96dad16541d1339179312138b79c8a891ca3c3c43139a1c3baa4e0"
+    },
+    "686197327217806b81e9.mp3": {
+      "group": "voice-01",
+      "start": 651000,
+      "length": 153120,
+      "gzip": false,
+      "sha256": "686197327217806b81e95b9aecef11b8c6b84f4433c067e7f676666b3002948e"
+    },
+    "5bd0cd1a6d8490053c68.mp3": {
+      "group": "voice-01",
+      "start": 804120,
+      "length": 107688,
+      "gzip": false,
+      "sha256": "5bd0cd1a6d8490053c6864735666868ce6bfb24c46eb6c2d79d606ab83201ae9"
+    },
+    "1012fd260bd55fb7cff3.mp3": {
+      "group": "voice-01",
+      "start": 911808,
+      "length": 121560,
+      "gzip": false,
+      "sha256": "1012fd260bd55fb7cff303f1758369b445160ae8a348d78593eeb4540d7b4a12"
+    },
+    "GH-01-K01.html": {
+      "group": "slides",
+      "start": 1413,
+      "length": 3636,
+      "gzip": true,
+      "sha256": "4e709fd4fbbff440ec64170078686847d666915f7942eb104fbe7e18990d65a8"
+    },
+    "GH-01-K01-simulation.html": {
+      "group": "lab-01",
+      "start": 0,
+      "length": 320053,
+      "gzip": true,
+      "sha256": "d1dc88a4bfc35c65b49ce39eabebc7b396b0e44848d42a4dcfb79dcd18de68bf"
+    },
+    "GH-01-K01-mindMap.html": {
+      "group": "lab-01",
+      "start": 320053,
+      "length": 301763,
+      "gzip": true,
+      "sha256": "7016d1f748b7672d42dba2a7cbe5cb3af9b3e9e53a93fbb7b28acdb0b291f220"
+    },
+    "GH-01-K02.json": {
+      "group": "slides",
+      "start": 5049,
+      "length": 2294,
+      "gzip": true,
+      "sha256": "46d5d054b72b8619c6d1d02fa1b6dfb23e9e7ed0ef885b3bcd3e269665ede206"
+    },
+    "8e52b5927b17204b6d7d.mp3": {
+      "group": "voice-01",
+      "start": 1033368,
+      "length": 107544,
+      "gzip": false,
+      "sha256": "8e52b5927b17204b6d7d58c264fd2a7c2b6757e23d50bfec4be54f47f86eee30"
+    },
+    "75ec3e4fe1e79f9f1486.mp3": {
+      "group": "voice-01",
+      "start": 1140912,
+      "length": 83736,
+      "gzip": false,
+      "sha256": "75ec3e4fe1e79f9f148656f86e25e524a9e162559d699e95d0a8810d1f3b6891"
+    },
+    "373caf3ee837db4d7054.mp3": {
+      "group": "voice-01",
+      "start": 1224648,
+      "length": 103968,
+      "gzip": false,
+      "sha256": "373caf3ee837db4d70543ba08b0278b54e91ad991b017e982cf4af05ecd7f968"
+    },
+    "94cd7159d93b61b22e93.mp3": {
+      "group": "voice-01",
+      "start": 1328616,
+      "length": 65592,
+      "gzip": false,
+      "sha256": "94cd7159d93b61b22e93d9edae63490d4aba50a8edd1b30991bb051940225e67"
+    },
+    "61cc4f21792547068202.mp3": {
+      "group": "voice-01",
+      "start": 1394208,
+      "length": 94368,
+      "gzip": false,
+      "sha256": "61cc4f217925470682029f64e1eef35744d898d3b2cf9a8b650c550e91f0d1c1"
+    },
+    "25d8654f20c6b4632667.mp3": {
+      "group": "voice-01",
+      "start": 1488576,
+      "length": 93384,
+      "gzip": false,
+      "sha256": "25d8654f20c6b46326679855a08db86edda1eda7b07b947b9523b0f91662478c"
+    },
+    "c8da27d2fbb1733dd2a8.mp3": {
+      "group": "voice-01",
+      "start": 1581960,
+      "length": 119064,
+      "gzip": false,
+      "sha256": "c8da27d2fbb1733dd2a81f234eeedbfe3686f98b53457e2d03b7ecc7ff11f699"
+    },
+    "fc12e57f54feff80447e.mp3": {
+      "group": "voice-01",
+      "start": 1701024,
+      "length": 99960,
+      "gzip": false,
+      "sha256": "fc12e57f54feff80447e2dc4ee84f1a0abc435cbfbb1321ac0457200846446e0"
+    },
+    "797305609c2da983b5a3.mp3": {
+      "group": "voice-01",
+      "start": 1800984,
+      "length": 212112,
+      "gzip": false,
+      "sha256": "797305609c2da983b5a39cdf4412926e23f364ee36a5f226acdf0191d8a0ae9a"
+    },
+    "GH-01-K02.html": {
+      "group": "slides",
+      "start": 7343,
+      "length": 3375,
+      "gzip": true,
+      "sha256": "98d2fb366183b3498776ff447f032558c8741634e8fc7cb5de0ff823ea36fd5c"
+    },
+    "GH-01-K02-simulation.html": {
+      "group": "lab-01",
+      "start": 621816,
+      "length": 44840,
+      "gzip": true,
+      "sha256": "2a675598a7c835bc2ede6a394732c51717dc37a7ca71a9445c919221b3607ec9"
+    },
+    "GH-01-K02-mindMap.html": {
+      "group": "lab-01",
+      "start": 666656,
+      "length": 302041,
+      "gzip": true,
+      "sha256": "7ea0744f22591ecae1d2a32611dcc9a3b0c8f586e12dfaf90ec95bc254204af2"
+    },
+    "GH-02-K01.json": {
+      "group": "slides",
+      "start": 10718,
+      "length": 2046,
+      "gzip": true,
+      "sha256": "86dd2d0b6489c6fb60fcb59ecd548be94edb2de9572bb70544d7bc1601dfffc4"
+    },
+    "af1401d6493ed21c0f48.mp3": {
+      "group": "voice-02",
+      "start": 0,
+      "length": 122808,
+      "gzip": false,
+      "sha256": "af1401d6493ed21c0f48a64dee2576f26d4fee5eda195949b7aac0354805edf6"
+    },
+    "bdec8e4234beb60c5c25.mp3": {
+      "group": "voice-02",
+      "start": 122808,
+      "length": 127656,
+      "gzip": false,
+      "sha256": "bdec8e4234beb60c5c2541b2e76f6d892eb954e5f07ce619ead55ad9d2d2f358"
+    },
+    "cb7a435ae5e8ee01cebe.mp3": {
+      "group": "voice-02",
+      "start": 250464,
+      "length": 93936,
+      "gzip": false,
+      "sha256": "cb7a435ae5e8ee01cebec114785fcf8f102bd8715a279fc1b8f8a1686fe588d3"
+    },
+    "b741924a2a9a6e81904a.mp3": {
+      "group": "voice-02",
+      "start": 344400,
+      "length": 70248,
+      "gzip": false,
+      "sha256": "b741924a2a9a6e81904a788c8fd462b1e1d104a0842f512aa1ef6719d78116bc"
+    },
+    "164f9b2647ec1584f94d.mp3": {
+      "group": "voice-02",
+      "start": 414648,
+      "length": 88728,
+      "gzip": false,
+      "sha256": "164f9b2647ec1584f94d06365731d809ea4bc074218e8f438ac509aaaf1777fa"
+    },
+    "138c71945942d444913e.mp3": {
+      "group": "voice-02",
+      "start": 503376,
+      "length": 170832,
+      "gzip": false,
+      "sha256": "138c71945942d444913e1b720c24a708979e921a774ea0b736092be1b4a8e6ec"
+    },
+    "08552054f2ced19a67be.m4a": {
+      "group": "voice-02",
+      "start": 674208,
+      "length": 143910,
+      "gzip": false,
+      "sha256": "08552054f2ced19a67be563a2e9134416e3837003d7127f37bd77503b888ffb4"
+    },
+    "21f1e4727a4843881fd4.m4a": {
+      "group": "voice-02",
+      "start": 818118,
+      "length": 114545,
+      "gzip": false,
+      "sha256": "21f1e4727a4843881fd443dabb0e520246e6dc1acb9799596c0557813a76b055"
+    },
+    "f808d276eeba08405a9e.m4a": {
+      "group": "voice-02",
+      "start": 932663,
+      "length": 126062,
+      "gzip": false,
+      "sha256": "f808d276eeba08405a9ef44847515d6095ea935c4272f47b57b4fe01a980f683"
+    },
+    "GH-02-K01.html": {
+      "group": "slides",
+      "start": 12764,
+      "length": 3487,
+      "gzip": true,
+      "sha256": "9d30722c16a5993035193758fc7a0b9692e0caff7ff54fc0b459faadcec4e29e"
+    },
+    "GH-02-K01-simulation.html": {
+      "group": "lab-02",
+      "start": 0,
+      "length": 322879,
+      "gzip": true,
+      "sha256": "71f1bdeea4fdaca9d23bcbfb35c2908db4a4ffb8a3fd10bde84446be092e7dcd"
+    },
+    "GH-02-K01-mindMap.html": {
+      "group": "lab-02",
+      "start": 322879,
+      "length": 302344,
+      "gzip": true,
+      "sha256": "b89930394b98193eaa7727d140ecd890311efa010551b9e36fa872354d4631a2"
+    },
+    "GH-02-K02.json": {
+      "group": "slides",
+      "start": 16251,
+      "length": 1363,
+      "gzip": true,
+      "sha256": "7c26eb93128b098f0bf132b9b878042be3b3d6f4378cd384ee2368f213159161"
+    },
+    "5f447abaece378258596.mp3": {
+      "group": "voice-02",
+      "start": 1058725,
+      "length": 110400,
+      "gzip": false,
+      "sha256": "5f447abaece378258596d3655937e20155579f604d771f2b350aafe45ef5a58e"
+    },
+    "d4c1dd1a8207bfb59aad.mp3": {
+      "group": "voice-02",
+      "start": 1169125,
+      "length": 112248,
+      "gzip": false,
+      "sha256": "d4c1dd1a8207bfb59aadd3c6064443dbf9084a4524265ec7fd57cc7d8a4fd8ac"
+    },
+    "6077e99fa13fd76ff7a6.mp3": {
+      "group": "voice-02",
+      "start": 1281373,
+      "length": 76128,
+      "gzip": false,
+      "sha256": "6077e99fa13fd76ff7a6da7431529d476043c59d3daee7b4d89ba86b0ee6bf75"
+    },
+    "c21f6a170906fbe26ad5.mp3": {
+      "group": "voice-02",
+      "start": 1357501,
+      "length": 72168,
+      "gzip": false,
+      "sha256": "c21f6a170906fbe26ad54d453225f2d9ceb31095ddf06e48a9d808edb9dfc01d"
+    },
+    "b3c98bb87b700d90767f.mp3": {
+      "group": "voice-02",
+      "start": 1429669,
+      "length": 73008,
+      "gzip": false,
+      "sha256": "b3c98bb87b700d90767f0c254c2477133709ca767b0d580ac9af7d2df0a8871f"
+    },
+    "1883b468c4dcd89c4564.mp3": {
+      "group": "voice-02",
+      "start": 1502677,
+      "length": 113688,
+      "gzip": false,
+      "sha256": "1883b468c4dcd89c45644d974884ca17ea64f3760bb8a686b117f1363f2b996f"
+    },
+    "597a7984c378343fc22a.mp3": {
+      "group": "voice-02",
+      "start": 1616365,
+      "length": 134568,
+      "gzip": false,
+      "sha256": "597a7984c378343fc22abf871f500fc2e250ade608e415b005dfb7af3370b90f"
+    },
+    "2435bae04faf759d7ae8.mp3": {
+      "group": "voice-02",
+      "start": 1750933,
+      "length": 173184,
+      "gzip": false,
+      "sha256": "2435bae04faf759d7ae839c229d92e807202978710dc6bdcece45798287bb00c"
+    },
+    "16f91a179856a356e7c2.mp3": {
+      "group": "voice-02",
+      "start": 1924117,
+      "length": 110184,
+      "gzip": false,
+      "sha256": "16f91a179856a356e7c2f8fa9cc0ce56fa72a6f0cdb370098b7ec15c21890f76"
+    },
+    "f2fdb90bfd5cc405413f.mp3": {
+      "group": "voice-02",
+      "start": 2034301,
+      "length": 101976,
+      "gzip": false,
+      "sha256": "f2fdb90bfd5cc405413f07a3b93d2d3b1fb22799b94207789777625a680702fb"
+    },
+    "GH-02-K02.html": {
+      "group": "slides",
+      "start": 17614,
+      "length": 3521,
+      "gzip": true,
+      "sha256": "e19f520195d34f4e584f1027884da0dde50670d3500dee57e22764d65ac152d3"
+    },
+    "GH-02-K02-simulation.html": {
+      "group": "lab-02",
+      "start": 625223,
+      "length": 324743,
+      "gzip": true,
+      "sha256": "965ba561786c28174c327eeb8a6bfd41fd1b54e127c6191af7f782a883e4cc5f"
+    },
+    "GH-02-K02-mindMap.html": {
+      "group": "lab-02",
+      "start": 949966,
+      "length": 303230,
+      "gzip": true,
+      "sha256": "8d425fb32c81ff1e4003a20307fd8748c1da5b8c740ee536ade6700c654d0e63"
+    },
+    "GH-02-K03.json": {
+      "group": "slides",
+      "start": 21135,
+      "length": 1374,
+      "gzip": true,
+      "sha256": "deb628ebd2e5510e6ee85e08a06690a7ef1f1b280faafcec849a7868b6912d55"
+    },
+    "cc1744f0259808cf589a.mp3": {
+      "group": "voice-02",
+      "start": 2136277,
+      "length": 70368,
+      "gzip": false,
+      "sha256": "cc1744f0259808cf589a55ca54776063437f73280def2d78f5cba40c20e6831c"
+    },
+    "e632426722368ac9fbae.mp3": {
+      "group": "voice-02",
+      "start": 2206645,
+      "length": 61080,
+      "gzip": false,
+      "sha256": "e632426722368ac9fbae801b69f4a890e503ad33e4c90804d2694b89c96d5eb4"
+    },
+    "74851400c3a347603895.mp3": {
+      "group": "voice-02",
+      "start": 2267725,
+      "length": 81288,
+      "gzip": false,
+      "sha256": "74851400c3a347603895f9e893058c1586aaecb24b1acff183729a4ebc66833a"
+    },
+    "14df1b089cc7ba6e51fb.mp3": {
+      "group": "voice-02",
+      "start": 2349013,
+      "length": 96528,
+      "gzip": false,
+      "sha256": "14df1b089cc7ba6e51fbff25e9b9bf398ff45c80ae4d5ecc9291efffab28b8da"
+    },
+    "da6b6fb6c2c8b55e0437.mp3": {
+      "group": "voice-02",
+      "start": 2445541,
+      "length": 110040,
+      "gzip": false,
+      "sha256": "da6b6fb6c2c8b55e04376f0c2c7493496c537a7a9af2970c758494aa3a4de52e"
+    },
+    "447e85e69f267874543f.mp3": {
+      "group": "voice-02",
+      "start": 2555581,
+      "length": 121848,
+      "gzip": false,
+      "sha256": "447e85e69f267874543f118260fef1ea39fc923e34c38832471a109e1e57677f"
+    },
+    "e0cbb1727e71de6bfdaf.mp3": {
+      "group": "voice-02",
+      "start": 2677429,
+      "length": 114000,
+      "gzip": false,
+      "sha256": "e0cbb1727e71de6bfdaffac27316d5595f55c21b380b0198d3afc6b64a477f70"
+    },
+    "355752a635c0e6b0c3ce.mp3": {
+      "group": "voice-02",
+      "start": 2791429,
+      "length": 143928,
+      "gzip": false,
+      "sha256": "355752a635c0e6b0c3ce927ed8dfd28c37c21f5104c5afdcfdc3035f37c635c8"
+    },
+    "18b4bcca76bf87606131.mp3": {
+      "group": "voice-02",
+      "start": 2935357,
+      "length": 96912,
+      "gzip": false,
+      "sha256": "18b4bcca76bf876061319503a477af3d64702239a91f0ef021202ce40b5ec867"
+    },
+    "GH-02-K03.html": {
+      "group": "slides",
+      "start": 22509,
+      "length": 3497,
+      "gzip": true,
+      "sha256": "09e9525cef8821a3a7575e4e6f8e91ca7827b2282dffe3088facc49357c1acb9"
+    },
+    "GH-02-K03-simulation.html": {
+      "group": "lab-02",
+      "start": 1253196,
+      "length": 316990,
+      "gzip": true,
+      "sha256": "a51cd5aeb0c7ffd1e3e4973e4c9afacee64f743b14c8ad01dd2ea08751037526"
+    },
+    "GH-02-K03-mindMap.html": {
+      "group": "lab-02",
+      "start": 1570186,
+      "length": 303441,
+      "gzip": true,
+      "sha256": "7c0b9b964205bef57ffe4ef2e679a1613619abebbec1e6644a81e777d387bc02"
+    },
+    "GH-03-K01.json": {
+      "group": "slides",
+      "start": 26006,
+      "length": 1949,
+      "gzip": true,
+      "sha256": "69637812e0deb30dcdec7208ff8ea2bde3df2709595df22b9f2ba63dddf151e3"
+    },
+    "6084d49bae6e64915af5.mp3": {
+      "group": "voice-03",
+      "start": 0,
+      "length": 184728,
+      "gzip": false,
+      "sha256": "6084d49bae6e64915af564707be27057dd90b5fc798c11e39872dcf038a122b5"
+    },
+    "86011a9fd34400a54884.wav": {
+      "group": "voice-03",
+      "start": 184728,
+      "length": 852524,
+      "gzip": false,
+      "sha256": "86011a9fd34400a548843a847d68a2da4aeb27db0028f704b97fdd00e784487b"
+    },
+    "1a1cc5851d264419cab5.mp3": {
+      "group": "voice-03",
+      "start": 1037252,
+      "length": 160368,
+      "gzip": false,
+      "sha256": "1a1cc5851d264419cab556802b26ccc3f50d15dfcaf6d233511407dc2406416e"
+    },
+    "83e6e7cb20c6dcfbdf0b.mp3": {
+      "group": "voice-03",
+      "start": 1197620,
+      "length": 115344,
+      "gzip": false,
+      "sha256": "83e6e7cb20c6dcfbdf0b4a374a03033cff03f57379d5795d73d68f171de9ef39"
+    },
+    "GH-03-K01-simulation.html": {
+      "group": "lab-03",
+      "start": 0,
+      "length": 287860,
+      "gzip": true,
+      "sha256": "b04402731a92c1948cf60c8524e336c16b61592e483e65706667d6a14269ce73"
+    },
+    "GH-03-K01-mindMap.html": {
+      "group": "lab-03",
+      "start": 287860,
+      "length": 287663,
+      "gzip": true,
+      "sha256": "423d512582c0f6b180a8d32058acccd9ead7184b42120871ec5f04255a21615c"
+    },
+    "GH-03-K02.json": {
+      "group": "slides",
+      "start": 27955,
+      "length": 2260,
+      "gzip": true,
+      "sha256": "e1bbda98829f99c230cadc90e9e213f9f71dffdaa2eab8c821777d7bcc459657"
+    },
+    "47fb1c9be9f3228f0027.mp3": {
+      "group": "voice-03",
+      "start": 1312964,
+      "length": 127200,
+      "gzip": false,
+      "sha256": "47fb1c9be9f3228f002774cc3bb2cbfe988bfaa3ae5f5fe6f475d6dd72b8a925"
+    },
+    "000d6c0d9d507ab56af3.mp3": {
+      "group": "voice-03",
+      "start": 1440164,
+      "length": 151152,
+      "gzip": false,
+      "sha256": "000d6c0d9d507ab56af39675fe492e1e7cb0be7bde8ac8b230854255e76e6163"
+    },
+    "67cd33286cb51d6271d7.mp3": {
+      "group": "voice-03",
+      "start": 1591316,
+      "length": 143424,
+      "gzip": false,
+      "sha256": "67cd33286cb51d6271d72d9708a37d8a6c5141600c384f06823843a0dd86d669"
+    },
+    "a4e470e3ba2ab5d548b5.mp3": {
+      "group": "voice-03",
+      "start": 1734740,
+      "length": 131040,
+      "gzip": false,
+      "sha256": "a4e470e3ba2ab5d548b5e532e8569af6055c425606045bf9cf7e2bb8023e4643"
+    },
+    "d4fbaa808555a327fe7e.mp3": {
+      "group": "voice-03",
+      "start": 1865780,
+      "length": 212520,
+      "gzip": false,
+      "sha256": "d4fbaa808555a327fe7e13cf38164825299749b94af196a4210804079fd8f967"
+    },
+    "ce53ff842f95744bc65f.mp3": {
+      "group": "voice-03",
+      "start": 2078300,
+      "length": 157680,
+      "gzip": false,
+      "sha256": "ce53ff842f95744bc65ffb1bf3d97aeea9540f0486c7490159ae6b2d78323d06"
+    },
+    "GH-03-K02-simulation.html": {
+      "group": "lab-03",
+      "start": 575523,
+      "length": 290502,
+      "gzip": true,
+      "sha256": "9695837fe79406ce89eb0629ed6ffcd91dbea37c0276beab376e7d569940c6da"
+    },
+    "GH-03-K02-mindMap.html": {
+      "group": "lab-03",
+      "start": 866025,
+      "length": 287132,
+      "gzip": true,
+      "sha256": "11f2981da0b01ec294c67f140618778a971014869ad657d9682a67977b883b23"
+    },
+    "GH-04-K03.json": {
+      "group": "slides",
+      "start": 30215,
+      "length": 2242,
+      "gzip": true,
+      "sha256": "2988a9bb6fd466565cefe1431cb5967ffe45a764c517b6739d723aab98e6fcb5"
+    },
+    "8c0487bd47c227434918.mp3": {
+      "group": "voice-04",
+      "start": 0,
+      "length": 109944,
+      "gzip": false,
+      "sha256": "8c0487bd47c2274349185818c5fb27785a2974687024b18cb74c22b38f21a8cb"
+    },
+    "86246fcf8a598f07d19e.mp3": {
+      "group": "voice-04",
+      "start": 109944,
+      "length": 75120,
+      "gzip": false,
+      "sha256": "86246fcf8a598f07d19e67871336822804e4f3dc1643d4721ad2cc19a0cca8fb"
+    },
+    "f39e6a908ff285ea49ef.mp3": {
+      "group": "voice-04",
+      "start": 185064,
+      "length": 90960,
+      "gzip": false,
+      "sha256": "f39e6a908ff285ea49efcbf76546d4f90cac639c4a5ec3968b4126e38fbe697c"
+    },
+    "c7272757c4b60784c7eb.mp3": {
+      "group": "voice-04",
+      "start": 276024,
+      "length": 130584,
+      "gzip": false,
+      "sha256": "c7272757c4b60784c7eba564cf358ddf4d34975f990ef88168c0f59abbc8997c"
+    },
+    "44c14f3836b16894924b.mp3": {
+      "group": "voice-04",
+      "start": 406608,
+      "length": 107160,
+      "gzip": false,
+      "sha256": "44c14f3836b16894924b66887742bb987795bd9f341e3216ca81b32ed72c393a"
+    },
+    "GH-04-K03-simulation.html": {
+      "group": "lab-04",
+      "start": 0,
+      "length": 290220,
+      "gzip": true,
+      "sha256": "de9429bceebc69251746e071c38113d1d09f1ad9535da6efa03cb94f243d7188"
+    },
+    "GH-04-K03-mindMap.html": {
+      "group": "lab-04",
+      "start": 290220,
+      "length": 288530,
+      "gzip": true,
+      "sha256": "15935575efcbd71da66ba8920db5a9d0a426b43cf3ec7ab88b6339fad9cb56a7"
+    },
+    "GH-06-K01.json": {
+      "group": "slides",
+      "start": 32457,
+      "length": 2708,
+      "gzip": true,
+      "sha256": "67e4539734e3db13d34ab54ee27f09a89ffeb47c69ddd2d4c36729b9a5040842"
+    },
+    "39f513075a2b1d01c5a0.mp3": {
+      "group": "voice-06",
+      "start": 0,
+      "length": 85008,
+      "gzip": false,
+      "sha256": "39f513075a2b1d01c5a069117deaf864aa2fe0caca70eb536aa63ad7b1a77064"
+    },
+    "547ec4e9768c065ff9aa.mp3": {
+      "group": "voice-06",
+      "start": 85008,
+      "length": 103896,
+      "gzip": false,
+      "sha256": "547ec4e9768c065ff9aaeabb25c8f40e73b70be52dcc68b17dcebb22336d885a"
+    },
+    "cb428466893fccd9f165.mp3": {
+      "group": "voice-06",
+      "start": 188904,
+      "length": 88320,
+      "gzip": false,
+      "sha256": "cb428466893fccd9f165523bb5b7b3ef13bdfff61e09db80f51743a3a6ce1139"
+    },
+    "aef2db8fe7f78f1a2481.mp3": {
+      "group": "voice-06",
+      "start": 277224,
+      "length": 111672,
+      "gzip": false,
+      "sha256": "aef2db8fe7f78f1a24814ea5f6eed34a11b9b510ca60af404de80f5ea1215461"
+    },
+    "6582bcea079b6c3e3aad.mp3": {
+      "group": "voice-06",
+      "start": 388896,
+      "length": 123840,
+      "gzip": false,
+      "sha256": "6582bcea079b6c3e3aadd523b82443cde4c1011dafebce73bfc780dbdcecf40a"
+    },
+    "2fcf209b4a6bf75a9c6b.mp3": {
+      "group": "voice-06",
+      "start": 512736,
+      "length": 120000,
+      "gzip": false,
+      "sha256": "2fcf209b4a6bf75a9c6b620d23264f6153a30a9af6df3c5b49560021114479ac"
+    },
+    "GH-06-K01-simulation.html": {
+      "group": "lab-06",
+      "start": 0,
+      "length": 292500,
+      "gzip": true,
+      "sha256": "47c9e5a80f7e4729997e3e055717f12812708298df10f7f3856d135b041aa228"
+    },
+    "GH-06-K01-mindMap.html": {
+      "group": "lab-06",
+      "start": 292500,
+      "length": 289463,
+      "gzip": true,
+      "sha256": "b50f846386e7bf7872164c34669b5486cfef2a9dfddaa00cf3f2311b9eb1b732"
+    },
+    "GH-06-K02.json": {
+      "group": "slides",
+      "start": 35165,
+      "length": 1759,
+      "gzip": true,
+      "sha256": "acb0bcce23423dfcf301b5f65bcd7054050ab88ad2ef93d7f1ba2bbe9b469440"
+    },
+    "46b5bfc058a01782a6ae.mp3": {
+      "group": "voice-06",
+      "start": 632736,
+      "length": 142512,
+      "gzip": false,
+      "sha256": "46b5bfc058a01782a6aec31ce7fae298bf164d5a846d65920b799ac9dcd49644"
+    },
+    "51d080c15bf89d338c20.mp3": {
+      "group": "voice-06",
+      "start": 775248,
+      "length": 160992,
+      "gzip": false,
+      "sha256": "51d080c15bf89d338c207d07276e7ddec9620cfed87881770a369f65ca225334"
+    },
+    "817242118c7bb7adc743.mp3": {
+      "group": "voice-06",
+      "start": 936240,
+      "length": 121632,
+      "gzip": false,
+      "sha256": "817242118c7bb7adc743af3dcb325ee12eabb5befe5e39322eba1cf405e740b8"
+    },
+    "11ad0d1be7eb01ff2589.mp3": {
+      "group": "voice-06",
+      "start": 1057872,
+      "length": 146424,
+      "gzip": false,
+      "sha256": "11ad0d1be7eb01ff2589ace6914deafe40d606ab4427eafcdf78eed3b4098eac"
+    },
+    "3d1af2f74ba4d2e0e673.mp3": {
+      "group": "voice-06",
+      "start": 1204296,
+      "length": 154176,
+      "gzip": false,
+      "sha256": "3d1af2f74ba4d2e0e673c4b9abc7a57f0388f49a906696c46f3e93bc0822a9db"
+    },
+    "GH-06-K02-simulation.html": {
+      "group": "lab-06",
+      "start": 581963,
+      "length": 479497,
+      "gzip": true,
+      "sha256": "3abd4436a7a4fb6b7893b65d40b871f71bf39c636b95c1514156815c55425873"
+    },
+    "GH-06-K02-mindMap.html": {
+      "group": "lab-06",
+      "start": 1061460,
+      "length": 287474,
+      "gzip": true,
+      "sha256": "314b6ffbebc8cd74423c30a6e89c8c5b3f7f531f19c6ffd1c5635509bc7d681c"
+    }
+  },
+  "files": {
+    "lib/katex.min.css": "a34ad8fc188e8f5a3af7ceaa2a58d7210c6c9171335a15bff2b48ebcd6a6f5b0",
+    "lib/fonts/KaTeX_AMS-Regular.woff2": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+    "lib/fonts/KaTeX_Caligraphic-Bold.woff2": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
+    "lib/fonts/KaTeX_Caligraphic-Regular.woff2": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
+    "lib/fonts/KaTeX_Fraktur-Bold.woff2": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
+    "lib/fonts/KaTeX_Fraktur-Regular.woff2": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
+    "lib/fonts/KaTeX_Main-Bold.woff2": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+    "lib/fonts/KaTeX_Main-BoldItalic.woff2": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
+    "lib/fonts/KaTeX_Main-Italic.woff2": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
+    "lib/fonts/KaTeX_Main-Regular.woff2": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+    "lib/fonts/KaTeX_Math-BoldItalic.woff2": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+    "lib/fonts/KaTeX_Math-Italic.woff2": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+    "lib/fonts/KaTeX_SansSerif-Bold.woff2": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
+    "lib/fonts/KaTeX_SansSerif-Italic.woff2": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
+    "lib/fonts/KaTeX_SansSerif-Regular.woff2": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
+    "lib/fonts/KaTeX_Script-Regular.woff2": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
+    "lib/fonts/KaTeX_Size1-Regular.woff2": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+    "lib/fonts/KaTeX_Size2-Regular.woff2": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+    "lib/fonts/KaTeX_Size3-Regular.woff2": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995",
+    "lib/fonts/KaTeX_Size4-Regular.woff2": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
+    "lib/fonts/KaTeX_Typewriter-Regular.woff2": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
+    "assets/openmaic-classroom/renderer.js": "94bafaf644502da4ce0b05859f3fc94ee2221fb3a9a2d5fd977b533cdbe39092",
+    "assets/openmaic-classroom/provenance.json": "871eca3587a0f5c14ebe95c6f3cf1276ad6b2acb486ff4c4166b4ebf64ecaa2f",
+    "assets/openmaic-classroom/renderer.css": "2013292cccdfe8c3b099e7ca08c93f549ff9d34c7a3feaa5d924a49d2b480aed",
+    "assets/openmaic-classroom/OpenMAIC-LICENSE": "ba252563743227138231604c9138dd400faca5a10c3cf206b466e5466c565a19",
+    "assets/openmaic-classroom/renderer.js.LEGAL.txt": "8ffbb509daac3cd5572e83bcb30c2003d0ce5241863aa544af25063b64bfd7f8",
+    "assets/openmaic-classroom/第三方许可证.txt": "96f9978f13f29ae12410b31041d47052823e2eccf8511f95e41914801e0b77b6",
+    "data/multi-scene-learning-route.json": "6d496f7e6f610386089da6abfed168a0e53546f5bc46750016f8a1ab0cee307a",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/index.json": "be57809c13e5d8f6359a15da4dcc45ba7711b50d843c88200259384f59227d1b",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-a69f9294e93c677f.mp3": "a79bd1aed4c679f46339e9326dda481efd55cd19067ea207a40a54f341f68cf8",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-75f33829dff75ea8.mp3": "0f47cb22c46fbee9d5baff46a0d5415f422c8d2cbb37c8bcbabba07e1a4a5057",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-1f8f1df755a30bc8.mp3": "9ac3dc3b2a0290e12df3ded64ae23585a610e6f4aff0bd1b141e80657f69860c",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-0b8bac08ece5a38b.mp3": "14a09af48a3adc13949d4fcb841e3cb9bf3fefaf981cf64c7aa3c51d867760a2",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-7e7177cfd33bc3c5.mp3": "5acdf4e6dab6369842515858bcaeda0314016361c328844c197f9dde3589d711",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-d3d0b3f1011fa45a.mp3": "e1ceb5fe6e96dad16541d1339179312138b79c8a891ca3c3c43139a1c3baa4e0",
+    "resources/open-maic/pro-supplements-r11/audio/audio-1.mp3": "686197327217806b81e95b9aecef11b8c6b84f4433c067e7f676666b3002948e",
+    "resources/open-maic/pro-supplements-r11/audio/audio-2.mp3": "5bd0cd1a6d8490053c6864735666868ce6bfb24c46eb6c2d79d606ab83201ae9",
+    "resources/open-maic/pro-supplements-r11/audio/audio-3.mp3": "1012fd260bd55fb7cff303f1758369b445160ae8a348d78593eeb4540d7b4a12",
+    "resources/open-maic/pro-supplements-r11/GH-01-K01.html": "e477264fda4809c24e2260d3c98eb0ed4bee7ec104f8e799e3c5470606b4a58f",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/interactive/03_输入、输出和函数规则：拖动实验.html": "894c4a20626e770d9bfe724329aca62023222c1680673604becc65e008f06d73",
+    "resources/open-maic/主动探索证据/课件工作区.css": "fcaf46701a53a82dc50560fd0ca942b05f9c030e4a19bd5382145e32b77502eb",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/interactive/04_输入、输出和函数规则：关系图.html": "cf14709b34c15aba282e6d2f76d97a470bd01c2215f2eb2a91ffa1e931b1d927",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-eee477f45d189629.mp3": "8e52b5927b17204b6d7d58c264fd2a7c2b6757e23d50bfec4be54f47f86eee30",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-19bdabb39847bfe0.mp3": "75ec3e4fe1e79f9f148656f86e25e524a9e162559d699e95d0a8810d1f3b6891",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-cae3655754218084.mp3": "373caf3ee837db4d70543ba08b0278b54e91ad991b017e982cf4af05ecd7f968",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-ae288607732a4781.mp3": "94cd7159d93b61b22e93d9edae63490d4aba50a8edd1b30991bb051940225e67",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-d308ef6ee2d7a441.mp3": "61cc4f217925470682029f64e1eef35744d898d3b2cf9a8b650c550e91f0d1c1",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/audio/原音色讲解-7abcc52d9ee0ef78.mp3": "25d8654f20c6b46326679855a08db86edda1eda7b07b947b9523b0f91662478c",
+    "resources/open-maic/pro-supplements-r11/audio/audio-4.mp3": "c8da27d2fbb1733dd2a81f234eeedbfe3686f98b53457e2d03b7ecc7ff11f699",
+    "resources/open-maic/pro-supplements-r11/audio/audio-5.mp3": "fc12e57f54feff80447e2dc4ee84f1a0abc435cbfbb1321ac0457200846446e0",
+    "resources/open-maic/pro-supplements-r11/audio/audio-6.mp3": "797305609c2da983b5a39cdf4412926e23f364ee36a5f226acdf0191d8a0ae9a",
+    "resources/open-maic/pro-supplements-r11/GH-01-K02.html": "ccd732c6f1961c15c6a400f6d6c1f163362f28e5fd5eaa57fc33707e9ddf4e35",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/interactive/08_坐标点与函数图像：拖动实验.html": "2e1f72fc91ac7eebbedb8169a42ade6234cc106cc2438465c2d8abdf37651d6e",
+    "app/shared/seeded-option-order.js": "1189af9b88c9dcf3c629fd27026d84185a31d89fb86c03e827f8b71a0d3fd24d",
+    "app/shared/courseware-option-order.js": "4a7aba1b8a87a57624d060a60c57cbbb8973427cee60b155e7e4a9cd5e0d58c8",
+    "resources/open-maic/GH-01-函数、坐标与图像读法入门/interactive/09_坐标点与函数图像：关系图.html": "34e4a9b9d08976aba6683bb98007b22276e3302c20ea43450152bbf162df5be5",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/index.json": "1d2157bb43f4db7f312b3a1946dbc811e50c9d2911daa308036e7dc01fc3705e",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-13e1ab9a3a5f07f9.mp3": "af1401d6493ed21c0f48a64dee2576f26d4fee5eda195949b7aac0354805edf6",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-1423a59f12db8e2b.mp3": "bdec8e4234beb60c5c2541b2e76f6d892eb954e5f07ce619ead55ad9d2d2f358",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-f44400cbce2641a2.mp3": "cb7a435ae5e8ee01cebec114785fcf8f102bd8715a279fc1b8f8a1686fe588d3",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-d587d2504f193496.mp3": "b741924a2a9a6e81904a788c8fd462b1e1d104a0842f512aa1ef6719d78116bc",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-5e2871e1121eb268.mp3": "164f9b2647ec1584f94d06365731d809ea4bc074218e8f438ac509aaaf1777fa",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-ffdfd7175e358d01.mp3": "138c71945942d444913e1b720c24a708979e921a774ea0b736092be1b4a8e6ec",
+    "resources/open-maic/pro-supplements-r11/audio/nearby-readings-1.m4a": "08552054f2ced19a67be563a2e9134416e3837003d7127f37bd77503b888ffb4",
+    "resources/open-maic/pro-supplements-r11/audio/nearby-readings-2.m4a": "21f1e4727a4843881fd443dabb0e520246e6dc1acb9799596c0557813a76b055",
+    "resources/open-maic/pro-supplements-r11/audio/nearby-readings-3.m4a": "f808d276eeba08405a9ef44847515d6095ea935c4272f47b57b4fe01a980f683",
+    "resources/open-maic/pro-supplements-r11/GH-02-K01.html": "9365844edef9625d3a2cd0b2d5b7f118ddede579ac86440fec1e70f4d6ab0d99",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/interactive/03_从数表观察趋近：拖动实验.html": "4246c62c2fc4a698c34fdd5d505e9d2bc7b59800b6fc8067411d84a0860ae0f5",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/interactive/04_从数表观察趋近：关系图.html": "c8338dfb826549a1f69d075b6af24092cf70a0d24fbc0c60f0219b7a7b6c405b",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-d4c1aa8cac87b766.mp3": "5f447abaece378258596d3655937e20155579f604d771f2b350aafe45ef5a58e",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-3e14cf7b9ae0fd28.mp3": "d4c1dd1a8207bfb59aadd3c6064443dbf9084a4524265ec7fd57cc7d8a4fd8ac",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-ed73d8e80c9ddc18.mp3": "6077e99fa13fd76ff7a6da7431529d476043c59d3daee7b4d89ba86b0ee6bf75",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-8399244f7fba3782.mp3": "c21f6a170906fbe26ad54d453225f2d9ceb31095ddf06e48a9d808edb9dfc01d",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-1cab34aea4ffe0a5.mp3": "b3c98bb87b700d90767f0c254c2477133709ca767b0d580ac9af7d2df0a8871f",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-f4ca3e7af5c647c4.mp3": "1883b468c4dcd89c45644d974884ca17ea64f3760bb8a686b117f1363f2b996f",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-6f5b2220f5033331.mp3": "597a7984c378343fc22abf871f500fc2e250ade608e415b005dfb7af3370b90f",
+    "resources/open-maic/pro-supplements-r11/audio/audio-13.mp3": "2435bae04faf759d7ae839c229d92e807202978710dc6bdcece45798287bb00c",
+    "resources/open-maic/pro-supplements-r11/audio/audio-14.mp3": "16f91a179856a356e7c2f8fa9cc0ce56fa72a6f0cdb370098b7ec15c21890f76",
+    "resources/open-maic/pro-supplements-r11/audio/audio-15.mp3": "f2fdb90bfd5cc405413f07a3b93d2d3b1fb22799b94207789777625a680702fb",
+    "resources/open-maic/pro-supplements-r11/GH-02-K02.html": "b5e38cb6c62d6182811c027a35f1c4c722f1f41f1f122c66facb2131386d9024",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/interactive/08_图像上的左右极限：拖动实验.html": "f0b843760ddd31179892327973406cd9a6ff42b2539b661d9d785b8333fe30aa",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/interactive/09_图像上的左右极限：关系图.html": "0ef7fe3992b29e86443ef68e3132136942b1ca772bc732c40216d47bd83d345e",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-b7e05e79f79978fd.mp3": "cc1744f0259808cf589a55ca54776063437f73280def2d78f5cba40c20e6831c",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-1b046c51ee2fb504.mp3": "e632426722368ac9fbae801b69f4a890e503ad33e4c90804d2694b89c96d5eb4",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-80ddac386579c220.mp3": "74851400c3a347603895f9e893058c1586aaecb24b1acff183729a4ebc66833a",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-f5f0fc9dc673f157.mp3": "14df1b089cc7ba6e51fbff25e9b9bf398ff45c80ae4d5ecc9291efffab28b8da",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-0c38df1714ce4e6b.mp3": "da6b6fb6c2c8b55e04376f0c2c7493496c537a7a9af2970c758494aa3a4de52e",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/audio/原音色讲解-6b21c3b3af87bc56.mp3": "447e85e69f267874543f118260fef1ea39fc923e34c38832471a109e1e57677f",
+    "resources/open-maic/pro-supplements-r11/audio/audio-16.mp3": "e0cbb1727e71de6bfdaffac27316d5595f55c21b380b0198d3afc6b64a477f70",
+    "resources/open-maic/pro-supplements-r11/audio/audio-17.mp3": "355752a635c0e6b0c3ce927ed8dfd28c37c21f5104c5afdcfdc3035f37c635c8",
+    "resources/open-maic/pro-supplements-r11/audio/audio-18.mp3": "18b4bcca76bf876061319503a477af3d64702239a91f0ef021202ce40b5ec867",
+    "resources/open-maic/pro-supplements-r11/GH-02-K03.html": "391f1e2f2dbb05b3aed78ad00bdb24455992ad906f5425a0920c720b345e9c49",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/interactive/14_连续就是不跳断：拖动实验.html": "1cee3543104ddd372ecfdaaa674d26673cbbb55eedb2d41e628ee01f1084ad23",
+    "resources/open-maic/GH-02-极限与连续：直觉探索/interactive/15_连续就是不跳断：关系图.html": "85d0b4a8975ea43c16fb738c34af053b7aeeb4cf40821990c57dd6a083ed0cad",
+    "resources/open-maic/GH-03-从平均变化率到导数/index.json": "c4b0f98898f75468d917cf2315ec5effe75ca6f3c2ce43475ec855f30bbc58c8",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s2_action_7yExsBto.mp3": "6084d49bae6e64915af564707be27057dd90b5fc798c11e39872dcf038a122b5",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s2_action_lCrFyDdT.wav": "86011a9fd34400a548843a847d68a2da4aeb27db0028f704b97fdd00e784487b",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s2_action_A9Gbebon.mp3": "1a1cc5851d264419cab556802b26ccc3f50d15dfcaf6d233511407dc2406416e",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s2_action_xQ3qsjWR.mp3": "83e6e7cb20c6dcfbdf0b4a374a03033cff03f57379d5795d73d68f171de9ef39",
+    "resources/open-maic/GH-03-从平均变化率到导数/interactive/03_平均变化率和割线：拖动实验.html": "686f90e0ef79f2abca6c823da81b458650f3d2a9d2f561ebe29b24caab57656f",
+    "resources/open-maic/GH-03-从平均变化率到导数/interactive/04_平均变化率和割线：关系图.html": "5c664a4987b5f0ac5db06d8f2a25d9d35f8eccada6516616e2f97f0b9c6b3cd6",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s7_action_9Uf7eS46.mp3": "47fb1c9be9f3228f002774cc3bb2cbfe988bfaa3ae5f5fe6f475d6dd72b8a925",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s7_action_XAdP8MoG.mp3": "000d6c0d9d507ab56af39675fe492e1e7cb0be7bde8ac8b230854255e76e6163",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s7_action_yahG4JxC.mp3": "67cd33286cb51d6271d72d9708a37d8a6c5141600c384f06823843a0dd86d669",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s7_action_63RpyQIi.mp3": "a4e470e3ba2ab5d548b5e532e8569af6055c425606045bf9cf7e2bb8023e4643",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s7_action_BiOO0Sh0.mp3": "d4fbaa808555a327fe7e13cf38164825299749b94af196a4210804079fd8f967",
+    "resources/open-maic/GH-03-从平均变化率到导数/audio/tts_s7_action_asbP1vj_.mp3": "ce53ff842f95744bc65ffb1bf3d97aeea9540f0486c7490159ae6b2d78323d06",
+    "resources/open-maic/GH-03-从平均变化率到导数/interactive/08_瞬时变化率和切线：拖动实验.html": "4e529f17b3fa07a47c8b6e9743f8d50ffd72ed9b97887933e69fc88d9bac7772",
+    "resources/open-maic/GH-03-从平均变化率到导数/interactive/09_瞬时变化率和切线：关系图.html": "9b0256134eb46e4d2f9e500cb44a87758c03d13624371bd5dcde5d6c52335940",
+    "resources/open-maic/GH-04-常用求导规则与函数组合/index.json": "8fdab753f98302773d73ea128d8869a0cf7c6ff95fd2e3758d89707f3e5fdc5e",
+    "resources/open-maic/GH-04-常用求导规则与函数组合/audio/tts_s11_action_5lRmsonC.mp3": "8c0487bd47c2274349185818c5fb27785a2974687024b18cb74c22b38f21a8cb",
+    "resources/open-maic/GH-04-常用求导规则与函数组合/audio/tts_s11_action_6usI-T6M.mp3": "86246fcf8a598f07d19e67871336822804e4f3dc1643d4721ad2cc19a0cca8fb",
+    "resources/open-maic/GH-04-常用求导规则与函数组合/audio/tts_s11_action_dFScVkz3.mp3": "f39e6a908ff285ea49efcbf76546d4f90cac639c4a5ec3968b4126e38fbe697c",
+    "resources/open-maic/GH-04-常用求导规则与函数组合/audio/tts_s11_action_Yl39l_l2.mp3": "c7272757c4b60784c7eba564cf358ddf4d34975f990ef88168c0f59abbc8997c",
+    "resources/open-maic/GH-04-常用求导规则与函数组合/audio/tts_s11_action_b9QansJT.mp3": "44c14f3836b16894924b66887742bb987795bd9f341e3216ca81b32ed72c393a",
+    "resources/open-maic/GH-04-常用求导规则与函数组合/interactive/12_链式法则：拖动实验.html": "7b9cbc0c24554781596aa5f570b677c3e30ee1382e3778f479ea7ea2fab389fc",
+    "resources/open-maic/GH-04-常用求导规则与函数组合/interactive/13_链式法则：关系图.html": "1cfa30e8146a90619376530bee537dbc7c1d9b2a29d017c36a1ddb0454c023c1",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/index.json": "4b3bece04418f38e5fcb00052a60e4b758416c429df3637ca685f23ce8fa13da",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s2_action_C9BFG-JG.mp3": "39f513075a2b1d01c5a069117deaf864aa2fe0caca70eb536aa63ad7b1a77064",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s2_action_Xi7IpFNQ.mp3": "547ec4e9768c065ff9aaeabb25c8f40e73b70be52dcc68b17dcebb22336d885a",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s2_action_Ob8Zkqcn.mp3": "cb428466893fccd9f165523bb5b7b3ef13bdfff61e09db80f51743a3a6ce1139",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s2_action_-rYh0F4h.mp3": "aef2db8fe7f78f1a24814ea5f6eed34a11b9b510ca60af404de80f5ea1215461",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s2_action_cpV63kWX.mp3": "6582bcea079b6c3e3aadd523b82443cde4c1011dafebce73bfc780dbdcecf40a",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s2_action_Tjpk91L5.mp3": "2fcf209b4a6bf75a9c6b620d23264f6153a30a9af6df3c5b49560021114479ac",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/interactive/03_小矩形逼近面积：拖动实验.html": "59868d5ff3061c0976a0e32ae7d6e6b1fadda6f2406a1ade191d771eb6d9f416",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/interactive/04_小矩形逼近面积：关系图.html": "6570761ea5895866d706890e60846609e9cc94ecafe8573364b28dc6c86c812d",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s7_action_wYAJMBbe.mp3": "46b5bfc058a01782a6aec31ce7fae298bf164d5a846d65920b799ac9dcd49644",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s7_action_Xh_xMFjO.mp3": "51d080c15bf89d338c207d07276e7ddec9620cfed87881770a369f65ca225334",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s7_action_Oc0m7S4l.mp3": "817242118c7bb7adc743af3dcb325ee12eabb5befe5e39322eba1cf405e740b8",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s7_action_jdOKrPq4.mp3": "11ad0d1be7eb01ff2589ace6914deafe40d606ab4427eafcdf78eed3b4098eac",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/audio/tts_s7_action_yk45bO3P.mp3": "3d1af2f74ba4d2e0e673c4b9abc7a57f0388f49a906696c46f3e93bc0822a9db",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/interactive/08_定积分作为累积：拖动实验.html": "e09213acbf98aac83db1f4ad60fefecee41d715287911c37993c3ff2824ac267",
+    "resources/open-maic/GH-06-积分直觉：面积、累积与原函数/interactive/09_定积分作为累积：关系图.html": "afafe75280a41287e45edc6b65dab28606702a94b30a9624ad05cfae1be611c1"
+  }
+}

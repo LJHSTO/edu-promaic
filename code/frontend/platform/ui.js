@@ -37,7 +37,7 @@ export function selection(name, options, value, attrs = {}) {
 
 export function logo() {
   return box('brand', h('img', { src: './mark.svg', alt: '', width: 38, height: 38 }),
-    h('span', {}, '知点'), h('span', { class: 'wordmark' }, 'ProMAIC'));
+    h('span', {}, '知点'), h('span', { class: 'wordmark' }, 'Edu ProMAIC'));
 }
 
 export function showDialog(name, ...items) {

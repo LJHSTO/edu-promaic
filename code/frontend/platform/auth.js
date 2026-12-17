@@ -1,11 +1,10 @@
 import { api, box, button, by, check, details, download, form, groupCode, h, input, label, p, selection, showDialog, submit, title } from './ui.js';
-import { graph } from './graph.js';
 
 const names = { login: '登录', student: '学生注册', teacher: '教师注册', recover: '找回账号' };
 const modes = { auto: '按线索主动帮我', ask: '每次先问我', manual: '仅在我求助时回答', off: '暂停练习帮助' };
 const goals = { course: '优先完成课堂任务', review: '优先复习到期的内容', independent: '多留时间独立尝试' };
 const passwordHint = '10 至 128 个字符，包含字母和数字，避开账号。';
-const pass = (name, auto) => input(name, { type: 'password', autocomplete: auto, minlength: 10, maxlength: 128 });
+const pass = (name, auto) => input(name, { type: 'password', placeholder: auto === 'current-password' ? '请输入密码' : '设置新密码', autocomplete: auto, minlength: 10, maxlength: 128 });
 const code = (name, hint) => input(name, { placeholder: hint, autocomplete: 'off', maxlength: 64, spellcheck: 'false' });
 
 export function privacy() {
@@ -48,7 +47,7 @@ function accessForm(app, screen, changeTab) {
   const action = { login: '进入学习空间  →', student: '创建学生账号  →', teacher: '创建教师账号  →', recover: '重设密码并登录' };
   return form(finish,
     label('账号', input('handle', { autocomplete: 'username', minlength: 4, maxlength: 32,
-      placeholder: '字母开头，4 至 32 位', autocapitalize: 'none', spellcheck: 'false', pattern: '[a-zA-Z][A-Za-z0-9_.\\-]{3,31}' }),
+      placeholder: register ? '字母开头，4 至 32 位' : '请输入账号', autocapitalize: 'none', spellcheck: 'false', pattern: '[a-zA-Z][A-Za-z0-9_.\\-]{3,31}' }),
     register && '使用昵称或自选编号，请勿填写真实姓名。'),
     loginFields(screen),
     label(screen === 'recover' ? '新密码' : '密码', pass('password', signin ? 'current-password' : 'new-password'), !signin && passwordHint),
@@ -63,17 +62,12 @@ export function landing(app) {
   function tab(name) {
     const tabs = box('tabs', ...['login', 'student', 'teacher'].map(key =>
       button(names[key], () => tab(key), key === name ? 'active' : 'quiet', { 'aria-pressed': String(key === name) })));
-    const heading = { login: '继续学习', student: '创建学生账号', teacher: '创建教师账号', recover: '重设密码' };
-    surface.replaceChildren(tabs, title(heading[name]), accessForm(app, name, tab));
+    const heading = { login: '微积分学习工作台', student: '创建学生账号', teacher: '创建教师账号', recover: '重设密码' };
+    const intro = { login: '在互动课件里探索，和知点一起核对思路。', student: '加入老师的班级，或从自主学习开始。', teacher: '凭一次性开班码注册，创建和管理班级。', recover: '输入账号和注册时保存的恢复码。' };
+    surface.replaceChildren(title(heading[name], 1), p(intro[name], 'access-description'), tabs, accessForm(app, name, tab));
   }
   tab('login');
-  return box('landing',
-    box('front-visual',
-      p('微积分  /  翻转课堂', 'kicker'),
-      title('只改一个点，', 1), h('div', { class: 'hero-line' }, '极限会变吗？'),
-      p('拖动滑块看看。知点会结合你的预测和下一步作答，决定何时帮你核对思路。', 'lead'),
-      graph('point', { brief: true, className: 'landing-graph' })
-    ), surface);
+  return box('landing', surface);
 }
 
 function recoveryPanel(key, handle) {

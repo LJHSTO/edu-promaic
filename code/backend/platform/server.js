@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { sendMaterial } from './materials.js';
 import { createService } from './service.js';
 import { createInference } from './inference.js';
 import { sessionLifetime, idleLimit } from './accounts.js';
@@ -11,12 +12,12 @@ import { AppError, openPlatform, requireThat } from './store.js';
 const ui = new URL('../../frontend/', import.meta.url);
 const scripts = ['app', 'ui', 'auth', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation'];
 const assets = new Map([
-  ['/', 'platform/index.html'], ['/app.css', 'platform/app.css'], ['/mark.svg', 'platform/mark.svg'],
+  ['/', 'platform/index.html'], ['/app.css', 'platform/app.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],
   ...scripts.map(name => ['/' + name + '.js', 'platform/' + name + '.js']),
   ['/proactive.js', 'proactive.js'], ['/classroom-ui.js', 'classroom-ui.js'],
   ['/guardrails.js', '../core_engine/learning_agent/guardrails.js']
 ]);
-const types = { css: 'text/css', html: 'text/html', js: 'text/javascript', svg: 'image/svg+xml' };
+const types = { webp: 'image/webp', css: 'text/css', html: 'text/html', js: 'text/javascript', svg: 'image/svg+xml' };
 const local = new Set(['127.0.0.1', '::ffff:127.0.0.1', '::1']);
 
 function headers(res) {
@@ -28,7 +29,7 @@ function headers(res) {
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy', "default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 }
 
 function send(res, status, value) {
@@ -111,6 +112,7 @@ async function dispatch(req, res, options) {
   if (resource === '/api/health' && req.method === 'GET') return send(res, 200, { ready: true });
   if (resource.startsWith('/api/')) return api(req, res, resource.slice(4), options);
   requireThat(req.method === 'GET', '请求方式有误。', 405);
+  if (resource.startsWith('/maic/')) return sendMaterial(req, res, resource.slice(6), options, cookieValue(req, options.name));
   return file(res, resource);
 }
 
@@ -131,7 +133,7 @@ export function createPlatformServer({ store, infer, clock = Date.now, base = ''
   const invoke = createService({ store, infer, clock, daily });
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, (req, res) => {
     headers(res);
-    dispatch(req, res, { origin, base, name, invoke }).catch(error => {
+    dispatch(req, res, { origin, base, name, invoke, store, clock }).catch(error => {
       if (res.destroyed) return;
       if (error instanceof AppError) send(res, error.status, { error: error.message });
       else {

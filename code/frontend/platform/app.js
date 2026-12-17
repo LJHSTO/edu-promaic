@@ -22,7 +22,7 @@ function shell() {
     button(user.role === 'teacher' ? '账号设置' : '学伴设置', app.settings, 'quiet'),
     button('退出', () => app.logout(false), 'quiet')
   ] : [];
-  const brand = user ? button(logo(), () => home(app.selected), 'brand-button', { 'aria-label': '知点 ProMAIC 首页' }) : logo();
+  const brand = user ? button(logo(), () => home(app.selected), 'brand-button', { 'aria-label': '知点 Edu ProMAIC 首页' }) : logo();
   by('header').replaceChildren(box('header-inner', brand, box('row', actions)));
   by('footer').replaceChildren(box('footer-inner', p('知点 ProMAIC  ·  微积分翻转课堂'), button('隐私与记录', privacy, 'plain')));
   document.body.classList.toggle('anonymous', !user);
