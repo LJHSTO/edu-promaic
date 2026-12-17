@@ -202,8 +202,9 @@ test('UT-P09 先修与复习计划尊重记忆开关，已截止的班级不会�
   await next.answer(1);
   assert.equal(next.run.result.firstPass, true);
 });
-test('UT-P10 六节课的工具按四档间隔重算，差商不除以零，改间隔不会越过检查步骤', async () => {
+test('UT-P10 九节课的工具按四档间隔重算，差商不除以零，改间隔不会越过检查步骤', async () => {
   const expected = {
+    functions: [4.997, 5, 5.003], values: [1.999, 5, 2.001], integral: [0.003, 0, -0.002],
     limits: [7.999, 2, 8.001], sides: [1.999, 6, 5.999], continuity: [3.999, 1, 4.001],
     derivative: [5.999, '无定义', 6.001], tangent: [0.000001, 0, 0.000001], chain: [-0.006, 0, 0.006]
   };
@@ -218,7 +219,7 @@ test('UT-P10 六节课的工具按四档间隔重算，差商不除以零，改�
       assert.ok(!Object.hasOwn(run.coach.activity, 'correct'));
     }
     assert.deepEqual(run.coach.activity.table.rows.at(-1).slice(1), last);
-    const wrong = ['limits', 'continuity', 'tangent'].includes(lesson) ? 0 : 1;
+    const wrong = ['limits', 'continuity', 'tangent', 'functions'].includes(lesson) ? 0 : 1;
     await act('probe', { response: wrong });
     assert.equal(run.coach.status, 'switch');
     await act('sample', { step: 0.1 });

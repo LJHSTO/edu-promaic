@@ -147,6 +147,20 @@ function tracks(actions, path, code) {
   return speech;
 }
 
+function workedPage(source) {
+  // A freshly attached sandbox can report 0 × 0 before its first layout. The canvas must be
+  // remeasured after layout, and the ready message must describe a clickable control.
+  const listener = "window.addEventListener('resize',fit);fit();";
+  const marker = "parent.postMessage({type:'cq:authored-lecture-ready'";
+  assert.ok(source.includes(listener) && source.includes(marker));
+  const ready = "function reportWhenVisible(){var target=document.getElementById('rv');"
+    + "if(!target||target.getBoundingClientRect().width<1){requestAnimationFrame(reportWhenVisible);return;}"
+    + source.slice(source.indexOf(marker), source.indexOf(';', source.indexOf(marker)) + 1) + "}";
+  const result = source.replace(listener, listener + "new ResizeObserver(fit).observe(document.documentElement);requestAnimationFrame(fit);")
+    .replace(/parent\.postMessage\(\{type:'cq:authored-lecture-ready'[^;]+;/, 'requestAnimationFrame(reportWhenVisible);' + ready);
+  return instrument(result);
+}
+
 function chapter(point, folder) {
   const { slide, id } = point;
   const path = 'resources/' + folder;
@@ -160,7 +174,7 @@ function chapter(point, folder) {
   for (const extra of slide.lecturePages ?? []) {
     const src = root + 'pro-supplements-r11/' + id + '.html';
     const narration = tracks(extra.teachingActions, root + 'pro-supplements-r11', id);
-    pages.push({ kind: 'worked', point: id, title: extra.title, file: asset(id + '.html', instrument(read(src))), tracks: narration });
+    pages.push({ kind: 'worked', point: id, title: extra.title, file: asset(id + '.html', workedPage(read(src))), tracks: narration });
   }
   for (const resource of point.resourceCandidates) {
     if (['simulation', 'mindMap'].includes(resource.type)) pages.push(interaction(point, resource));

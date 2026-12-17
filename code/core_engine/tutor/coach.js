@@ -134,9 +134,9 @@ const retrieval = tool(({ lessonId, focus, query, recent }) => {
 
 function addOpenMaic(material, sources, unit, query = '') {
   const tokens = terms(query);
-  const pages = material.parts.map((text, index) => ({
-    id: material.point + '/' + material.kind + '/' + (index + 1),
-    label: material.title + ' · ' + (index + 1), text, chapter: unit.title, section: unit.section,
+  const pages = material.parts.map(({ text, title, audio, kind, track }) => ({
+    id: material.point + '/' + kind + '/' + (track + 1),
+    label: title + ' · ' + (track + 1), text, chapter: unit.title, section: unit.section, audio,
     score: [...terms(text)].filter(token => tokens.has(token)).length * 3 + 3,
     url: unit.source.url, courseware: true
   }));

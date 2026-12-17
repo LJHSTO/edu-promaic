@@ -130,6 +130,30 @@ function openNote(run, act) {
     form(({ text }) => act({ action: 'note', text }), area, submit('保存笔记')));
 }
 
+let visibility;
+
+export function releaseCue() {
+  visibility?.disconnect();
+}
+
+function invitationCue(run, content, choose) {
+  releaseCue();
+  if (!['invite', 'reflect'].includes(run.coach?.status)) return null;
+  const open = () => {
+    choose('coach');
+    const target = document.querySelector('.beside') ?? by('coach');
+    target.scrollIntoView({ block: 'center' });
+    target.focus({ preventScroll: true });
+  };
+  const cue = button([glyph('sparkle'), '知点想和你核对一步', glyph('arrow', 16)], open, 'primary invitation-cue');
+  cue.hidden = true;
+  visibility = new IntersectionObserver(entries => {
+    cue.hidden = entries[0].isIntersecting;
+  }, { threshold: 0.3 });
+  visibility.observe(content.querySelector('.coach-title'));
+  return cue;
+}
+
 function sideTools(app, run, act, selected) {
   const content = box('study-pane');
   const tabs = box('pane-tabs');
@@ -152,7 +176,7 @@ function sideTools(app, run, act, selected) {
     content.append(panel);
   }
   choose(selected === 'notebook' ? 'notebook' : 'coach');
-  return box('card studio-side', tabs, content);
+  return box('card studio-side', tabs, content, invitationCue(run, content, choose));
 }
 
 export function updatePanel(app, run) {
@@ -176,13 +200,20 @@ function lessonPlayer(app, run, act) {
   const select = text => {
     const field = document.querySelector('[aria-label="向知点提问"]');
     if (!text || !field) return;
-    field.value = '这页里“' + String(text).slice(0, 105) + '”是什么意思？';
+    const math = String(text).slice(0, 100).replaceAll('<', '小于').replaceAll('>', '大于');
+    const note = '这页里“' + math + '”是什么意思？';
+    if (field.value && field.value !== field.dataset.quoted) return;
+    field.dataset.quoted = note;
+    field.value = note;
+    document.querySelector('.pane-tabs [data-pane="coach"]')?.click();
+    field.focus();
     field.dispatchEvent(new Event('input'));
   };
   return player(run.slides, run.scene, {
     position: position(run),
     action: (action, signal) => app.observe(run, { action, scene: run.scene, ...signal }),
-    change: scene => act({ action: 'page', scene }), select,
+    change: scene => act({ action: 'page', scene }),
+    select: app.state.user.mode === 'off' ? undefined : select,
     continue: button(['开始图形探索', glyph('arrow', 16)], () => act({ action: 'explore' }))
   });
 }
@@ -190,9 +221,9 @@ function lessonPlayer(app, run, act) {
 function activeView(app, run, act) {
   const teaching = stageOf(run) === 0;
   const independent = run.summary.phase === 'verification';
-  const right = independent ? box('card studio-side', companion(app, run, act)) : sideTools(app, run, act);
   const question = () => run.summary.pendingNext ? nextCard(run, act) : promptCard(app, run, act);
   const pane = teaching ? lessonPlayer(app, run, act) : question();
+  const right = independent ? box('card studio-side', companion(app, run, act)) : sideTools(app, run, act);
   const notice = h('p', { class: 'notice', id: 'studio-message', hidden: !run.notice }, run.notice);
   return box('classroom studio-grid',
     box('side-stack workarea', run.edition.question && !independent && box('teacher-brief', h('strong', {}, '老师的问题'), p(run.edition.question)),

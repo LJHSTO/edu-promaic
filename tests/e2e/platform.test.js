@@ -193,7 +193,7 @@ test('E2E-17 导数课数表重新取样、核对后退出，自学记录确认�
 async function loadPage(student, name) {
   await press(student, name);
   await student.locator('.maic-frame-holder[data-ready=yes]').waitFor();
-  return student.frameLocator('iframe.maic-frame');
+  return student.frameLocator('.maic iframe.maic-frame');
 }
 
 async function observeSubmit(page, action) {
@@ -256,6 +256,19 @@ test('E2E-19 原生拖动实验按控件、情形和两次读数发起对照，�
   assert.match(await student.innerText('.probe'), /跳跃间断/);
   assert.deepEqual(await student.locator('.values tr').last().locator('td').allInnerTexts(), ['3', '0']);
   await check(student, 'lab');
+  await press(student, '让知点演示一次');
+  await student.locator('.guide-preview [data-ready=yes]').waitFor();
+  const copy = student.frameLocator('iframe.guide-frame');
+  await copy.locator('.preset-btn.active').filter({ hasText: '跳跃间断' }).waitFor();
+  assert.equal(await copy.locator('#breakpoint-slider').inputValue(), '0.5');
+  await press(student, '看下一步');
+  await copy.getByText('1.00', { exact: true }).first().waitFor();
+  assert.equal(await copy.locator('#breakpoint-slider').inputValue(), '1');
+  await press(student, '看下一步');
+  await check(student, 'guide');
+  await press(student, '回去自己试');
+  await student.locator('iframe.guide-frame').waitFor({ state: 'detached' });
+  assert.equal(await frame.locator('#breakpoint-slider').inputValue(), '1');
   await press(student, '不可以');
   await student.locator('[data-stage=withdraw]').waitFor();
   await loadPage(student, '关系图');
@@ -295,4 +308,64 @@ test('E2E-20 教师预览并发布条件对比，旧进度和新版本分离，�
   assert.match(await learner.innerText('.notice'), /对照/);
   await press(learner, '两侧保持不变');
   await learner.locator('.choices').waitFor();
+});
+test('E2E-21 点选课件中的判据，学生确认后才能发问，引用可回到讲解原声', async t => {
+  const { page, password } = await launch(t);
+  const student = await page();
+  await credentials(student, '学生', 'maic_pick', password, '');
+  await loadPage(student, '进入学习');
+  const canvas = await loadPage(student, '概念讲解');
+  await press(student, '点选提问');
+  await canvas.locator('#slide-element-limits-both .base-element-text').click();
+  const field = student.locator('[aria-label=向知点提问]');
+  await student.waitForFunction(() => document.querySelector('.ask textarea').value.length > 8);
+  assert.match(await field.inputValue(), /这页.*极限/);
+  assert.equal(await student.locator('.user-speech').count(), 0);
+  await press(student, '发送 ↑');
+  await student.locator('.reply details').click();
+  await student.locator('.reply .cue').click();
+  await student.waitForFunction(() => document.querySelector('audio').currentTime > 0.05);
+  const cited = await student.locator('.reply details p').innerText();
+  assert.equal(await student.locator('.narration-text').innerText(), cited);
+  await press(student, '暂停');
+  await check(student, 'source');
+});
+async function visibleCanvas(student) {
+  const scene = student.locator('.maic-frame-holder[data-ready=yes] iframe');
+  await scene.waitFor({ state: 'visible' });
+  const box = await scene.boundingBox();
+  assert.ok(box.width > 200 && box.height > 130);
+  const kind = await scene.getAttribute('data-kind');
+  const frame = student.frameLocator('.maic iframe');
+  if (kind === 'worked') await frame.locator('#rv').waitFor({ state: 'visible' });
+  if (kind === 'slide') await frame.locator('#slide .slide-element').first().waitFor({ state: 'visible' });
+  if (kind === 'simulation') assert.ok(await frame.locator('input[type=range]').count() > 0);
+  if (kind === 'mindMap') assert.ok((await frame.locator('body').innerText()).trim().length > 5);
+  return kind;
+}
+
+test('E2E-22 四单元九课，逐页打开全部课堂资源，缩放后仍有可用的课件画面', async t => {
+  const { page, password } = await launch(t);
+  const student = await page(1366);
+  await credentials(student, '学生', 'course_reader', password, '');
+  const counts = { worked: 0, simulation: 0, slide: 0, mindMap: 0 };
+  const lessons = student.locator('.lesson-row');
+  assert.equal(await lessons.count(), 9);
+  for (let i = 0; i < 9; i++) {
+    await press(student, '开始学习', lessons.nth(i));
+    const pages = student.locator('.maic-tabs button');
+    for (let j = 0; j < await pages.count(); j++) {
+      if (j > 0) await press(student, '下一页');
+      const kind = await visibleCanvas(student);
+      counts[kind]++;
+      if (j === 0) {
+        await press(student, '放大课件文字');
+        assert.equal(await visibleCanvas(student), kind);
+        await press(student, '放大课件文字');
+      }
+    }
+    await press(student, '我的课程', student.locator('.course-top'));
+  }
+  // The two lessons on one-sided limits and point values share four authored pages.
+  assert.deepEqual(counts, { worked: 6, simulation: 11, slide: 11, mindMap: 11 });
 });

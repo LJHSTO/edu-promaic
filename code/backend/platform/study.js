@@ -1,3 +1,4 @@
+import { planExample } from '../../core_engine/tutor/guided-example.js';
 import { lessonById } from '../../core_engine/tutor/curriculum.js';
 import { randomUUID, randomInt } from 'node:crypto';
 import { z } from 'zod';
@@ -27,7 +28,7 @@ const events = z.discriminatedUnion('action', [
   action('probe').extend({ response: z.number().int().min(0).max(1) }),
   action('feedback').extend({ value: z.enum(['useful', 'early', 'different']) }),
   action('note').extend({ text: z.string().trim().max(480) }),
-  ...['accept', 'next', 'defer', 'dismiss', 'continue'].map(action)
+  ...['accept', 'next', 'defer', 'dismiss', 'continue', 'illustrate'].map(action)
 ]);
 export const submit = byRun.extend({ eventId: id, revision: z.number().int().nonnegative(), event: events });
 export const stale = '学习进度已在另一处更新，请刷新后继续。';
@@ -179,6 +180,7 @@ function validateEvent(user, run, event) {
     return event;
   }
   requireThat(['practice', 'predict'].includes(run.phase) && user.mode !== 'off', '当前阶段不允许使用帮助。', 403);
+  if (event.action === 'illustrate') requireThat(planExample(run, lessonById(run.lesson)), '先打开可演示的小检查。', 409);
   validateCoach(run, event);
   return event.action === 'ask' ? questionText(run, event) : event;
 }

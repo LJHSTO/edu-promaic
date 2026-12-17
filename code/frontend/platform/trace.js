@@ -1,6 +1,8 @@
+import { citedVoice } from './player.js';
 import { box, date, details, h, link, p, tag, title } from './ui.js';
 
 const labels = {
+  GUIDE_REQUEST: '学生要求重现这个例子，演示使用单独的副本。',
   MAIC_BOUNDARY: '刚完成一组课件操作，可以换个条件检查理解。',
   EXPLORATION_PAIR: '刚调整了两次数值，可以对照前后两次观察。',
   EXPLORING: '保留操作结果，先让你继续观察。',
@@ -23,12 +25,14 @@ const labels = {
   LEARNER_CORRECTION: '根据学生的纠正换了检查内容。', REQUESTED_HELP: '根据学生的请求提供帮助。'
 };
 const actions = {
+  illustrate: '请求演示',
   page: '切换课件', move: '调整图形', parameter: '课件实验', reveal: '例题推理',
   explore: '图形探索', compare: '条件对比', challenge: '换条件挑战', snooze: '本题静默', reconsider: '自查后再询问',
   sample: '数值实验', erase: '学生整理了对话', continue: '继续下一题', predict: '初始预测', redirect: '学生纠正判断', probe: '小检查', feedback: '帮助反馈',
   defer: '学生暂缓', accept: '学生接受邀请', ask: '学生提问', next: '请求小检查', dismiss: '结束帮助'
 };
 const outcomes = {
+  illustrate: '分步演示',
   reflect: '邀请对照', measure: '重算数表', wait: '继续等待', invite: '先征求同意', deliver: '提供帮助', switch: '换个方法', withdraw: '收起引导', pause: '停在这一步'
 };
 const feedback = { useful: '有帮助', early: '提醒太早', different: '需要换个说法' };
@@ -41,15 +45,15 @@ export function reason(receipt, patterns) {
 
 export function citation(source) {
   return details('材料依据 · ' + source.label, p(source.text), h('small', {}, source.chapter + (source.courseware ? ' · OpenMAIC ' : ' · 自编课包 ') + source.id),
-    link('参考 OpenStax §' + source.section, source.url));
+    source.audio && citedVoice(source.audio), link('参考 OpenStax §' + source.section, source.url));
 }
 
-function actionName(item) {
+export function actionName(item) {
   if (item.action === 'answer') return item.phase === 'verification' ? '独立作答' : '课前练习';
   return actions[item.action] ?? '学习操作';
 }
 
-function resultText(event) {
+export function resultText(event) {
   if (event.action === 'feedback') return feedback[event.value];
   if (event.action === 'move') return '参数调整到 ' + event.value;
   if (event.correct == null) return '';
@@ -69,6 +73,7 @@ function markerFor(receipt, phase) {
 }
 
 const stepLabels = {
+  consent: '收到学生授权', reconstruct: '重建示例', 'hand-back': '保留原题',
   'parameter-context': '读取本页参数', 'compare-lab': '按函数规则对照',
   guard: '检查权限与偏好', evidence: '组合学习线索', timing: '判断介入时机', 'openmaic-page': '读取当前课件',
   'compare-reasoning': '核对选择和理由', 'parameter-commit': '记录参数', compare: '对照两次操作', invite: '发起邀请',

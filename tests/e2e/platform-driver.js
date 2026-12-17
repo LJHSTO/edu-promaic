@@ -102,6 +102,12 @@ export async function teacherReport(page, take) {
   assert.match(log, /换个方法/);
   assert.doesNotMatch(log, /为什么不能代表附近/);
   await take(page, 'trace');
+  await press(page, '连续回放');
+  await press(page, '暂停回放');
+  await press(page, '下一步');
+  assert.equal(await page.locator('.record-item[aria-current=step]').count(), 1);
+  await page.locator('.record-item').last().click();
+  assert.match(await page.innerText('.record-stage'), /独立作答/);
   await press(page, '用这组选择做对照 ↗');
   await page.locator('.simulation-row').first().waitFor();
   assert.equal(await page.inputValue('#prior'), 'point');

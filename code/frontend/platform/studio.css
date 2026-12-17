@@ -411,3 +411,61 @@ dialog:has(.trace) {width:min(710px,95vw)}
   .teacher .section-heading > select {max-width:100%}
   .teacher .student-row.heading {padding-inline:2px}
 }
+.reply details audio {display:block;width:100%;max-width:100%;margin:9px auto;height:40px}
+.reply .cue {display:flex;margin-top:10px;min-height:34px;padding:6px 10px;font-size:.81rem}
+.maic-actions .pick-element {font-size:.82rem;color:var(--teal);padding-inline:8px;white-space:nowrap}
+.maic-actions button[aria-pressed=true] {outline:1px solid #9badef}
+@media(max-width:670px){
+ .maic-toolbar:has(.pick-element) {flex-wrap:wrap}
+ .maic-actions:has(.pick-element) {margin-left:auto}
+}
+dialog:has(.playback) {width:min(1030px,95vw)}
+dialog:has(.playback) select {width:auto}
+.playback {border-block:1px solid var(--line);padding-block:14px;display:grid;gap:14px}
+.playback .row button {min-height:36px;padding:6px 10px;font-size:.86rem}
+.playback .row button:disabled {cursor:default;opacity:.48}
+.record-grid {display:grid;grid-template-columns:minmax(196px,1fr) minmax(0,2.05fr);gap:18px}
+.record-events {position:relative;min-width:0;max-height:405px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.record-item {display:flex;align-items:start;text-align:left;justify-content:start;width:100%;gap:12px;min-height:57px}
+.record-item small {font-size:.807rem;font-weight:420}
+.record-item > small {font-variant-numeric:tabular-nums;color:#536480}
+.record-item:hover,.record-item[aria-current] {background:var(--mist);color:var(--pine)}
+.record-stage {min-width:0;display:grid;align-content:start;border-radius:12px;border:1px solid var(--line);gap:10px;padding:18px}
+.record-stage .plot svg {max-height:178px}
+.record-stage .maic-frame {height:clamp(171px,24dvh,270px);min-height:0;aspect-ratio:auto}
+.record-stage .maic-frame-holder {overflow:hidden}
+.record-decision {padding:12px;background:var(--tint);font-size:.89rem;border-radius:9px;color:#324978}
+.record-prompt {font-size:.926rem;font-weight:500}
+@media(max-width:650px) {
+  .record-grid {grid-template-columns:minmax(0,1fr);gap:10px}
+  .record-events {max-height:130px}
+  .record-stage {padding:12px}
+  .playback .row {gap:6px}
+  .playback .row button {font-size:.77rem;padding:6px}
+  dialog:has(.playback) {padding:15px}
+}
+dialog:has(.guide-preview) {width:min(820px,95vw)}
+.guide-preview {display:grid;gap:15px;min-width:0}
+.guide-preview .maic-frame-holder {border:1px solid var(--line);border-radius:11px}
+.guide-frame {height:min(46vh,440px)}
+.guide-plot:empty {display:none}
+.guide-preview .reading-now {font-weight:650;background:#fff1df;color:#9b511c}
+.guide-preview .values {font-size:1rem}
+.guide-preview .plot svg {max-height:min(32vh,340px)}
+.guide-preview > .row:last-child {padding-top:12px;border-top:1px solid var(--line)}
+.playback .record-stage .values {font-size:.94rem}
+@media(max-width:520px){
+ .guide-preview .values,.playback .record-stage .values {font-size:.78rem}
+ .guide-preview .row:last-child {justify-content:flex-end}
+ .guide-frame {height:335px}
+}
+.invitation-cue {position:fixed;bottom:max(16px,env(safe-area-inset-bottom));right:24px;z-index:7;box-shadow:0 5px 18px #172d6128}
+body.menu-open .invitation-cue {display:none}
+@media(min-width:1190px) {
+ .problem-figure + form .choices,.reading + .plot + form .choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}
+ .problem-figure + form .option,.reading + .plot + form .option {min-height:52px}
+ .question form .choices strong {font-weight:550}
+}
+@media(max-width:560px) {
+ .invitation-cue {font-size:.81rem;max-width:calc(100% - 28px);right:14px;bottom:max(12px,env(safe-area-inset-bottom))}
+}

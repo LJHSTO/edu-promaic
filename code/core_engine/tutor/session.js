@@ -1,3 +1,4 @@
+import { planExample, recordExample } from './guided-example.js';
 import { quietAttempt, studioEvent } from './studio.js';
 import { runTutor } from './coach.js';
 import { patternFor } from './curriculum.js';
@@ -70,6 +71,7 @@ function addMessage(run, role, text, response = {}) {
 
 function afterProbe(run, event, receipt, activity) {
   event.activity = run.coach.activity.title;
+  event.selected = run.coach.activity.choices[event.response];
   event.correct = receipt.status === 'withdraw';
   if (activity) {
     run.coach = { ...run.coach, activity, status: 'switch', step: 2 };
@@ -88,6 +90,7 @@ function afterTutor(input, output) {
   const { run, event, now } = input;
   const { receipt, activity, response } = output;
   event.receipt = receipt;
+  event.support = activity;
   if (receipt.status === 'measure') {
     run.coach = sampleStatus(run.coach, activity);
     event.activity = activity.title + ' · 间隔 ' + activity.step;
@@ -190,6 +193,9 @@ async function learningEvent(input) {
         run.notice = '下次会多等一会儿。你可以在学伴设置里随时改回来。';
       }
       break;
+    case 'illustrate':
+      recordExample(run, planExample(run, input.unit), event);
+      break;
     case 'note':
       run.note = event.text;
       break;
@@ -214,7 +220,8 @@ function report(run, unit) {
 
 function publicEvent(event) {
   const { phase, task, action, receipt, correct, at, value, activity, next, confidence, choice, pattern } = event;
-  return { settings: event.settings, pageTitle: event.pageTitle, phase: action === 'predict' ? 'predict' : phase, task, action, receipt, correct, at, value, activity, next, confidence, choice, pattern };
+  const { control, scenario, scene, step, support, selected } = event;
+  return { control, scenario, scene, step, support, selected, settings: event.settings, pageTitle: event.pageTitle, phase: action === 'predict' ? 'predict' : phase, task, action, receipt, correct, at, value, activity, next, confidence, choice, pattern };
 }
 
 export function timeline(run) {
@@ -234,18 +241,24 @@ function observedChoices(run, unit) {
   }));
 }
 
+function readingNotes(run, unit) {
+  return run.phase === 'verification' ? {} : { reading: unit.reading, note: run.note };
+}
+
 export function present(run, user) {
   const unit = courseFor(run);
-  const { title, aim, instrument, reading, patterns, source, version } = unit;
+  const { title, aim, instrument, patterns, source, version } = unit;
+  const extra = readingNotes(run, unit);
   const { text, options } = unit.questions[run.task];
   const complete = run.phase === 'complete';
   const visible = ['practice', 'predict'].includes(run.phase) && user.mode !== 'off';
   const messages = run.messages.filter(item => complete || (visible && item.task === run.task));
   return {
-    summary: summaryOf(run), version, title, aim, instrument, reading, source, patterns,
+    summary: summaryOf(run), version, title, aim, instrument, ...extra, source, patterns,
     question: complete ? null : { text, options }, notice: run.notice, messages,
     observations: visible ? observedChoices(run, unit) : [],
-    coach: visible ? run.coach : null, feedback: run.feedback, note: run.note,
+    examplePlan: visible ? planExample(run, unit) : null,
+    coach: visible ? run.coach : null, feedback: run.feedback,
     recentAttempt: run.events.at(-1)?.at ?? null, quietEligible: quietAttempt(run),
     review: complete ? report(run, unit) : null, log: complete ? timeline(run) : null
   };

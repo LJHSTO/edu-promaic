@@ -1,4 +1,6 @@
 import { api, box, button, by, date, details, download, form, h, input, label, notify, number, p, selection, showDialog, submit, tag, title } from './ui.js';
+import { playback } from './replay.js';
+import { releasePlayer } from './player.js';
 import { editorView } from './editor.js';
 import { glyph } from './symbols.js';
 import { bindPreview } from './proactive.js';
@@ -91,7 +93,8 @@ function compareSelections(lesson, log) {
   return button('用这组选择做对照 ↗', () => previewSelections(prediction, choices), 'secondary');
 }
 
-async function review(row, latest, reload) {
+async function review(row, latest, reload, app) {
+  releasePlayer();
   const run = latest.id;
   const data = await api('/teacher/review', { run });
   const text = h('textarea', { name: 'text', 'aria-label': '给学生的反馈', rows: 3, required: true, maxlength: 240,
@@ -99,17 +102,23 @@ async function review(row, latest, reload) {
   const choose = selection('round', Object.fromEntries(row.rounds.map(item =>
     [item.id, item.round ? '复习 ' + item.round : '首轮学习'])), run,
   { 'aria-label': '查看轮次', onchange: e => reload(row.rounds.find(item => item.id === e.target.value)) });
-  showDialog(data.handle + ' · ' + data.title, box('row', tag('课程 v1.' + data.revision), choose), compareSelections(latest.lesson, data.log), trace(data.log, data.patterns),
+  const edit = () => {
+    by('modal').close();
+    return app.home({ ...app.selected, page: 'editor' });
+  };
+  showDialog(data.handle + ' · ' + data.title, box('row apart', box('row', tag('课程 v1.' + data.revision), choose),
+    button(['调整课程活动', glyph('arrow', 15)], edit, 'plain')),
+    playback(data), compareSelections(latest.lesson, data.log), trace(data.log, data.patterns),
     form(async ({ text }) => {
       await api('/teacher/comment', { run, text });
       notify('已保存，学生可以在学习空间看到。');
     }, title('给学生的反馈', 3), text, submit('保存反馈')));
 }
 
-function roster(rows) {
+function roster(rows, app) {
   const list = box('roster');
   function student(row) {
-    const open = run => review(row, run, open);
+    const open = run => review(row, run, open, app);
     const first = row.first;
     const last = row.latest;
     return box('student-row', h('strong', {}, row.handle),
@@ -201,7 +210,7 @@ async function overviewPanel(app, { unit, task, room, data, page }) {
   top.append(metrics(overview.aggregate));
   const analysis = outreach(overview.aggregate, overview.patterns);
   return box('teacher-columns', tasks(app, room, unit), box('side-stack', top,
-    task && [insight(app, overview), analysis], room.size > 0 && roster(overview.rows), task && suggestions(data, overview, app)));
+    task && [insight(app, overview), analysis], room.size > 0 && roster(overview.rows, app), task && suggestions(data, overview, app)));
 }
 
 export async function teacherView(app) {
@@ -231,5 +240,5 @@ function replay(app, room, unit, overview) {
   const course = box('card', box('section-heading', title(unit.title),
     button('按回放调整课程', () => app.home({ ...app.selected, page: 'editor' }), 'secondary')),
   p(opened ? '选一位学生，回看作答、课件操作、知点的介入依据和独立检查。' : '学生打开班级任务后，这里会出现学习记录。', 'muted'));
-  return box('teacher-columns', tasks(app, room, unit), box('side-stack', course, opened && roster(overview.rows), insight(app, overview)));
+  return box('teacher-columns', tasks(app, room, unit), box('side-stack', course, opened && roster(overview.rows, app), insight(app, overview)));
 }

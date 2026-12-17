@@ -1,5 +1,6 @@
 import { box, button, details, h, p, title } from './ui.js';
 import { glyph } from './symbols.js';
+import { illustrate } from './guidance.js';
 import { preferenceLabel } from './preferences.js';
 import { composeQuestion } from './conversation.js';
 import { graph } from './graph.js';
@@ -51,14 +52,15 @@ function adjustStep(activity, act) {
     button(String(step), () => act({ action: 'sample', step }), 'quiet', { 'aria-pressed': String(step === activity.step), disabled: step === activity.step })));
 }
 
-function probe({ coach }, act) {
+function probe(run, act) {
+  const { coach } = run;
   const { activity } = coach;
   const visual = { graph: 'point', hole: 'hole', value: 'value' }[activity.visual];
   return box('probe', coach.status === 'switch' && p('刚才没对上，换一种方法试试。', 'highlight'),
     title(activity.title, 3), activity.setup && p(activity.setup),
     visual && graph(visual, { brief: true, className: 'mini' }),
     activity.id === 'sample' && adjustStep(activity, act),
-    activity.table && comparison(activity.table), h('strong', {}, activity.prompt),
+    activity.table && comparison(activity.table), illustrate(run, act, comparison), h('strong', {}, activity.prompt),
     box('probe-options', activity.choices.map((option, response) =>
       button(option, () => act({ action: 'probe', response }), 'secondary'))),
     button('收起检查，回到原题', () => act({ action: 'dismiss' }), 'plain'));

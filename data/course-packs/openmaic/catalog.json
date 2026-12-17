@@ -1019,9 +1019,9 @@
     "GH-01-K01.html": {
       "group": "slides",
       "start": 1413,
-      "length": 4265,
+      "length": 4377,
       "gzip": true,
-      "sha256": "528e9835d3583d0e1777d995608cea423e78d95dfe1bb71dbb0afac7b210ba5a"
+      "sha256": "9336ac86632da23bc1b4de0da571569ef77554abad82c6e7d0679a165ba335a5"
     },
     "GH-01-K01-simulation.html": {
       "group": "lab-01",
@@ -1039,7 +1039,7 @@
     },
     "GH-01-K02.json": {
       "group": "slides",
-      "start": 5678,
+      "start": 5790,
       "length": 2294,
       "gzip": true,
       "sha256": "46d5d054b72b8619c6d1d02fa1b6dfb23e9e7ed0ef885b3bcd3e269665ede206"
@@ -1109,10 +1109,10 @@
     },
     "GH-01-K02.html": {
       "group": "slides",
-      "start": 7972,
-      "length": 4004,
+      "start": 8084,
+      "length": 4114,
       "gzip": true,
-      "sha256": "17f9c0504b762d723018d701d234442da22eccfca573f1b041dbfecc16c6d727"
+      "sha256": "9351489279a44ba63fa1df24edc182b4095c26d08a66015473b53360b90206d7"
     },
     "GH-01-K02-simulation.html": {
       "group": "lab-01",
@@ -1130,7 +1130,7 @@
     },
     "GH-02-K01.json": {
       "group": "slides",
-      "start": 11976,
+      "start": 12198,
       "length": 2046,
       "gzip": true,
       "sha256": "86dd2d0b6489c6fb60fcb59ecd548be94edb2de9572bb70544d7bc1601dfffc4"
@@ -1200,10 +1200,10 @@
     },
     "GH-02-K01.html": {
       "group": "slides",
-      "start": 14022,
-      "length": 4117,
+      "start": 14244,
+      "length": 4227,
       "gzip": true,
-      "sha256": "96ba4c74589ed97efa55a0a0105a5bc992a6a71c7411327b245a20dd058d7ce2"
+      "sha256": "39acf2e5b9db01210e37de67ff0243256a0de9adf157e480ce90063bdf35b63c"
     },
     "GH-02-K01-simulation.html": {
       "group": "lab-02",
@@ -1221,7 +1221,7 @@
     },
     "GH-02-K02.json": {
       "group": "slides",
-      "start": 18139,
+      "start": 18471,
       "length": 1363,
       "gzip": true,
       "sha256": "7c26eb93128b098f0bf132b9b878042be3b3d6f4378cd384ee2368f213159161"
@@ -1298,10 +1298,10 @@
     },
     "GH-02-K02.html": {
       "group": "slides",
-      "start": 19502,
-      "length": 4148,
+      "start": 19834,
+      "length": 4261,
       "gzip": true,
-      "sha256": "bf4f0b5b46b4d1d810809afa481d410f856bb11889b65e9c4fae3d241bb27f05"
+      "sha256": "510aa3fbe241f1ea6e99089abc6d08c1180a8c87c3ee290aa2b348a8eee64672"
     },
     "GH-02-K02-simulation.html": {
       "group": "lab-02",
@@ -1319,7 +1319,7 @@
     },
     "GH-02-K03.json": {
       "group": "slides",
-      "start": 23650,
+      "start": 24095,
       "length": 1374,
       "gzip": true,
       "sha256": "deb628ebd2e5510e6ee85e08a06690a7ef1f1b280faafcec849a7868b6912d55"
@@ -1389,10 +1389,10 @@
     },
     "GH-02-K03.html": {
       "group": "slides",
-      "start": 25024,
-      "length": 4128,
+      "start": 25469,
+      "length": 4236,
       "gzip": true,
-      "sha256": "ceecf484df89342a513b91d64b5579bcbe7768ab3fa2a0eea21ee2eb9022dcf3"
+      "sha256": "95edd0840016f8c188d8b30a113f6d6450962c493778006a3952c184f7e72caa"
     },
     "GH-02-K03-simulation.html": {
       "group": "lab-02",
@@ -1410,7 +1410,7 @@
     },
     "GH-03-K01.json": {
       "group": "slides",
-      "start": 29152,
+      "start": 29705,
       "length": 1949,
       "gzip": true,
       "sha256": "69637812e0deb30dcdec7208ff8ea2bde3df2709595df22b9f2ba63dddf151e3"
@@ -1459,7 +1459,7 @@
     },
     "GH-03-K02.json": {
       "group": "slides",
-      "start": 31101,
+      "start": 31654,
       "length": 2260,
       "gzip": true,
       "sha256": "e1bbda98829f99c230cadc90e9e213f9f71dffdaa2eab8c821777d7bcc459657"
@@ -1522,7 +1522,7 @@
     },
     "GH-04-K03.json": {
       "group": "slides",
-      "start": 33361,
+      "start": 33914,
       "length": 2242,
       "gzip": true,
       "sha256": "2988a9bb6fd466565cefe1431cb5967ffe45a764c517b6739d723aab98e6fcb5"
@@ -1578,7 +1578,7 @@
     },
     "GH-06-K01.json": {
       "group": "slides",
-      "start": 35603,
+      "start": 36156,
       "length": 2708,
       "gzip": true,
       "sha256": "67e4539734e3db13d34ab54ee27f09a89ffeb47c69ddd2d4c36729b9a5040842"
@@ -1641,7 +1641,7 @@
     },
     "GH-06-K02.json": {
       "group": "slides",
-      "start": 38311,
+      "start": 38864,
       "length": 1759,
       "gzip": true,
       "sha256": "acb0bcce23423dfcf301b5f65bcd7054050ab88ad2ef93d7f1ba2bbe9b469440"

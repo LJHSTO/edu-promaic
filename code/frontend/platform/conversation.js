@@ -122,7 +122,7 @@ export function composeQuestion(run, act, app, hint) {
   return box('ask', controls(run, act, prompt, edit),
     box('row apart', title('问知点', 3), button(model ? '在线讲解已开' : '课包讲解 · 设置', app.settings, 'plain')),
     !run.messages.length && starterQuestions(run.summary.lesson, prompt), compose,
-    p('请勿填写个人信息。Shift + Enter 换行。', 'muted'));
+    p('知点只讨论本课，不代答。请勿填写个人信息。Shift + Enter 换行。', 'muted'));
 }
 
 export function stopping(data) {

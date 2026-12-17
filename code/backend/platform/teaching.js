@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { courseware } from './materials.js';
 import { lessonById } from '../../core_engine/tutor/curriculum.js';
 import { courseFor } from '../../core_engine/tutor/review.js';
 import { teacherSuggestion } from '../../core_engine/tutor/coach.js';
@@ -64,12 +65,16 @@ export function reviewStudent(store, teacher, data, now) {
   const unit = courseFor(run);
   const log = timeline(run).map(event => {
     const question = unit.questions[event.task];
-    return { ...event, text: question.text, selected: question.options[event.choice] };
+    if (event.action === 'predict' || event.action === 'answer') {
+      return { ...event, text: question.text, selected: question.options[event.choice] };
+    }
+    return event;
   });
   const note = store.get('SELECT content FROM annotations WHERE run=?', run.id);
   const comment = note ? store.open('comment:' + run.id, note.content).text : '';
   store.audit('teacher-view', run.id, now);
-  return { handle, log, comment, title: unit.title, patterns: unit.patterns, revision: run.edition?.revision ?? 0 };
+  return { handle, log, comment, lesson: unit.id, instrument: unit.instrument, pages: courseware(unit.id),
+    title: unit.title, patterns: unit.patterns, revision: run.edition?.revision ?? 0 };
 }
 
 export function annotate(store, user, data, now) {

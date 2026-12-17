@@ -11,9 +11,10 @@ import { AppError, openPlatform, requireThat } from './store.js';
 
 const ui = new URL('../../frontend/', import.meta.url);
 const scripts = ['app', 'ui', 'auth', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation',
-  'symbols', 'workspace', 'player', 'preferences', 'editor', 'record'];
+  'symbols', 'workspace', 'player', 'preferences', 'editor', 'record', 'replay', 'guidance'];
 const assets = new Map([
   ['/', 'platform/index.html'], ['/app.css', 'platform/app.css'], ['/studio.css', 'platform/studio.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],
+  ...['html', 'css', 'js'].map(ext => ['/check.' + ext, '../../tests/cross-user/check.' + ext]),
   ...scripts.map(name => ['/' + name + '.js', 'platform/' + name + '.js']),
   ['/proactive.js', 'proactive.js'], ['/classroom-ui.js', 'classroom-ui.js'],
   ['/guardrails.js', '../core_engine/learning_agent/guardrails.js']

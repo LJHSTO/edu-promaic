@@ -70,6 +70,7 @@ export function moveInstrument({ unit, run, event, profile, mode }) {
   }
   run.reflectionOffered = true;
   const pair = trail.slice(-2);
+  run.comparisonPair = pair;
   const receipt = { status: 'reflect', reason: 'EXPLORATION_PAIR', focus: 'contrast', steps: ['parameter-commit', 'compare', 'invite'] };
   run.coach = { ...receipt, table: compare(unit, ...pair), pair };
   return receipt;
@@ -97,17 +98,26 @@ export function challenge(unit, seed) {
   return reflection(unit, [initial, initial === other ? (initial === min ? max : min) : other], 'challenge');
 }
 
+const demonstrations = {
+  functions: ['拿到输入，先找图上的横坐标。', '把这个数代入指定的函数。', '沿竖线找到图像，再检查纵坐标。', '若 r(t) = 4t − 3，输入 3 会得到 9。图上的点写作 (3, 9)，斜率另看系数 4。'],
+  values: ['先把实心点的高度单独记一行。', '在它左右各找一个很近的点。', '缩小两侧的距离，看它们是否靠近同一高度。', '设 r(t) 在 t ≠ 3 时取 t + 4，另给 r(3) = 10。2.99 和 3.01 对应 6.99 和 7.01。如果只把 10 改成 11，这两个样本会变吗？'],
+  limits: ['先标出分母为零的位置。', '在这个位置以外把分子拆成因式。', '检查约分后的式子适用于哪些输入，再看两侧。', '看 (t² − 25)/(t − 5)。当 t ≠ 5 时能约去 t − 5，剩下 t + 5。原式能直接取 t = 5 吗？'],
+  sides: ['标出分界点。', '分别写出左边和右边的计算规则。', '两侧都有有限极限时，再比较是否相同。', '设左边的高度趋近 7，右边趋近 9。无论怎样给中间那个点赋值，这两侧仍各自沿着原来的曲线走。'],
+  continuity: ['先看这个点有没有定义。', '再看两侧能否趋近同一个有限值。', '最后把这个值和点上的取值比较。', '一条直线在 t = 4 留了个洞，两侧趋向 7。要把曲线接起来，你会把实心点放在什么高度？'],
+  derivative: ['选定要求变化率的位置。', '计算到邻近点的纵向变化和横向变化之比。', '让两点靠近，观察这个比值的趋势。', '设路程为 s(t) = t²。在 t = 4 和 t = 4.1 两处，路程增加 0.81，用时 0.1。这一段的平均速度怎样算？'],
+  tangent: ['写下切点的高度和斜率。', '用带符号的水平位移乘斜率。', '把算出的高度变化加回起点。', '起点高度为 10，切线斜率为 2，向左移动 0.1。高度变化为 −0.2，终点高度要从哪里算起？'],
+  chain: ['写出中间变量和外层的关系。', '在对应的中间值上求外层变化率。', '再看输入变化怎样传到中间变量。', '每多做一份模型要加 2 个零件，每个零件要用 5 克原料。用这两层关系，怎样算每份模型多用的原料？'],
+  integral: ['按高度或方向变化的位置分段。', '算各段的宽度乘高度，保留正负号。', '把带符号的贡献加起来。', '水箱以每分钟 2 升进水 4 分钟，又以每分钟 1 升排水 3 分钟。水量增加了 8 升，又减少了 3 升。']
+};
+
 export function adjustSupport(unit, profile, response, event) {
-  if (event.action === 'ask' || !profile) return response;
-  const [first, second, third] = unit.concepts;
-  if (profile.approach === 'steps') {
-    const method = [first[0], second[0], third[0]];
-    return { ...response, guide: ['先找出题里的已知量，关注“' + method[0] + '”。',
-      '只改变一个条件，检查“' + method[1] + '”。', '用“' + method[2] + '”核对刚才的判断。'] };
-  }
-  if (profile.approach === 'worked') return { ...response, example: unit.reading };
+  if (event.action === 'ask' || !profile || response.tool === 'compare-lab') return response;
+  const hints = demonstrations[unit.id];
+  if (profile.approach === 'steps') return { ...response, guide: hints.slice(0, 3) };
+  if (profile.approach === 'worked') return { ...response, example: hints[3] };
   return response;
 }
+
 const controls = {
   'point_y_coordinate-slider': '实心点高度', 'gap_width-slider': '空缺宽度', 'input_x-slider': '输入值', 'num_dots-slider': '取点数量', 'x-position-slider': '观察点', 'breakpoint-slider': '分界点',
   'approach_speed-slider': '靠近速度', 'epsilon-slider': '观察范围', 'leftStart-slider': '左侧起点', 'rightStart-slider': '右侧起点',

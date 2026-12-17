@@ -23,10 +23,11 @@ export function courseContext(run) {
   const pages = courseware(run.lesson);
   const scene = pages[run.scene ?? 0];
   if (!scene) return null;
-  const tracks = scene.tracks ?? [];
   const { point, title, kind } = scene;
-  const parts = tracks.map(track => track.text);
-  if (!parts.length) parts.push(...pages.filter(item => item.point === point).flatMap(item => item.tracks?.slice(0, 1).map(track => track.text) ?? []));
+  const pagesInScope = scene.tracks?.length ? [scene] : pages.filter(item => item.point === point && item.tracks);
+  const parts = pagesInScope.flatMap(page => page.tracks.map(({ text, file }, index) => ({
+    text, audio: file, kind: page.kind, track: index, title: page.title
+  })));
   return { point, title, kind, parts, version: book.source };
 }
 

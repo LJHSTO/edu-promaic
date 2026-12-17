@@ -2,7 +2,7 @@ import { api, box, button, by, notify, p, perform } from './ui.js';
 import { landing, settings } from './auth.js';
 import { studentView } from './student.js';
 import { teacherView, initTeacher } from './teacher.js';
-import { studyView, updatePanel } from './study.js';
+import { studyView, updatePanel, releaseCue } from './study.js';
 import { releasePlayer } from './player.js';
 import { shell } from './workspace.js';
 import { openPreferences } from './preferences.js';
@@ -27,6 +27,7 @@ const app = {
 
 function leave() {
   cancelIdle();
+  releaseCue();
   releasePlayer();
   app.current = null;
   app.active = null;
