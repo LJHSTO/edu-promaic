@@ -1,16 +1,14 @@
 import { z } from 'zod';
-import { ClassroomError, createClassroom } from './classroom.js';
+import { ClassroomError } from './classroom.js';
 import { ActiveDecisionEngine } from '../core_engine/index.js';
-import { createLearningAgent } from '../core_engine/learning_agent/agent.js';
+import { initialRun, transition } from '../core_engine/tutor/session.js';
 import { predictionOptions } from '../core_engine/learning_agent/diagnosis.js';
-import { hintAt } from './classroom-content.js';
 
-const inputSchema = z.strictObject({
+export const inputSchema = z.strictObject({
   prediction: z.enum([...predictionOptions, 'none']),
   choices: z.array(z.enum(['a', 'c'])).min(1).max(3)
 });
 const engine = new ActiveDecisionEngine();
-const agent = createLearningAgent({ engine, approvedFallback: hintAt });
 
 // Both policies see the same wrong choices, 15 seconds apart. Each keeps its own cooldown.
 function countingBaseline(count, lastOffer) {
@@ -25,26 +23,22 @@ export async function previewStrategy(input) {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) throw new ClassroomError(400, '请选择图像判断和一到三次算式误选。');
   const { prediction, choices } = parsed.data;
-  let clock = Date.now();
-  const sandbox = createClassroom({ engine, agent, now: () => clock });
-  sandbox.publish();
-  let session = sandbox.createSession();
-  async function submit(data) {
-    const { id, revision } = session;
-    session = await sandbox.submit(id, { ...data, revision, eventId: 'preview-' + revision });
-  }
-  if (prediction !== 'none') await submit({ action: 'predict', prediction });
-  for (const choice of choices) {
-    clock += 15000;
-    await submit({ action: 'answer', choice });
-  }
+  const ctx = {
+    now: Date.now(), mode: 'auto',
+    run: initialRun({ lesson: 'limits', room: null, round: 0 }, Date.now())
+  };
+  if (prediction === 'none') Object.assign(ctx.run, { phase: 'practice', task: 1 });
+  else await transition(ctx, { action: 'answer', choice: predictionOptions.indexOf(prediction) });
+  const attempts = [];
   let lastOffer = null;
-  const { timeline } = sandbox.teacherOverview().sessions[0];
-  const attempts = timeline.filter(item => item.action === 'answer').map((event, index) => {
-    const baseline = countingBaseline(index + 1, lastOffer);
-    if (baseline === 'INTERVENE') lastOffer = index + 1;
-    const { diagnosis, reason, outcome } = event.agent;
-    return { choice: event.choice, baseline, outcome, reason, diagnosis };
-  });
+  for (const choice of choices) {
+    const number = attempts.length + 1;
+    ctx.now += 15_000;
+    const { receipt } = await transition(ctx, { action: 'answer', choice: choice === 'a' ? 0 : 2 });
+    const baseline = countingBaseline(number, lastOffer);
+    if (baseline === 'INTERVENE') lastOffer = number;
+    const outcome = { wait: 'silent', invite: 'invited', deliver: 'grounded' }[receipt.status];
+    attempts.push({ choice, baseline, outcome, reason: receipt.reason, diagnosis: receipt.diagnosis });
+  }
   return { attempts, prediction };
 }

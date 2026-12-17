@@ -32,13 +32,19 @@ export function validTopic(topic) {
   return typeof topic === 'string' && Object.hasOwn(topicLabels, topic);
 }
 
-export function classifyQuestion(raw, previousTopic) {
+export function guardQuestion(raw) {
   if (typeof raw !== 'string' || !raw.trim() || raw.length > questionLimit) return { block: 'length' };
   const text = raw.normalize('NFKC').replace(/[\u200b-\u200d\ufeff]/gu, '').trim();
   if (maskContacts(text) !== text) return { block: 'private' };
   const compact = text.replace(/\s+/gu, '');
   if (personalAdvice.test(compact)) return { block: 'risk' };
   if (prohibited.test(compact)) return { block: 'restricted' };
+  return { compact, text };
+}
+
+export function classifyQuestion(raw, previousTopic) {
+  const { compact, block } = guardQuestion(raw);
+  if (block) return { block };
   if (outOfScope.test(compact)) return { block: 'missing' };
   const match = intents.find(([, pattern]) => pattern.test(compact));
   if (match) return { topic: match[0] };

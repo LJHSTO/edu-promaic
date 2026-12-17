@@ -52,7 +52,17 @@ jobs:
           mkdir -p "$unit_dir"
           sed "s|^ExecStart=/usr/bin/node |ExecStart=$(command -v node) |" deployment/linux/edu-promaic.service > "$unit_dir/edu-promaic.service"
           sed "s|^ExecStart=/usr/bin/node |ExecStart=$(command -v node) |" deployment/linux/edu-promaic-trial.service > "$unit_dir/edu-promaic-trial.service"
-          systemd-analyze --man=no --recursive-errors=no verify "$unit_dir/edu-promaic.service" "$unit_dir/edu-promaic-trial.service"
+          sed "s|^ExecStart=/usr/bin/node |ExecStart=$(command -v node) |" deployment/linux/edu-promaic-platform.service > "$unit_dir/edu-promaic-platform.service"
+          systemd-analyze --man=no --recursive-errors=no verify "$unit_dir/edu-promaic.service" "$unit_dir/edu-promaic-trial.service" "$unit_dir/edu-promaic-platform.service"
+      - name: 核对账号库备份可恢复
+        if: runner.os == 'Linux'
+        run: |
+          export PROMAIC_DATA="$RUNNER_TEMP/promaic-a"
+          mkdir -m 700 "$RUNNER_TEMP/promaic-b"
+          node code/backend/platform/manage.js codes 1 > /dev/null
+          node code/backend/platform/manage.js backup "$RUNNER_TEMP/promaic-b/campus.sqlite"
+          cp "$PROMAIC_DATA/storage.key" "$RUNNER_TEMP/promaic-b/storage.key"
+          PROMAIC_DATA="$RUNNER_TEMP/promaic-b" node code/backend/platform/manage.js verify
       - name: 启动安装后的 Linux 课堂服务
         if: runner.os == 'Linux' && matrix.node == 22
         run: bash tests/system/linux-service.sh

@@ -1,0 +1,121 @@
+import { box, h } from './ui.js';
+
+function svg(tag, attrs, text) {
+  const result = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attrs)) result.setAttribute(key, value);
+  if (text !== undefined) result.textContent = text;
+  return result;
+}
+
+function plane(root, xMin, xMax, yMax) {
+  const x = value => 26 + (value - xMin) / (xMax - xMin) * 382;
+  const y = value => 202 - value / yMax * 180;
+  const line = (a, b, c, d, kind = 'curve') => root.append(svg('line', {
+    x1: x(a), y1: y(b), x2: x(c), y2: y(d), class: kind
+  }));
+  const dot = (a, b, type = 'filled') => root.append(svg('circle', { cx: x(a), cy: y(b), r: 6, class: type }));
+  const text = (a, b, value, dx = 0, dy = 0, kind = '') =>
+    root.append(svg('text', { x: x(a) + dx, y: y(b) + dy, class: kind }, value));
+  const axis = Math.max(0, xMin);
+  for (let i = Math.ceil(xMin); i <= xMax; i++) line(i, 0, i, yMax, 'gridline');
+  for (let j = 1; j <= 6; j++) line(xMin, j * yMax / 6, xMax, j * yMax / 6, 'gridline');
+  line(xMin, 0, xMax, 0, 'axis');
+  line(axis, 0, axis, yMax, 'axis');
+  text(xMax, 0, 'x', 4, 5);
+  text(axis, yMax, 'y', -4, -7);
+  return { x, y, line, dot, text };
+}
+
+function point(root, value) {
+  const { line, dot, text } = plane(root, -1.5, 3.5, 6);
+  line(1, 0, 1, 5.6, 'guide');
+  line(-1.45, 0.55, 3.45, 5.45);
+  line(0, 3, 1, 3, 'guide');
+  dot(1, 3, 'hole');
+  text(1, 0, '1', -4, 18);
+  text(0, 3, '3', -20, 5);
+  text(2.35, 4.35, 'y = x + 2', -7, 26, 'function');
+  if (value != null) {
+    dot(1, value);
+    text(1, value, 'h(1) = ' + value, 14, value < 3 ? 10 : -8, 'focus');
+  }
+  return value === 3 ? '实心点和空心点现在重合。' : '实心点表示单独给出的取值。';
+}
+
+function sides(root, value) {
+  const { line, dot, text } = plane(root, -1, 3.5, 6);
+  line(1, 0, 1, 5.6, 'guide');
+  line(-0.95, 0.05, 1, 2);
+  line(1, value, 3.4, value - 1.2, 'second');
+  dot(1, 2, 'hole');
+  dot(1, value);
+  text(1, 0, '1', -4, 18);
+  text(1, 2, '左侧 → 2', -81, -15);
+  text(1, value, '右侧 → ' + value, 13, -12, 'focus');
+  return '左边趋向 2，右边趋向 ' + value + '。';
+}
+
+function rates(root, value, tangent) {
+  const a = tangent ? 2 : 3;
+  const h = value / 10;
+  const b = a + h;
+  const { x, y, line, dot, text } = plane(root, 0, 4.6, 21);
+  const curve = Array.from({ length: 101 }, (_, i) => i * 0.045).map(i => x(i) + ',' + y(i * i));
+  root.append(svg('polyline', { points: curve.join(' '), class: 'curve' }));
+  const slope = tangent ? 4 : a + b;
+  const anchor = a * a;
+  const height = anchor + slope * h;
+  line(a - anchor / slope, 0, 4.48, anchor + slope * (4.48 - a), 'second');
+  line(b, 0, b, height, 'guide');
+  dot(a, anchor, 'hole');
+  dot(b, height);
+  text(a, anchor, '(' + a + ', ' + anchor + ')', -63, -9);
+  text(4.28, 18.32, 'y = x²', -72, -2, 'function');
+  text(b, 0, b.toFixed(1), -9, 18, 'focus');
+  if (tangent) return '位移 ' + h + '，切线高度 ' + height.toFixed(1) + '，曲线高度 ' + (b * b).toFixed(2) + '。';
+  return h === 0 ? '两点重合，割线不再有定义。图中画出切线。' : 'h = ' + h + '，割线斜率为 ' + slope.toFixed(1) + '。';
+}
+
+function chain(root, value) {
+  const values = [value, value * 3, value * 12];
+  ['Δx', 'Δu', 'Δy'].forEach((name, i) => {
+    const x = 68 + i * 150;
+    root.append(svg('circle', { cx: x, cy: 111, r: 46, class: 'chain' }));
+    root.append(svg('text', { x, y: 101, 'text-anchor': 'middle' }, name));
+    root.append(svg('text', { x, y: 133, 'text-anchor': 'middle', class: 'number' }, values[i]));
+    if (i < 2) root.append(svg('text', { x: x + 75, y: 116, 'text-anchor': 'middle', class: 'function' }, '× ' + (3 + i) + ' →'));
+  });
+  return '试着改变输入增量，观察两层如何接力。';
+}
+
+const plots = {
+  point: ['移动实心点', 1, 5, 5, point],
+  continuity: ['调整点值', 1, 5, 5, point],
+  sides: ['调整右侧高度', 2, 5, 4, sides],
+  secant: ['调整间距 h', -14, 14, 10, (root, value) => rates(root, value, false)],
+  tangent: ['沿切线移动', -10, 10, 1, (root, value) => rates(root, value, true)],
+  chain: ['改变输入增量', 1, 8, 1, chain],
+  hole: ['图像只有一个空缺', 0, 1, 0, root => point(root, null)]
+};
+
+export function graph(kind, options = {}) {
+  const [name, min, max, initial, draw] = plots[kind];
+  const plot = svg('svg', { viewBox: '0 0 436 228', role: 'img', 'aria-label': name });
+  const output = h('output', { 'aria-live': 'polite' });
+  const slider = h('input', { type: 'range', 'aria-label': name, min, max, value: initial });
+  const shown = h('b');
+  function refresh() {
+    const n = Number(slider.value);
+    plot.replaceChildren();
+    const text = draw(plot, n);
+    const v = ['secant', 'tangent'].includes(kind) ? n / 10 : n;
+    shown.textContent = v;
+    output.textContent = text;
+    slider.setAttribute('aria-valuetext', String(v));
+    plot.setAttribute('aria-label', name + '，' + text);
+  }
+  slider.oninput = refresh;
+  refresh();
+  const control = kind !== 'hole' && h('label', { class: 'slider' }, name, slider, shown);
+  return box('plot ' + (options.className ?? ''), plot, control, kind !== 'hole' && !options.brief && output);
+}

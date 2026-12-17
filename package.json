@@ -1,11 +1,11 @@
 {
   "name": "edu-promaic",
   "version": "0.1.0",
-  "description": "Edu ProMAIC: 面向大一微积分翻转课堂的课前准备度工具",
+  "description": "知点 ProMAIC · 微积分翻转课堂的主动学习伙伴",
   "main": "code/core_engine/index.js",
   "scripts": {
-    "start": "node code/backend/server.js",
-    "dev:backend": "node --watch code/backend/server.js",
+    "start": "node code/backend/platform/server.js",
+    "dev:backend": "node --watch code/backend/platform/server.js",
     "check": "node scripts/check-syntax.js",
     "lint": "eslint code docs/software/prototype docs/software/walkthrough tests scripts eslint.config.js --max-warnings 0 && eslint --config tests/research-policy-eslint.config.mjs code/core_engine/research_policy --max-warnings 0",
     "quality:duplicates": "jscpd --format javascript --min-tokens 40 --min-lines 3 --reporters console,json --output output/quality code docs/software/prototype docs/software/walkthrough",
@@ -16,7 +16,9 @@
     "start:trial": "node code/backend/trial.js",
     "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"code/core_engine/**/*\" --test-coverage-include=\"code/backend/**/*.js\" --test-coverage-lines=80 --test-coverage-branches=75 --test tests/unit/*.test.js tests/integration/*.test.js",
     "test:e2e": "node --test tests/e2e/*.test.js",
-    "test:eval": "node --test tests/eval/*.test.js"
+    "test:eval": "node --test tests/eval/*.test.js",
+    "start:protected": "node code/backend/server.js",
+    "admin": "node code/backend/platform/manage.js"
   },
   "keywords": [
     "education",
@@ -29,7 +31,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.16.0"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

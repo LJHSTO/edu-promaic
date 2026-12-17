@@ -18,3 +18,7 @@ output/playwright/
 output/
 docs/software/video/public/*.mp3
 docs/software/video/public/*.wav
+*.sqlite-wal
+*.sqlite-shm
+*.key
+key.txt
