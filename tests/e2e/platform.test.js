@@ -88,20 +88,12 @@ test('E2E-14 自学、选对但理由冲突、可跳过检查、设置与复习�
   await press(student, '退出');
   await student.locator('.signin').waitFor();
 });
-test('E2E-15 免登录课包、隐私拦截、风险分级、键盘提问、编辑重讲、撤回、清空及复位设置', async t => {
+test('E2E-15 鉴权入口、隐私拦截、风险分级、键盘提问、编辑重讲、撤回、清空及复位设置', async t => {
   const { page, password } = await launch(t);
   const student = await page(375);
   const bodies = [];
   student.on('request', req => { if (req.method() === 'POST') bodies.push(req.postData() ?? ''); });
-  await press(student, '直接问知点 · 免登录 ↗');
-  await press(student, '点值和极限有什么区别？');
-  const question = student.locator('textarea[name=text]');
-  await question.press('Enter');
-  await settle(student);
-  await student.locator('.open-result summary').click();
-  assert.match(await student.innerText('.open-result'), /自编课包/);
-  await check(student, 'open');
-  await student.keyboard.press('Escape');
+  assert.equal(await student.locator('textarea').count(), 0);
   await credentials(student, '学生', 'privacy01', password, '');
   await student.locator('.hero button').click();
   await settle(student);

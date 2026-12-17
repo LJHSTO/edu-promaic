@@ -8,7 +8,7 @@ import * as study from './study.js';
 import * as teaching from './teaching.js';
 
 const noArgs = z.strictObject({});
-const publicRoutes = new Set(['/register', '/login', '/recover', '/state', '/course/question']);
+const publicRoutes = new Set(['/register', '/login', '/recover', '/state']);
 
 function updateSettings({ store, user, now }, values) {
   accounts.saveProfile(store, { ...user, ...values });
@@ -37,7 +37,6 @@ function handler(fn) {
 
 const routes = new Map([
   ['/state', [noArgs, state]],
-  ['/course/question', [study.openQuestion, study.courseQuestion]],
   ['/register', [accounts.signUp, (ctx, data) => accounts.register(ctx.store, data, rooms.addMember, ctx.now)]],
   ['/recover', [accounts.recovery, (ctx, data) => accounts.recover(ctx.store, data, ctx.now)]],
   ['/login', [accounts.login, (ctx, data) => accounts.signIn(ctx.store, data, ctx.now)]],

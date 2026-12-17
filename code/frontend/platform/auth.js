@@ -1,6 +1,4 @@
 import { api, box, button, by, check, details, download, form, groupCode, h, input, label, p, selection, showDialog, submit, title } from './ui.js';
-import { questionField, starterQuestions, validate } from './conversation.js';
-import { citation } from './trace.js';
 import { graph } from './graph.js';
 
 const names = { login: '登录', student: '学生注册', teacher: '教师注册', recover: '找回账号' };
@@ -60,24 +58,6 @@ function accessForm(app, screen, changeTab) {
       button('隐私与记录', privacy, 'plain')));
 }
 
-function openCourse() {
-  const hint = '点值和极限有什么区别？';
-  const { prompt, count } = questionField(hint);
-  const output = box('open-result');
-  output.setAttribute('aria-live', 'polite');
-  const warning = h('div', { class: 'question-alert', role: 'alert', hidden: true });
-  const context = { messages: [], summary: { lesson: 'limits' } };
-  const question = form(async data => {
-    output.replaceChildren();
-    if (!validate(data.text, context, warning)) return;
-    warning.hidden = true;
-    const response = await api('/course/question', data);
-    output.replaceChildren(p(response.text), citation(response.source));
-  }, starterQuestions('limits', prompt, hint), prompt, warning,
-  box('row apart', count, submit('发送 ↑')), output);
-  showDialog('先问知点 · 函数值与极限', p('这里可以直接查第一课的材料。每次只看当前问题，不保存对话。登录后可使用六节课、主动检查和学习记录。'), question);
-}
-
 export function landing(app) {
   const surface = box('signin');
   function tab(name) {
@@ -92,8 +72,7 @@ export function landing(app) {
       p('微积分  /  翻转课堂', 'kicker'),
       title('只改一个点，', 1), h('div', { class: 'hero-line' }, '极限会变吗？'),
       p('拖动滑块看看。知点会结合你的预测和下一步作答，决定何时帮你核对思路。', 'lead'),
-      graph('point', { brief: true, className: 'landing-graph' }),
-      button('直接问知点 · 免登录  ↗', openCourse, 'outline-light quick')
+      graph('point', { brief: true, className: 'landing-graph' })
     ), surface);
 }
 

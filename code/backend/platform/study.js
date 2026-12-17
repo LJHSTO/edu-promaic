@@ -1,8 +1,6 @@
 import { randomUUID, randomInt } from 'node:crypto';
 import { z } from 'zod';
 import { distance } from '../../core_engine/tutor/experiments.js';
-import { runTutor } from '../../core_engine/tutor/coach.js';
-import { lessonById } from '../../core_engine/tutor/curriculum.js';
 import { summaryOf, transition, initialRun, present } from '../../core_engine/tutor/session.js';
 import { historyFor, studyPlan } from '../../core_engine/tutor/path.js';
 import { reviewInput, maskContacts } from '../../core_engine/learning_agent/guardrails.js';
@@ -13,17 +11,6 @@ import { requireThat } from './store.js';
 export const start = z.strictObject({ room: id.nullable(), lesson: courseId, reviewOf: id.optional() });
 export const byRun = z.strictObject({ run: id });
 const confidence = z.enum(['low', 'high', 'unsure']).default('unsure');
-export const openQuestion = z.strictObject({ text: z.string().trim().min(1).max(160) });
-
-export async function courseQuestion({ now }, data) {
-  const unit = lessonById('limits');
-  const run = initialRun({ lesson: unit.id, round: 0 }, now);
-  Object.assign(run, { phase: 'practice', task: 1 });
-  const event = questionText(run, { action: 'ask', text: data.text });
-  const { response } = await runTutor({ unit, run, event, now, mode: 'manual' });
-  return response;
-}
-
 const action = value => z.strictObject({ action: z.literal(value) });
 const events = z.discriminatedUnion('action', [
   action('answer').extend({ choice: z.number().int().min(0).max(2), confidence, rationale: z.string().trim().max(120).optional() }),

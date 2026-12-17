@@ -304,16 +304,15 @@ test('IT-P09 子目录、HTTPS 网关、Cookie 范围、跨站请求和静态文
   assert.match(res.cookies[0], /^__Secure-edu-session-promaic=.*Path=\/promaic\/;.*HttpOnly.*SameSite=Lax.*Secure/);
   assert.equal((await res.json()).token, undefined);
 });
-test('IT-P10 免登录只允许课包，长度 0、160、161 与越界请求，问答撤回不影响作答', async t => {
+test('IT-P10 问答需要登录，长度 0、160、161 与越界请求，问答撤回不影响作答', async t => {
   const { send, run, student, act, answer } = await course(t, { infer: () => assert.fail('不应调用在线模型') });
-  const question = n => send('/course/question', { text: '极限'.padEnd(n, '？') });
-  await denied(send('/course/question', { text: '' }), 400);
-  assert.equal((await question(160)).model, null);
-  await denied(question(161), 400);
-  const response = await send('/course/question', { text: '点值和函数极限怎么区分？' });
-  assert.match(response.source.id, /^limits-/);
-  await denied(send('/course/question', { text: '我该吃药吗' }), 400);
+  await denied(send('/course/question', { text: '点值是什么' }), 401);
   await answer(1);
+  await denied(act('ask', { text: '' }), 400);
+  const long = n => '极限'.padEnd(n, '？');
+  await act('ask', { text: long(160) });
+  await denied(act('ask', { text: long(161) }), 400);
+  await act('erase', { scope: 'all' });
   await denied(act('sample', { step: 0 }), 400);
   await denied(act('ask', { text: '导数和极限' }), 400);
   await act('ask', { text: '点值是什么' });
