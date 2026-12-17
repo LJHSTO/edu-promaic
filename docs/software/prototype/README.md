@@ -1,10 +1,10 @@
 # 规则交互原型
 
-从一道极限题出发，体验分级线索、独立检查和教师记录回放。完整工作台体验见[交互原型](../walkthrough/index.html)。
+这里保留早期规则交互与[工作台原型](../walkthrough/index.html)，供对照迭代过程。当前版本请打开[师生课堂](https://edu-foundation.ecnu.edu.cn/promaic/)或在根目录执行 `npm start`。
 
 ## 1. 运行与文件
 
-根目录执行 `npm start`，访问 [http://localhost:3000/prototype/](http://localhost:3000/prototype/)。无额外依赖、密钥和 CDN；原有 / 演示继续可用。不能双击 HTML：学生流程需要同源规则 API。
+在根目录安装依赖后，以 `PORT=3001 node code/backend/server.js` 启动早期本机服务，访问 [规则原型](http://127.0.0.1:3001/prototype/)。原型页面依赖同源规则接口。
 
 - index.html：真实交互页面和语义结构。
 - prototype.css：设计变量、响应式与焦点。

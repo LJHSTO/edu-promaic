@@ -35,6 +35,8 @@ jobs:
         run: npm run test:coverage
       - name: 课内问答与主动介入时机评测
         run: npm run test:eval
+      - name: 在隔离数据库上验证 30 个学生同步完成 9 节课
+        run: node scripts/benchmark-platform.js --quick
       - name: 浏览器交叉测试预演与可访问性检查
         if: runner.os == 'Linux' && matrix.node == 22
         run: npm run test:e2e

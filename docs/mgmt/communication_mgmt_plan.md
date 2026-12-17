@@ -1,5 +1,12 @@
 # 沟通与协作计划
 
+12 月 24 日互测时，测试组用代号填写[交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html)，按实际操作导出。被测组汇总原始观察，保留未覆盖和失败项，按影响范围排定复测次序。12 月 31 日前复核公网入口、回放和恢复记录。
+
+普通缺陷按[模板](../../.github/ISSUE_TEMPLATE/bug_report.yml)记录版本、环境、步骤、预期、实测、修复和复验。公开截图遮盖个人信息、入班凭据与恢复码。涉及访问权限或真实数据的问题通过受控渠道处理。[当前 PR](https://github.com/LJHSTO/edu-promaic/pull/21)汇总可公开的检查结果。
+
+<details>
+<summary>11 月协作分工与沟通约定</summary>
+
 修订日期：2026-11-12；对应议题：[#5](https://github.com/LJHSTO/edu-promaic/issues/5)、[#8](https://github.com/LJHSTO/edu-promaic/issues/8)、[#9](https://github.com/LJHSTO/edu-promaic/issues/9)。
 
 ## 1. 成员与责任
@@ -56,3 +63,5 @@
 新增需求先记录影响到的 FR / NFR 编号，再讨论是否进入迭代。组员无需为了小改动另走一套审批，但不能在文档中把计划或假设写成实测成果。
 
 看板、里程碑和任务记录见[协作流程](协作流程.md)。
+
+</details>

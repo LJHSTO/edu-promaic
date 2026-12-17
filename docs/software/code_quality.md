@@ -1,4 +1,49 @@
-# 代码质量报告
+# 知点质量与性能记录
+
+## 2026 年 12 月 17 日回归
+
+[课堂运行版本 fe4a749](https://github.com/LJHSTO/edu-promaic/commit/fe4a749bc75cb53dedeef67b112e65a1392beac1) · [自动检查](https://github.com/LJHSTO/edu-promaic/pull/21/checks) · [缺陷复验](code_review.md)
+
+| 执行命令 | 结果与范围 |
+|---|---|
+| `npm run check`、`npm run lint` | JavaScript 语法和配置的 ESLint 规则通过 |
+| `npm run test:coverage` | 158 项通过，0 项失败。后端与核心引擎测试行覆盖率 96.85%，分支 92.70%，函数 97.76%，前端不计入该分母 |
+| `npm run test:eval` | 52 项通过。50 条课内问答及护栏样本，另两项各枚举 56 条策略输入。逐条核对首次提醒、时机分布和冷却时间 |
+| `npm run test:e2e` | 22 项浏览器测试通过。E2E-13 至 22 为账号课堂，涵盖跨设备、课堂恢复、可访问性、模型失败、授权演示、引用定位与发布版本 |
+| `npm run test:protected`、`node --test tests/system/nginx-gateway.js` | 早期机构入口 2 项、Nginx 网关 2 项均通过。当前公网入口采用 Caddy，单独联调 |
+| `npm run quality:duplicates -- --threshold 0` | 在配置的 JavaScript 目录中，以至少 3 行和 40 个 token 为阈值，未检出重复块 |
+| `npm audit`、[课程静态扫描器](https://github.com/bettermorn/agent-web-security/tree/14f59a63db855a3b5e3f260935690ec805a9ba7c) | 根项目锁文件审计报告 0 项。对 `code` 目录执行 `python3 scan_risky_patterns.py code --json`，规则命中 0 项。预打包课件不在该扫描范围内 |
+
+[单元测试用例](../../tests/unit/测试用例.md)列出 18 项新增核心用例，[集成测试用例](../../tests/integration/测试用例.md)列出 17 项平台用例及 10 项浏览器路径。受控测试使用模拟时钟和可重复的模型响应。真实服务联调与用户评价分开记录。
+
+## 已登录课堂的并发测量
+
+在 macOS arm64、10 个逻辑核心、16 GiB、Node.js 26.13.0 上，独立工作线程启动课堂服务，每次运行新建临时 SQLite，关闭外部模型。完成教师开班与 30 个学生账号的注册后开始计时。每 5 秒一次，同时发出 30 个学生操作，持续 600 秒。记录发送到解析响应的本机 HTTP 用时，按最近秩计算分位数。
+
+| 测量对象 | 请求数 | P50 | P95 | P99 | 最大值 |
+|---|---:|---:|---:|---:|---:|
+| 全部已登录学习请求 | 3,600 | 23.377 ms | 43.300 ms | 51.903 ms | 71.756 ms |
+| 其中提交预测、练习或独立答案 | 1,350 | 27.271 ms | 47.859 ms | 57.278 ms | 71.756 ms |
+| 其中接受主动邀请 | 90 | 34.133 ms | 47.467 ms | 53.473 ms | 53.473 ms |
+| 其中暂缓主动邀请 | 90 | 34.949 ms | 47.954 ms | 53.746 ms | 53.746 ms |
+
+全部 3,600 次请求返回 200。每节课十个账号接受邀请、十个暂缓，另十个先预测正确，第一次练习误选后继续等待。每节预置 20 个首答正确、10 个首答错误。核对全部 270 份首答、九节课的教师名单、数据库与审计签名。注册、开班、教师查询、音视频传输、外部推理与公网延迟不进入计时。
+
+运行 `node scripts/benchmark-platform.js` 可复测。[统计文件](media/platform-benchmark-fe4a749.json) · [测试脚本](../../scripts/benchmark-platform.js)。持续集成使用 `--quick` 去掉批次间等待，只核对流程和数据。
+
+## 原有决策接口的固定资源基准
+
+[GitHub Actions 记录](https://github.com/LJHSTO/edu-promaic/actions/runs/50035643194)使用 Linux、Node.js 22.23.5，cgroup 限定 4 核与 8 GiB。纯规则和串行 HTTP 各预热 100 次后测 1,000 次，P95 分别为 0.001022 ms 和 0.85446 ms。30 个客户端每 5 秒访问一次旧版回环接口 `/api/decision/evaluate`，共 10 分钟。3,600 次均返回 200，P50 为 12.706 ms，P95 为 20.888 ms，P99 为 24.156 ms。此接口不包含登录、课件和模型。[逐次样本](media/decision-benchmark-fe4a749.json.gz)
+
+## 公网联调与观察
+
+- 通过[课程入口](https://edu-foundation.ecnu.edu.cn/promaic/)注册、加入班级，选择讲解页的两侧极限条件后提问。在线回复标识为 deepseek-flash，引用定位到 GH-02-K02/slide/7，可播放对应片段。
+- 在跳跃间断实验中对照 0.5 和 1，授权知点重放后返回原实验，参数保持为 1。到练习阶段，在另一浏览器以 390 像素视口登录并接续邀请，完成检查、换工具和独立作答。
+- 教师刷新名单，复核回放与预演。联调时完成 2/3，独立题首答正确 2/2。班级为项目测试账号。用户反馈使用[互测表](../../tests/ProMAICagent_demo_user_test.md)另行收集。
+- 上线后检查公开入口、视频分段、单独服务状态与备份。运维命令已对最新备份完成独立副本校验。[部署记录](deployment.md)
+
+<details>
+<summary>11 月原型的质量基线、重构记录与历史性能样本</summary>
 
 2026 年 11 月 25 日 · 知点翻转课堂
 
@@ -76,3 +121,5 @@ npm audit --audit-level=high
 ```
 
 环境备有 Nginx 和 OpenSSL 时，可运行 `node --test tests/system/nginx-gateway.js` 复验网关。运行 `node --test --experimental-test-coverage tests/unit/*.test.js tests/integration/*.test.js` 可复现覆盖率。 [启动与流程](../../README.md#试一遍学习流程)
+
+</details>

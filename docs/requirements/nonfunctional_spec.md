@@ -1,4 +1,14 @@
-# 非功能需求规格说明书
+# 非功能需求与验收进度
+
+12 月的账号课堂使用 [SQLite 和事件版本](../software/architecture.md)，在 [GitHub 检查](https://github.com/LJHSTO/edu-promaic/pull/21/checks)中验证两种操作系统与两个 Node.js 版本。当前采用以下验收口径。
+
+- 可靠性覆盖同一事件重传、版本冲突、服务重启后的恢复、断网保留输入、用户取消和迟到结果。在线生成最长等待 12 秒，超时可继续使用课包。详见[集成测试](../../tests/integration/测试用例.md)。
+- 低打扰与可用性按学生的帮助偏好、键盘操作、窄屏、课件放大、检查退出和独立阶段分别验证。首次使用者的上手时间与主观体验在[交叉测试](../../tests/ProMAICagent_demo_user_test.md)中记录。
+- 安全要求覆盖项目账号、班级隔离、选择性字段加密、课件沙箱、调用限额和审计校验。班级历史的留存周期和正式机构接入仍待确认。[数据与安全边界](../software/security.md)
+- 低层规则与认证课堂分开测量。分别报告单次判断、旧决策接口和当前师生应用的耗时。[性能记录](../software/code_quality.md)
+
+<details>
+<summary>原型阶段的质量目标、旧接口和机构方案</summary>
 
 版本：0.2；修订日期：2026-10-13；对应议题：[#6](https://github.com/LJHSTO/edu-promaic/issues/6)。
 
@@ -35,3 +45,5 @@
 每项验收保留执行日期、环境、样本数、命令或操作步骤、实际结果与限制。测试通过只对应已执行的案例。性能结果注明测量环境和负载，用户满意度、课堂迁移与保持通过后续试用采集。
 
 关联功能、流程和验收编号见[功能规格](functional_spec.md)，项目风险见[风险管理](../mgmt/risk_mgmt_plan.md)。URPS 分类参考[课程分析文档](https://github.com/bettermorn/IntelligentSWEPractice/blob/main/courseware/pages/part1analyze.md#urps-模型概述)。
+
+</details>
