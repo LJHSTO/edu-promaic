@@ -15,3 +15,14 @@
 | 教师可以怎样复核 | [班级分母](summary.png) · [帮助汇总](replay.png) · [单步回放](player.png) · [更换预测重算](preview3.png) |
 
 [课堂二维码](site-qr.png) · [仓库二维码](repo-qr.png) · [互测表二维码](check-qr.png) · [视频二维码](intro-qr.png)
+
+## 12 月 19 日新增的联调记录
+
+| 讲解位置 | 可核对的界面 |
+|---|---|
+| 第 1、3 页 | [两侧读数和可调整点值](function-hero.png)　[预测和练习引出一次邀请](offer.png) |
+| 第 9 页 | [指定间隔后再缩小十倍](difference.png) |
+| 第 10 页 | [学生收到的回访结果](answer-and-reason.png)　[教师查看两项选择](teacher-return.png)　[按班汇总和讨论建议](class-brief.png) |
+| 现场展示 | [课堂投屏](debate-room.png)　[揭晓后继续追问](debate-answer.png)　[教师跳到换方法的时刻](timeline.png)　[学生回顾](path.png) |
+
+以上来自独立测试班和临时学生账号。回访题随轮次固定，其他账号的题面和选项顺序可能不同。

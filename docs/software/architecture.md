@@ -40,6 +40,13 @@ flowchart LR
 | 护栏 | [输入检查](../../code/core_engine/learning_agent/guardrails.js)、[服务端授权与阶段校验](../../code/backend/platform/study.js)、[推理结果校验](../../code/backend/platform/inference.js)分开执行 | 个人信息可以移除，独立检查暂停答疑，异常回复改用课程材料 |
 | 课程知识 | [课包](../../code/core_engine/tutor/curriculum.js)与[原课件](../../code/backend/platform/materials.js)提供概念、误选类别、题目、原声和来源编号。直接先修关系限定扩展检索 | 点选课件内容，发送前可修改。打开引用后可核对字幕和语音 |
 
+## 结果怎样进入下一节课
+
+1. [回访服务](../../code/backend/platform/return-checks.js)读取独立题结果、练习误选、把握程度与帮助经历，选定本课的检查重点。教师预览与布置时使用相同的题目生成规则。服务端重新核对教师、任务和学习记录集合，名单变化就停止发布。
+2. 学生先确定结论，再选择理由。回访按学习轮次保存单独的加密记录和版本，不改写原独立题。学生端只收到当前一步所需的选项。[学习计划](../../code/core_engine/tutor/path.js)参考已完成的两步结果调整后续建议。
+3. [课堂辨析](../../code/core_engine/tutor/discussion.js)按每人最近一轮已完成的两步结果计数，挑选讨论方向。投屏只接收课节名、新例题、两种说法和讲解。教师备课模型收到的是人数汇总、课内材料与可选动作，程序不会把学生的原句送去备课。
+4. [资料库](../../code/backend/platform/library.js)按课件文件去重并隔离个人收藏。[课件定位](../../code/core_engine/tutor/route-material.js)按知识点、页面类型和讲解序号找到原页。独立阶段关闭本轮资料与提示入口，系统没有锁定浏览器的其他窗口。
+
 ## 数据与控制权
 
 1. 浏览器发送行为，不提交“我已经通过”之类的结论。服务端按账号、任务状态和版本检查请求，根据课件清单校验页码、参数与情形。分界点和两侧极限的对应关系由[课件规则](../../code/core_engine/tutor/course-probe.js)计算。

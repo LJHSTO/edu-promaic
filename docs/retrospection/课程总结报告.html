@@ -55,21 +55,32 @@ td:first-child,th:first-child{font-weight:600;white-space:nowrap}
 .subtle{color:var(--muted)}
 .smallrow td,.smallrow th{padding:7px 8px}
 .tight{margin-top:16px}
-.sheet:nth-child(6) .kpi{margin:11px 0 13px}
-.sheet:nth-child(6) h3{margin-top:19px}
-.sheet:nth-child(7) h3{margin-top:18px}
-.sheet:nth-child(6) .kpi div:last-child{flex:1.25}
+.sheet:nth-child(8) .kpi{margin:11px 0 13px}
+.sheet:nth-child(8) h3{margin-top:19px}
+.sheet:nth-child(9) h3{margin-top:18px}
+.sheet:nth-child(8) .kpi div:last-child{flex:1.25}
+
+.lab .pair{margin-top:17px}
+.lab .img{margin-top:0}
+.lab .pair h3{margin:5px 0 7px}
+.lab .pair h3:not(:first-child){margin-top:20px}
+.lab .pair p{font-size:14.5px}
+.lab .pair .img{padding:7px 10px}
+.sheet .lab table td{padding:7px 9px}
+.lessonfile .callout{margin-top:14px}
+.lessonfile h3{margin-top:17px}
+.lessonfile .img{margin-top:12px}
+.lessonfile .img img{width:100%}
 </style></head>
 <body>
 <section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">微积分翻转课堂　 /　主动学习智能体</div><h1>学生没有开口求助，<br>知点什么时候该问一句？</h1><p class="lead">学生先预测极限会跟着点值变成 5，随后又在练习里选了 4。数字不同，他盯着的却是同一个实心点。知点请他核对这个判断，再根据他的回答决定下一步。</p>
-<figure style="margin:15px auto 4px;width:85%"><img src="../software/media/defense/cover.png" alt="实心点高度为 4，直线从两侧靠近空心点 2" ></figure>
+<figure style="margin:15px auto 4px;width:52%"><img src="../software/media/defense/function-hero.png" alt="实心点高度为 4，直线从两侧靠近空心点 2" ></figure>
 <div class="kpi"><div><strong>4</strong>教学单元</div><div><strong>9</strong>微积分课节</div><div><strong>35</strong>OpenMAIC 资源数</div><div><strong>72</strong>原声讲解段数</div></div>
 <h3>体验与复核</h3>
 <p class="small">学生注册后可以自主学习，也可用邀请码加入教师发布的班级任务。点击或扫码即可打开对应内容。</p>
 <div class="qrs"><a href="https://edu-foundation.ecnu.edu.cn/promaic/"><img src="../software/media/defense/site-qr.png" alt="进入课堂" >进入课堂</a><a href="https://github.com/LJHSTO/edu-promaic/tree/codex/flipped-classroom-mvp"><img src="../software/media/defense/repo-qr.png" alt="代码仓库" >代码仓库</a><a href="https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2"><img src="../software/media/defense/intro-qr.png" alt="产品介绍 · 2:20" >产品介绍 · 2:20</a><a href="https://edu-foundation.ecnu.edu.cn/promaic/check.html"><img src="../software/media/defense/check-qr.png" alt="交叉测试表" >交叉测试表</a></div>
-<p class="note"><a href="https://github.com/LJHSTO/edu-promaic/tree/codex/flipped-classroom-mvp">github.com/LJHSTO/edu-promaic</a>　 /　codex/flipped-classroom-mvp　　 <a href="https://github.com/LJHSTO/edu-promaic/pull/21">查看合并请求 #21</a></p></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.17　　　 01　/　07</span></footer></section>
-
-<section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">01　 /　使用场景</div><h2>同样选 4，知点为什么有时会等？</h2><p class="lead">只看一次作答，很难区分是看错了题，还是把点值当成了极限。先让学生预测一个变化，知点就多了一条可以请他核对的线索。</p>
+<p class="note"><a href="https://github.com/LJHSTO/edu-promaic/tree/codex/flipped-classroom-mvp">github.com/LJHSTO/edu-promaic</a>　 /　codex/flipped-classroom-mvp　　 <a href="https://github.com/LJHSTO/edu-promaic/pull/21">查看合并请求 #21</a></p></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.19　　　 01　/　09</span></footer></section>
+<section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">01　 /　使用场景</div><h2>同样选 4，知点为什么有时会等？</h2><p class="lead">只看一次作答，很难区分是看错了题，还是把点值当成了极限。先让学生预测一次，知点就能对照两次判断。</p>
 <figure class="img" style="max-width:525px;margin:18px auto 0"><img src="../software/media/defense/active.png" alt="知点显示两次选择，请学生确认或更正自己的判断" ></figure>
 <figcaption>图 1　学生看到预测与练习的两次选择，也可以告诉知点自己想检查空心点。</figcaption>
 <h3>只改一个条件</h3>
@@ -78,61 +89,83 @@ td:first-child,th:first-child{font-weight:600;white-space:nowrap}
 <tr><td>跟着变成 5</td><td>选 4</td><td>都在读点值。先问学生要不要核对。</td></tr>
 <tr><td>仍然是 2</td><td>选 4</td><td>两次判断不一致。先让学生自己再试。</td></tr>
 </tbody></table>
-<div class="callout"><b>学生保有决定权</b>可以接受、更正判断、让本题静默，也可以改成只有自己提问时知点才回应。独立检查时，程序关闭所有答疑入口。</div></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.17　　　 02　/　07</span></footer></section>
-
+<div class="callout"><b>学生保有决定权</b>可以接受、更正判断、让本题静默，也可以改成只有自己提问时知点才回应。独立检查时，本轮暂停讲解、提问与笔记。</div></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.19　　　 02　/　09</span></footer></section>
 <section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">02　 /　原生课件</div><h2>没有练习题，怎样陪学生做一次实验？</h2><p class="lead">学生还没有提交答案，已经在试着改变条件。知点记录学生调过的参数。有了两组可以比较的读数，再邀请学生解释变化。</p>
 <figure class="img" style="margin-top:17px"><img src="../software/media/defense/classroom.png" alt="OpenMAIC 原生课件和知点面板" style="width:100%"></figure>
 <figcaption>图 2　学生在原生画布上展开推理、播放讲解、切换实验或关系图。点选讲解中的文字可以发问。</figcaption>
 <h3>把跳跃间断的分界点从 0.5 移到 1</h3>
 <div class="pair"><div><p class="small">同一情形下，左支是 x + 2，右支是 x − 1。程序读取两次已提交的分界点，重算左右极限。只调速度、重复同一个值或切换情形不会构成这组证据。</p></div><div style="flex:.9"><table class="numbers smallrow" style="margin-top:0"><tr><th>分界点</th><th>左极限</th><th>右极限</th></tr><tr><td>0.5</td><td>2.5</td><td>−0.5</td></tr><tr><td>1</td><td>3</td><td>0</td></tr></table></div></div>
-<div class="callout"><b>“让知点演示一次”</b>经学生授权，知点把两步操作放在课件副本里重放。退出后原实验仍停在 1。探索不计错。讲解到图形探索阶段共用一次对照邀请。</div></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.17　　　 03　/　07</span></footer></section>
-
+<div class="callout"><b>“让知点演示一次”</b>经学生授权，知点把两步操作放在课件副本里重放。退出后原实验仍停在 1。探索不计错。讲解到图形探索阶段共用一次对照邀请。</div></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.19　　　 03　/　09</span></footer></section>
 <section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">03　 /　智能体与工具</div><h2>移点没看懂，知点换成两行数</h2><p class="lead">学生接受“函数值与极限”的邀请后，知点让他先移动实心点。如果他仍认为两侧会跟着变，系统就换一种方式展示同一个函数。</p>
 <div class="trio" style="margin-top:22px"><figure class="img"><img src="../software/media/defense/invite.png" alt="①　先核对疑点" ><figcaption>①　先核对疑点</figcaption></figure><figure class="img"><img src="../software/media/defense/graph.png" alt="②　动手移动实心点" ><figcaption>②　动手移动实心点</figcaption></figure><figure class="img"><img src="../software/media/defense/table.png" alt="③　对照同一组取值" ><figcaption>③　对照同一组取值</figcaption></figure></div>
 <p class="small tight">左右两列始终是 1.99 和 2.01，只有 x = 1 这一列从 4 变成 5。学生指出改变的列后，知点收起引导。原题仍等学生自己提交。</p>
 <h3>谁来决定下一步</h3>
 <table class="smallrow"><tr><th>环节</th><th>工程实现</th></tr>
-<tr><td>读取证据</td><td>校验页面、控件、参数与范围。预测、练习、思路、最近帮助和学生偏好一起决定是否邀请。单独停留不作判断。</td></tr>
+<tr><td>读取证据</td><td>校验页面、控件、参数与范围。预测、练习、思路、最近帮助和学生偏好一起决定是否邀请。只有一次误选后才复核前台停顿。</td></tr>
 <tr><td>选择材料</td><td>LangGraph JS 编排检索、工具选择、执行与复核。候选范围限于课件、本课和直接先修课。原声可按片段编号定位。</td></tr>
-<tr><td>调用工具</td><td>学生开启在线讲解后，DeepSeek 可以解释问题、核对理由、从候选工具中作选择。服务器验证出处，计算数值并判分。</td></tr>
+<tr><td>调用工具</td><td>学生开启在线讲解后，DeepSeek 可以解释问题、核对理由、从候选工具中选择。服务器验证出处，计算数值并判分。</td></tr>
 <tr><td>收起帮助</td><td>小检查通过就回到原题。连续两次未通过时暂停。默认每道练习至多主动提醒两次，间隔至少一分钟。</td></tr>
 </table>
-<div class="callout"><b>换一道题再看</b>令 g(x) 在 x ≠ 1 时等于 2x + 1，另给 g(1) = 5。独立题要求判断趋近 1 时的极限。学生能否从新函数得到 3，与在提示下答对原题分开记录。</div></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.17　　　 04　/　07</span></footer></section>
-
+<div class="callout"><b>换一道题再看</b>令 g(x) 在 x ≠ 1 时等于 2x + 1，另给 g(1) = 5。独立题要求判断趋近 1 时的极限。学生能否从新函数得到 3，与在提示下答对原题分开记录。</div></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.19　　　 04　/　09</span></footer></section>
 <section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">04　 /　教师与策略复核</div><h2>让教师重算一次提醒</h2><p class="lead">教师先定位一条班级记录，查看学生当时做了什么、知点给了什么帮助，再把其中的选择带入预演。改变预测时，原记录保持不变。</p>
-<figure class="img" style="width:97%;margin:17px auto 0"><img src="../software/media/defense/player.png" alt="教师回放里选择小检查节点，右侧展示学生对照过的数表" ></figure>
+<figure class="img" style="width:88%;margin:17px auto 0"><img src="../software/media/defense/timeline.png" alt="教师回放里选择小检查节点，右侧展示学生对照过的数表" ></figure>
 <figcaption>图 3　教师可以连续回放或逐项查看。问答、笔记和学生填写的思路原句不进入回放。</figcaption>
 <h3>每节课各枚举 56 条路径</h3>
 <p class="small">在“函数值与极限”和“约分条件与极限”中，取 4 种预测起点和 14 种一至三次的误选顺序，每 15 秒提交一次。对照策略在连续两次误选后发出提醒。两节课分别得到以下结果。</p>
 <div class="line"><span style="flex:14;background:#3d55d7;color:#fff">14</span><span style="flex:24;background:#dce4f6;color:#1a2d54">24</span><span style="flex:12;background:#078577;color:#fff">12</span><span style="flex:6;background:#be5915;color:#fff">6</span></div>
 <div class="key"><span><i style="background:#3d55d7"></i>知点更早</span><span><i style="background:#dce4f6"></i>时机相同</span><span><i style="background:#078577"></i>知点更晚</span><span><i style="background:#be5915"></i>仅对照策略提醒</span></div>
-<p class="small tight">24 条相同的路径中，18 条都在第二次提醒，6 条双方都没有提醒。另有 6 条只在对照策略里提醒。此时学生改变了误选类型，知点先等一等。</p>
+<p class="small tight">24 条时机相同的路径中，18 条都在第二次误选后提醒，6 条双方都没有提醒。另有 6 条只在对照策略里提醒。此时学生改变了误选类型，知点先等一等。</p>
 <div class="callout"><b>32 条路径的决定有差异</b>这说明预测和误选顺序会改变提醒时机。枚举路径不代表真实人群的行为频率，学习效果尚待实测。</div>
-<p class="note"><a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/tests/eval/timing.test.js">逐条期望值与交叉表</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/code/backend/strategy-preview.js">预演程序</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/algorithm/research.md">策略参数与计算方法</a></p></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.17　　　 05　/　07</span></footer></section>
-
-<section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">05　 /　工程验证</div><h2>从一张空白课件追到加载时序</h2><p class="lead">最影响课堂的一次故障发生在学生保存笔记之后。刷新并返回课件，有时按钮和已展开的推理都不见了。课件报告就绪时，画布的宽高仍为零。</p>
+<p class="note"><a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/tests/eval/timing.test.js">逐条期望值与交叉表</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/code/backend/strategy-preview.js">预演程序</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/algorithm/research.md">策略参数与计算方法</a></p></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.19　　　 05　/　09</span></footer></section>
+<section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="lessonfile"><div class="eyebrow">05　 /　独立回访与课堂讨论</div>
+<h2>结论对了，理由也站得住吗？</h2>
+<p class="lead">工程联调中，学生独立答对了新题。回访换了一组条件，先请他选择结论，提交后才给出理由选项。两步都交齐才显示解析。</p>
+<figure class="img"><img src="../software/media/defense/teacher-return.png" alt="回访中学生选对结论二十一，却用单点值解释两侧趋势"></figure>
+<figcaption>图 4　这道题的极限是 21，单点值是 24。只看数值会漏掉学生选中的错误解释。</figcaption>
+<h3>从一条回访记录到一道全班讨论题</h3>
+<p>教师可以按班预览名单，确认后布置回访。知点只统计每人最近一轮交齐的结果。在结论、理由或两步都有疑点的三类里，建议优先讨论人数最多的一类。这次需要核对理由。</p>
+<figure class="img" style="width:89%;margin-inline:auto"><img src="../software/media/defense/debate-room.png" alt="匿名投屏让学生判断哪种说法成立"></figure>
+<figcaption>图 5　投屏换了参数。老师可以先让两组同学各支持一种判断，再揭晓极限 28 和点值 31 的区别。</figcaption>
+<div class="callout"><b>下一次提示怎样变</b>两步都对时，建议两天后再练。还有疑点时，可以立即换题，也能回到匹配的课件片段。若学生允许记忆，下一轮同类误选也会成为邀请依据。首答始终单独保留。</div>
+<p class="note"><a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/code/core_engine/tutor/return-check.js">出题与判分</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/code/core_engine/tutor/discussion.js">讨论方向</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/tests/e2e/platform.test.js">E2E-23 跨设备复验</a></p></div></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.19　　　 06　/　09</span></footer></section>
+<section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="lab"><div class="eyebrow">06　 /　问题理解与实际执行</div>
+<h2>学生说“再缩小十倍”，知点改了什么？</h2>
+<p class="lead">在“从割线到导数”这一课，学生先指定间隔 0.01，再说“再缩小十倍”。程序读取上一张表的参数，用 0.001 重算，保留两次结果供学生比较。</p>
+<div class="pair"><div style="flex:.82"><figure class="img"><img src="../software/media/defense/difference.png" alt="学生比较两次差商取样"></figure></div>
+<div style="flex:1.25"><h3>为什么是 5.999 和 6.001？</h3>
+<p>取 q(x) = x²，在 x = 3 附近考察差商。h ≠ 0 时，化简得到 6 + h。分别代入 −0.001 和 0.001，得到左图中的两个读数。正中间分母为零，程序保留“无定义”。</p>
+<h3>谁能改动数表？</h3><p>学生可以点按钮，也可以直接输入间隔。课堂只执行四档可用值。学生要求 0.5 时，知点说明可用范围，原表保持不变。</p>
+<h3>提问以后怎样核对来源？</h3><p>问题和本题上下文一起确定要找的概念。学生打开引用可查看原文和编号。来源含课件配音时，还可以直接定位原声。</p></div></div>
+<h3 style="margin-top:17px">三批新问句，先查范围再查依据</h3>
+<table><tr><th>首次运行</th><th>课内允许</th><th>超纲识别</th><th>初次暴露的问题</th></tr>
+<tr><td>第一批</td><td>27 / 27</td><td>5 / 9</td><td>相同术语误配了超出课程范围的材料。</td></tr>
+<tr><td>第二批</td><td>26 / 27</td><td>9 / 9</td><td>一个含 Δx 的位移问题被误拦。</td></tr>
+<tr><td>第三批</td><td>27 / 27</td><td>9 / 9</td><td>此次未发现新的范围误判。</td></tr></table>
+<p class="note">用课程标题和概念生成 108 条输入，文字去重后 106 条。修复后，81 条课内输入能回查材料，27 条超纲输入均提示依据不足。这里检查的是收录范围和引文，解释质量需逐题核对。</p>
+<div class="callout"><b>真实服务抽测</b>同一自学账号连续问九课，每课一问。5 次使用在线结果，1 次回复未通过校验，3 次达到上限后改用课包。原课包对切线作图、分段宽度解释不够，已补充并复验。<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/tests/eval/问答复核.md">复核记录</a></div></div></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.19　　　 07　/　09</span></footer></section>
+<section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">07　 /　工程验证</div><h2>怎样复现课堂里的故障？</h2><p class="lead">最影响课堂的一次故障发生在学生保存笔记之后。刷新并返回课件，有时按钮和已展开的推理都不见了。课件报告就绪时，画布的宽高仍为零。</p>
 <table><tr><th>缺陷</th><th>现象和处置</th><th>复验方式</th></tr>
 <tr><td><a href="https://github.com/LJHSTO/edu-promaic/issues/25">#25</a></td><td>课件偶发空白。等容器可测量后初始化，尺寸变化时重新布局。</td><td>原路径 6 轮中有 3 轮异常。修复后连续 6 轮通过，另逐页复核 39 个入口。</td></tr>
-<tr><td><a href="https://github.com/LJHSTO/edu-promaic/issues/24">#24</a></td><td>线索重复提问，依据只有外链。补上所用原文和版本。</td><td>核对引用内容。账号课堂可返回相应语音。</td></tr>
-<tr><td><a href="https://github.com/LJHSTO/edu-promaic/issues/23">#23</a></td><td>等待时看不出提交结果。补齐状态、停止和重试。</td><td>模拟延迟与断网，检查输入保留、撤销和重复计分。</td></tr>
-<tr><td><a href="https://github.com/LJHSTO/edu-promaic/issues/22">#22</a></td><td>旧课堂第 21 条记录出现后，最早记录无法回放。统一查询范围。</td><td>核对首条、末条、空集合、筛选和导出。</td></tr></table>
-<h3>12 月 17 日回归测试</h3>
-<div class="kpi"><div><strong>158</strong>单元与集成测试</div><div><strong>52</strong>专项评测</div><div><strong>22</strong>浏览器测试</div><div><strong>96.85%</strong>后端与核心引擎行覆盖率</div></div>
-<p class="small">上述测试均通过。专项评测含 50 条问答样本和两节课的时机枚举。浏览器测试包括早期版本与账号课堂。另在公网用联调账号核对了真实模型的课件引用、跨设备接续和教师回放。</p>
+<tr><td><a href="https://github.com/LJHSTO/edu-promaic/issues/27">#27</a></td><td>课外问题误配教材。改为先确认范围，再从课内选材料。</td><td>最初四条超纲问题误放行，一条课内问题被拦。修复后均通过复验。</td></tr>
+<tr><td><a href="https://github.com/LJHSTO/edu-promaic/issues/29">#29</a></td><td>提交成功后丢包，再发却报冲突。重试沿用原操作编号。</td><td>服务器写入后主动中断连接。重发问题，最终只出现一组问答。</td></tr>
+<tr><td><a href="https://github.com/LJHSTO/edu-promaic/issues/30">#30</a></td><td>按 Esc 后快速重开弹窗，旧的关闭事件清空了新内容。</td><td>修复前稳定复现。修复后在公网重开十次，标题与按钮都保留。</td></tr></table>
+<h3>12 月 19 日回归测试</h3>
+<div class="kpi"><div><strong>171</strong>单元与集成测试</div><div><strong>73</strong>专项评测</div><div><strong>29</strong>浏览器测试</div><div><strong>96.78%</strong>后端与核心引擎行覆盖率</div></div>
+<p class="small">本机上述测试全部通过。分支覆盖率 92.41%。Linux 和 Windows 分别在 Node.js 22、24 上通过了持续集成检查。<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/code_review.md">缺陷记录</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/tests/交叉测试预检.md">33 项预检</a></p>
 <h3>30 个账号同步完成九节课</h3>
 <p class="small">本机回环服务使用独立 SQLite 数据库，每 5 秒一批，持续 10 分钟。三组学生分别接受邀请、暂缓或继续独立尝试。教师端按课核对了 270 份独立首答。数据库与审计链校验通过。</p>
 <table class="numbers smallrow"><tr><th>请求范围</th><th>成功 / 总量</th><th>P50</th><th>P95</th><th>P99</th></tr>
-<tr><td>登录后课堂操作</td><td>3,600 / 3,600</td><td>23.38 ms</td><td>43.30 ms</td><td>51.90 ms</td></tr>
-<tr><td>其中提交答案</td><td>1,350 / 1,350</td><td>27.27 ms</td><td>47.86 ms</td><td>57.28 ms</td></tr></table>
-<p class="note">macOS，10 核，16 GiB，Node.js 26.13。未计注册、媒体、公网和外部推理。<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/media/platform-benchmark-fe4a749.json">原始统计</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/scripts/benchmark-platform.js">复现实验</a></p></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.17　　　 06　/　07</span></footer></section>
-
-<section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">06　 /　交付与复盘</div><h2>课堂版做到了哪一步</h2><p class="lead">系统已部署到指定的公网测试路径。教师用一次性开班码注册，学生用邀请码入班。发布、回放和复习都按班级、课节版本和学习轮次记录。</p>
+<tr><td>登录后课堂操作</td><td>3,600 / 3,600</td><td>23.61 ms</td><td>46.09 ms</td><td>60.82 ms</td></tr>
+<tr><td>其中提交答案</td><td>1,350 / 1,350</td><td>27.93 ms</td><td>52.60 ms</td><td>95.50 ms</td></tr></table>
+<p class="note">macOS，10 核，16 GiB，Node.js 26.13。未计注册、媒体、公网和外部推理。<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/media/platform-benchmark-095f1c5.json">原始统计</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/scripts/benchmark-platform.js">复现实验</a></p></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.19　　　 08　/　09</span></footer></section>
+<section class="sheet"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">08　 /　交付与复盘</div><h2>课堂版做到了哪一步</h2><p class="lead">系统已部署至指定的公网测试路径。教师用一次性开班码注册，学生用邀请码入班。发布、回放和复习都按班级、课节版本和学习轮次记录。</p>
 <h3>工程取舍</h3><p class="small">我们参考 HCI 项目的帮助偏好、介入时机和退出机制，复用获准的静态课件与模型推理入口。课堂独立管理账号、数据库与权限。研究组别、量表和参与者记录不进入课堂应用。</p>
 <p class="small">HTTPS 网关只把课堂子路径交给回环服务。学生未开启在线讲解时，知点使用课包检索和数值工具。学习详情与摘要加密保存，教师以结构化事件回看。最新备份已在隔离目录重新打开，数据库和审计签名均通过校验。</p>
 <h3>接下来的验收</h3>
-<table class="smallrow"><tr><td>12 月 24 日</td><td>其他组独立使用课堂，记录提示时机、依据可查性、退出与续学。<a href="https://edu-foundation.ecnu.edu.cn/promaic/check.html">33 项记录表</a>保留失败和未覆盖项目。真人反馈待收集。</td></tr>
+<table class="smallrow"><tr><td>12 月 24 日</td><td>其他组独立走查课堂，记录提示时机、引用与接续。自由提问需登录。<a href="https://edu-foundation.ecnu.edu.cn/promaic/check.html">33 项记录表</a>保留失败和未覆盖项目。真人反馈待收集。</td></tr>
 <tr><td>12 月 31 日</td><td>复核部署链接、账号与恢复。正式教育网使用仍需校方确认身份体系、数据处理、日志与异地备份，并完成要求的等级保护测评。</td></tr></table>
 <h3>参考资料</h3>
 <ol class="sources"><li><div>课程课件　<a href="https://bettermorn.github.io/IntelligentSWEPractice/courseware/91">核心 I</a> · <a href="https://bettermorn.github.io/IntelligentSWEPractice/courseware/92">核心 II</a> · <a href="https://bettermorn.github.io/IntelligentSWEPractice/courseware/16">产品介绍</a> · <a href="https://bettermorn.github.io/IntelligentSWEPractice/courseware/198">测试用例</a> · <a href="https://bettermorn.github.io/IntelligentSWEPractice/courseware/209">交叉测试</a> · <a href="https://bettermorn.github.io/IntelligentSWEPractice/courseware/212">部署</a> · <a href="https://bettermorn.github.io/IntelligentSWEPractice/courseware/294">项目结构</a></div></li><li><div>测试与安全示例　<a href="https://github.com/bettermorn/AIAgent/blob/main/code/IndustryAgent/HealthAssistant/HealthAssistant-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B.md">HealthAssistant 测试用例</a> · <a href="https://github.com/bettermorn/TCMRxAgent/blob/main/agent/tcmagent/core/guardrails.py">TCMRxAgent 护栏示例</a> · <a href="https://github.com/bettermorn/agent-web-security/blob/main/CodeSecuritySKILL.md">代码安全检查</a> · <a href="https://github.com/bettermorn/agent-web-security/blob/main/CodeSecuritySkill-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md">使用说明</a></div></li><li><div>课程要求　<a href="https://github.com/bettermorn/IntelligentSWEPractice/blob/main/docs/%E7%AD%89%E4%BF%9D%E4%B8%89%E7%BA%A7_%E8%BD%AF%E4%BB%B6%E8%AE%BE%E8%AE%A1%E5%BC%80%E5%8F%91%E9%83%A8%E7%BD%B2%E8%A6%81%E6%B1%82.md">三级等保软件设计、开发与部署要求</a></div></li><li><div><a href="https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=BAFB47E8874764186BDB7865E8344DAF">GB/T 22239-2019 等级保护基本要求</a> · <a href="https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7E736CDF4502B6FF1258DD250AA3EC8C">GB/T 28448-2019 等级保护测评要求</a></div></li><li><div><a href="https://github.com/LJHSTO/calculus-quest-experiment/tree/codex/r43-team-test-20261129">Calculus Quest · r43 教学资源与主动帮助设计</a> · <a href="https://github.com/LJHSTO/calculus-quest-experiment/tree/0dee278d62fcbfce9ee3480558e91ffa36d33b54">本次引用的资源版本 0dee278</a></div></li><li><div><a href="https://github.com/THU-MAIC/OpenMAIC">THU-MAIC · OpenMAIC</a> · <a href="https://docs.langchain.com/oss/javascript/langgraph/graph-api">LangGraph JS · Graph API</a> · <a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/data/course-packs/openmaic/NOTICE.txt">第三方许可</a></div></li><li><div><a href="https://openstax.org/books/calculus-volume-1/pages/2-2-the-limit-of-a-function">OpenStax · Calculus Volume 1, §2.2 The Limit of a Function</a></div></li></ol>
-<p class="note"><a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/architecture.md">架构</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/security.md">安全核验</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/deployment.md">部署与恢复</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/pull/21">提交与持续集成检查</a></p></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.17　　　 07　/　07</span></footer></section>
+<p class="note"><a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/architecture.md">架构</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/security.md">安全核验</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/deployment.md">部署与恢复</a>　 /　<a href="https://github.com/LJHSTO/edu-promaic/actions/runs/50518172130">运行版本自动检查</a></p></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.19　　　 09　/　09</span></footer></section>
+
 </body></html>

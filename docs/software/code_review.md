@@ -1,5 +1,20 @@
 # 知点代码评审与缺陷复验
 
+## 12 月 19 日的课堂版
+
+本次从学生的真实操作路径检查输入、工具、断线恢复和回访。测试账号与问句由项目组构造。以下六项在 GitHub 上分别记录和关闭。
+
+| 缺陷 | 修改与原因 | 复验 |
+|---|---|---|
+| [#26](https://github.com/LJHSTO/edu-promaic/issues/26) 去掉号码后仍被拦截 | 一并移除身份标签，保留单独成句的数学问题，更新未提交草稿 | EV-D03 和 E2E-15。切换偏好后不再出现先前移除的号码 |
+| [#27](https://github.com/LJHSTO/edu-promaic/issues/27) 超纲问题配上无关教材，短追问丢失对应概念 | 先核对问题范围，再按概念匹配章节和语音，短追问仅继承同一题的线索 | EV-D01 至 06。首批有四个超纲问题未识别，第二批漏掉一个正常输入。已加入固定回归 |
+| [#28](https://github.com/LJHSTO/edu-promaic/issues/28) 讲解中的间隔在工具上选不到 | 按实际执行的数表生成操作说明，指定间隔由程序核验，保留上次取样 | EV-D07、10、E2E-17。公网实测从 0.01 调到 0.001，0.5 未改变数表 |
+| [#29](https://github.com/LJHSTO/edu-promaic/issues/29) 切页丢草稿，重发误报冲突 | 在本页按账号和轮次保留文本。对未确认成功的同一操作沿用请求编号 | E2E-25。服务器写入后模拟丢包，最终只有一组问答 |
+| [#30](https://github.com/LJHSTO/edu-promaic/issues/30) 快速重开弹窗后内容为空 | 浏览器延后分发上一次关闭事件，处理时先检查弹窗是否已经重新打开 | Linux 首先发现。E2E-29 在修改前复现，修复后与 E2E-26 连续 5 轮通过。公网连续重开 10 次通过 |
+| [#31](https://github.com/LJHSTO/edu-promaic/issues/31) 在线次数范围提示不准，零额度首条仍可请求 | 修正首次计数条件和提示。指定取样不调用模型，课包补上切线作图及分段取值 | IT-P20 和 EV-D10、11。额度为零时第一次请求也只查课包 |
+
+[课堂代码](https://github.com/LJHSTO/edu-promaic/commit/095f1c59151998245308b84f7b8033373aa9a2e3) · [问答复核](../../tests/eval/问答复核.md) · [跨设备与投屏](../../tests/integration/测试用例.md)
+
 ## 12 月 17 日的课堂版
 
 本次复核围绕一名学生在课件中的一次操作展开，检查事件从浏览器到教师回放能否保留原意。评审范围包括 [课件播放器](../../code/frontend/platform/player.js)、[课堂服务](../../code/backend/platform/study.js)、[主动判断](../../code/core_engine/tutor/coach.js)和[教师视图](../../code/backend/platform/teaching.js)。

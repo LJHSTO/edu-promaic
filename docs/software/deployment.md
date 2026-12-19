@@ -2,7 +2,7 @@
 
 [公网测试环境](https://edu-foundation.ecnu.edu.cn/promaic/) · [健康检查](https://edu-foundation.ecnu.edu.cn/promaic/api/health) · [交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)
 
-12 月 17 日验证的课堂使用 Ubuntu 24、Node.js 24、单进程 SQLite 和 systemd。生产配置只在本机回环接收来自 HTTPS 网关的请求。公网使用路径 `/promaic/`，入口程序是 [platform/server.js](../../code/backend/platform/server.js)。课堂程序版本为 [fe4a749](https://github.com/LJHSTO/edu-promaic/commit/fe4a749bc75cb53dedeef67b112e65a1392beac1)，产品视频单独更新到 [8c9c11a](https://github.com/LJHSTO/edu-promaic/commit/8c9c11a8d60cb6f0925d2b0eac08528498180aca)。[安全与合规事项](security.md)
+12 月 19 日验证的课堂使用 Ubuntu 24、Node.js 24、单进程 SQLite 和 systemd。生产配置只在本机回环接收来自 HTTPS 网关的请求。公网使用路径 `/promaic/`，入口程序是 [platform/server.js](../../code/backend/platform/server.js)。课堂程序版本为 [095f1c5](https://github.com/LJHSTO/edu-promaic/commit/095f1c59151998245308b84f7b8033373aa9a2e3)，产品视频单独更新到 [8c9c11a](https://github.com/LJHSTO/edu-promaic/commit/8c9c11a8d60cb6f0925d2b0eac08528498180aca)。[安全与合规事项](security.md)
 
 ## 构建与发布
 
@@ -70,9 +70,14 @@ curl -fsS --range 0-63 -o /dev/null -w '%{http_code}\n' "$url/intro.mp4?v=2"
 - 学生用班级邀请码加入，在 OpenMAIC 页面展开推理、播放原声、改变参数。接受一次邀请，在另一台设备接续，完成独立检查。教师刷新后可以回放。全程步骤见[答辩讲稿](../slides/答辩讲稿.md)。
 - 若已配置模型，经用户选择开启后，检查自由问题的回复来源、工具和讲解片段。关闭后验证本地材料仍然可用。使用无个人信息的测试问题。
 
+- 教师预览名单、确认布置，学生跨设备完成结论与理由两步。核对独立题首答、回访问答、导出和投屏。停止屏幕共享后再退出投屏。
+- 复查上一版账号和课程能否读取。回访与收藏使用新增的两张表，保留原有学习记录。升级前在线备份，升级后分别核验新库和最近备份。
+
+12 月 19 日，候选程序先在临时用户和隔离数据库上启动。第一次切换时，发布脚本的文本匹配没有识别新模块，按预案自动切回旧版。后续改用文件摘要核对并重新发布。最终版本检查 34 份公开资源，验证健康状态、视频分段、登录接续、回访结果和模型服务。[联调记录](code_quality.md)
+
 ## 备份与回滚
 
-`sudo /opt/edu-promaic-platform/platform-admin backup` 调用 SQLite 在线备份，检查数据库完整性，把副本放入独立的 root 私有目录，再用原密钥打开副本核验审计签名。2026 年 12 月 17 日已在测试机完成上述过程。备份文件和对应密钥分开保管，备份目录应纳入机构的异地备份与留存方案。[管理脚本](../../deployment/linux/platform-admin.sh) · [数据库工具](../../code/backend/platform/manage.js)
+`sudo /opt/edu-promaic-platform/platform-admin backup` 调用 SQLite 在线备份，检查数据库完整性，把副本放入独立的 root 私有目录，再用原密钥打开副本核验审计签名。2026 年 12 月 19 日已在测试机完成上述过程。备份文件和对应密钥分开保管，备份目录应纳入机构的异地备份与留存方案。[管理脚本](../../deployment/linux/platform-admin.sh) · [数据库工具](../../code/backend/platform/manage.js)
 
 - **回滚程序时**，先确认数据格式兼容，再把 `release` 指向上次验证的目录，按上节的方式切换链接、重启并验收。视频可单独切回上一版。
 - **恢复数据时**，先将备份复制到隔离目录，用匹配的主密钥和目标程序运行 `manage.js verify`。确认恢复点和影响范围后，停止写入并另存故障现场，保留原库、WAL 与 SHM。保持系统目录的所有权和访问权限，使用已验证的副本替换数据库。不可混用原库的 WAL、SHM。启动后复核登录、作答、历史版本和教师统计。
