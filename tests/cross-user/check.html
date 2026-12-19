@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <title>知点 · 交叉用户测试记录</title>
+ <link rel="stylesheet" href="./check.css">
+ <script defer src="./check.js"></script>
+</head>
+<body>
+ <header><div class="wrap">
+   <p>智能软件工程实践　 /　交叉用户测试</p>
+   <h1>知点 ProMAIC</h1>
+   <p>先独立体验，再按实际观察填写。请别写姓名、学号、账号、开班码和联系方式。记录暂存在本标签页，关页前请导出。页面不向服务器提交评价。</p>
+   <a href="https://edu-foundation.ecnu.edu.cn/promaic/" target="_blank" rel="noopener noreferrer">打开知点课堂 ↗</a>
+ </div></header>
+ <main class="wrap">
+  <section class="metadata">
+   <label>测试组代号<input name="team" maxlength="40" placeholder="例如 第三组"></label>
+   <label>测试日期<input name="day" type="date"></label>
+   <label>设备与浏览器<input name="device" maxlength="80" placeholder="机型、浏览器和窗口宽度"></label>
+  </section>
+  <details class="guide">
+    <summary>首次观察后再展开任务说明</summary>
+    <ol>
+     <li>先看首页，写下第一印象。注册学生账号或登录后，进入“函数值与极限”。打开概念讲解，尝试选中一句话来提问，核对材料出处。</li>
+     <li>切换到“拖动实验”，选择跳跃间断，两次调整分界点。记录你提问前知点做了什么。尝试接受或暂缓，核对课件参数。</li>
+     <li>在图形探索中，先预测“跟着变成 5”，第一题选 4。按你自己的想法接受、纠正或暂缓帮助。记录小检查时知点是否改变方法。</li>
+     <li>完成独立题，查看回顾，换设备登录。班级任务还可以请教师从“回看”进入“用这组选择做对照”，只改预测，记录决定是否改变。</li>
+     <li>打开“复习计划”，在一道新题上先选结论、再选理由，核对回访和原来的独立题是否分别记录。有教师账号时，先预览名单再布置回访。学生完成后，在教师端刷新，检查投屏题与学生题是否有区别、有没有显示身份信息。</li>
+     <li>用虚构内容测隐私和风险。请勿输入本人或他人的隐私。无法进入的角色和无法触发的场景选择“未覆盖”，写明原因。</li>
+    </ol>
+    <p>每项都要写明具体操作、现象或截图编号、判定依据和一条可执行建议。多问项目逐项检查。截图在交回前遮盖账号及敏感内容。</p>
+  </details>
+  <div class="toolbar">
+    <div><strong id="tally" aria-live="polite"></strong><progress max="33" value="0" aria-label="已填写题数"></progress></div>
+    <button id="save">导出 Markdown</button>
+  </div>
+  <div id="groups"></div>
+  <section class="end">
+   <h2>测试结论</h2>
+   <label>试用记录与截图目录<textarea name="observations" placeholder="S01 · 时间、操作路径、观察、图片文件名"></textarea></label>
+   <label>最影响使用的三个问题<textarea name="critical" placeholder="一行一个，写题号、现象、影响、改进"></textarea></label>
+   <label>总体评价<textarea name="conclusion" placeholder="用三至五句说明能否走完主任务、最有用的帮助和最大的障碍。"></textarea></label>
+   <label>自评<textarea name="confidence" placeholder="最有把握和最没把握的判定、重复次数、没能覆盖的场景及原因。"></textarea></label>
+   <div id="scores"></div>
+   <p id="feedback" role="status"></p>
+   <button id="check">检查漏项</button> <button id="clear">清空本页</button>
+   <dialog><h3>清空这份记录？</h3><p>将移除当前标签页的草稿。已经下载的文件不会改变。</p>
+    <button id="keep" autofocus>取消</button> <button id="confirm">确认清空</button></dialog>
+  </section>
+ </main>
+</body></html>

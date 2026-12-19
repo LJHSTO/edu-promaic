@@ -1,4 +1,6 @@
-# 主动学习策略模块
+# 研究策略原型的导入记录
+
+当前课堂由 [tutor/coach.js](../../code/core_engine/tutor/coach.js) 和 [tutor/studio.js](../../code/core_engine/tutor/studio.js) 处理练习和课件事件。[决策说明](../algorithm/research.md)列出了参数、输入和实际运行结果。下文记录早期 CommonJS 模块的来源和独立测试范围。
 
 代码来自 [Calculus Quest 的 proactive_test 分支提交 365ae97](https://github.com/LJHSTO/calculus-quest/tree/365ae97)。导入范围为 `lib/proactive-policy/` 下的证据包、时机门控和支架动作三个模块。保留 CommonJS 接口，使用 `.cjs` 扩展名适配课设的 ES 模块包。
 

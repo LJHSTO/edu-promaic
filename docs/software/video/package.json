@@ -8,14 +8,17 @@
     "render": "node 渲染.cjs"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.537",
-    "@remotion/media": "4.0.537",
+    "@remotion/cli": "4.0.550",
+    "@remotion/media": "4.0.550",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "remotion": "4.0.537"
+    "remotion": "4.0.550"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "@types/react": "19.2.7"
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "semver@7.5.3": "7.8.6"
   }
 }

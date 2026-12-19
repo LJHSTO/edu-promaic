@@ -1,36 +1,43 @@
-# 知点体验视频源文件
+# 知点产品介绍
 
-140 秒，1920×1080，30fps。[观看完整体验](../media/原型完整体验.mp4)。
+[在线播放](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2) · [仓库成片](../media/原型完整体验.mp4) · [同步字幕](产品介绍.srt) · [进入课堂](https://edu-foundation.ecnu.edu.cn/promaic/)
 
-## 画面与时间轴
+140 秒，1920 × 1080，30 fps。原片的 15 个场景和六处点击声保持原时序。本版在原有 Remotion 组件中更新了四单元课程页和帮助偏好，插入 OpenMAIC 例题原页。片中的师生操作按示例情境编排。
 
-视频沿着同一个工作台展开：进入课程 → 帮助偏好 → 概念讲解 → 作答 → 线索与出处 → 图形探索 → 自我解释 → 独立检查 → 学习回顾 → 教师回放 → 课程发布。
+| 时间 | 画面中发生的事 |
+|---|---|
+| 00:00–00:25 | 进入工作台，选择“函数值与极限”和帮助方式。 |
+| 00:25–00:45 | 逐步展开左右趋近的推理，先预测“跟着变成 5”，练习时又选 4。 |
+| 00:45–01:04 | 知点关联两次选择，学生接受邀请，展开课内依据。 |
+| 01:04–01:26 | 图形检查没通过，知点换用数表。学生发现只有一列变化，回到原题写下理由。 |
+| 01:26–01:47 | 换一个函数，学生独立选出 3，再回看帮助记录。 |
+| 01:47–02:20 | 教师回放另一位学生的误选，预览条件对比，发布新版。 |
 
-- `平台界面.tsx`：课程、助教、题目、图形、记录和教师页面。
-- `场景.json`：15 个场景的时长、字幕、取样时点和关键点击。
-- `Film.tsx`：画面组合、鼠标动作、封面与音轨。
-- `界面检查.cjs`：检查文字是否被裁切，并按按钮位置生成点击坐标。
-- `混音.py`：连续音乐和六处低音量点击声。
-- `渲染.cjs`：导出图片、开场预览和完整视频。
+## 编辑和复现
 
-页面由独立的界面组件绘制，文字与图形均可编辑。交互原型的操作记录仍由 `story.json` 和 `截图与验证.cjs` 保存，入口见[工作台](../walkthrough/index.html)。
+- [平台界面.tsx](平台界面.tsx) 绘制工作台、动态函数图、对照表和教师时间线。[Film.tsx](Film.tsx) 负责镜头、字幕、封面与音轨。
+- [场景.json](场景.json) 记录时长、字幕、抽检帧和点击时点。[界面检查.cjs](界面检查.cjs) 以浏览器实测坐标重建 [点击位置.json](点击位置.json)，检查中文排版。
+- `public/openmaic-0.png` 到 `openmaic-3.png` 分别来自已登录课堂“函数值与极限 → 例题推理”原页及三次展开后的内容区。产品运行时由 [课件播放器](../../../code/frontend/platform/player.js) 加载课件并接收事件。
+- 在本目录运行 `npm ci`。设置 `CHROME_PATH` 指向 Chrome，`ZHIDIAN_PLAYWRIGHT_MODULE` 指向仓库安装的 playwright-core 目录。运行 `node 界面检查.cjs`、`node 渲染.cjs --stills` 后，检查根目录下的 `output/v3`。
+- 复用成片音轨时先保留原文件，再运行 `node 渲染.cjs --picture-only`。在仓库根执行下列命令，原音轨直接复用，输出写入新文件。
 
-## 配乐
+```sh
+ffmpeg -i output/v3/picture.mp4 -i docs/software/media/原型完整体验.mp4 \
+  -map 0:v:0 -map 1:a:0 -c copy -movflags +faststart output/v3/知点-产品介绍.mp4
+```
 
-使用 Francisco Alvear 的 **Dreamy Jazz**，从原曲开头连续播放至结尾。开场 2.8 秒留给进入操作；阅读与独立检查处用六秒渐变轻降音量，保持乐句连续。声音事件与时间见 `声音事件.json`。
+[声音事件.json](声音事件.json) 记录原音轨的时间点。配乐为 Francisco Alvear 的 [Dreamy Jazz](https://assets.mixkit.co/music/645/645.mp3)，授权说明见 [Mixkit](https://mixkit.co/license/modal/musicFree/)。如需重新混音，先把获准使用的曲目保存为 `output/v3/dreamy-jazz.mp3`，设置 `FFMPEG_PATH`，使用装有 NumPy 的 Python 运行 [混音.py](混音.py)，再执行 `npm run render`。原始配乐不随源码分发。
 
-[下载配乐](https://assets.mixkit.co/music/645/645.mp3) · [Mixkit Stock Music Free License](https://mixkit.co/license/modal/musicFree/)
+## 课堂操作实录
 
-配乐用于成片，原始音乐文件不随仓库分发。点击声由脚本合成。
+[操作录像](../media/答辩操作实录.mp4)和[字幕](答辩操作实录.srt)记录 12 月 19 日的课堂版。原 140 秒产品介绍保留。实录为 1920 × 1080、25 fps 的 H.264 文件，时长 105.32 秒，含中文画面字幕，不含旁白或音乐。
 
-## 编辑与导出
+使用课堂程序和临时数据库在两个 Chrome 会话中创建测试班级、发布课节、模拟学生作答。录制从双方登录后开始。蓝色圆点指示按下的位置。字幕说明操作，程序根据实际输入给出判断和回访题。片中使用测试代号，不含账号密码、开班码或班级邀请码。
 
-1. 将配乐保存为仓库根目录下的 `output/v3/dreamy-jazz.mp3`。
-2. 设置 `FFMPEG_PATH`，运行 `python docs/software/video/混音.py`。需要 Python、NumPy 和 FFmpeg。
-3. 在本目录运行 `npm ci`。依赖版本固定在 lockfile 中。
-4. 运行 `node 界面检查.cjs`，检查布局并更新 `点击位置.json`。需要 playwright-core，可通过 `ZHIDIAN_PLAYWRIGHT_MODULE` 指定已安装模块。
-5. 运行 `node 渲染.cjs --stills` 检查页面、点击位置和封面，再运行 `npm run render` 导出完整成片。
-
-`npm run studio` 打开编辑预览；`node 渲染.cjs --preview` 导出前 18 秒。主合成为 Experience，Experience-NoSfx 仅保留配乐；各 Scene 合成可单独编辑，Cover 用于封面。
-
-Windows 默认使用已安装的 Chrome。其他环境设置 `CHROME_PATH`，并安装支持中文的字体。正文使用 Microsoft YaHei UI，公式使用 Georgia。可通过 `ZHIDIAN_VIDEO_MODULES` 复用同版本依赖。
+| 时间 | 可核对的流程 |
+|---|---|
+| 0:00 至 0:19 | 进入原生例题，预测点值变化，再回到原图选择极限 |
+| 0:19 至 0:40 | 主动邀请，图形检查换成数表，知点退出 |
+| 0:40 至 1:08 | 独立题首答，教师回放，只改预测重算提醒 |
+| 1:08 至 1:30 | 教师布置回访，学生先提交结论，再选理由 |
+| 1:30 至 1:45 | 教师从回访汇总生成新讨论题，投屏后再揭晓 |
