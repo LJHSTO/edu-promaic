@@ -1,9 +1,10 @@
+import { openLibrary, protectedTask } from './library.js';
 import { box, button, by, h, input, logo, p, showDialog, tag } from './ui.js';
-import { privacy } from './auth.js';
+import { privacy, welcomeLinks } from './auth.js';
 import { glyph } from './symbols.js';
 
 const student = [
-  ['home', 'grid', '我的课程'], ['notes', 'note', '我的笔记'], ['history', 'chart', '学习记录'], ['prefs', 'settings', '帮助偏好']
+  ['home', 'grid', '我的课程'], ['reviews', 'clock', '复习计划'], ['notes', 'note', '我的笔记'], ['history', 'chart', '学习记录'], ['prefs', 'settings', '帮助偏好']
 ];
 const teacher = [
   ['home', 'chart', '学习概览'], ['replay', 'play', '过程回放'], ['editor', 'book', '课程管理'], ['account', 'settings', '账号设置']
@@ -90,10 +91,11 @@ function mobileNav() {
 function headerBar(app, name, teaching) {
   const { buttonNode, shade } = mobileNav();
   const { user } = app.state;
+  const protectedNow = protectedTask(app.active);
   return box('desk-bar', shade, buttonNode,
     box('crumbs', glyph('book', 19), h('span', {}, teaching ? '教学工作台' : '学习工作台'), h('i', {}, '/'), h('strong', {}, name)),
-    box('desk-tools', button(glyph('search', 18), () => browse(app, true), 'quiet', { 'aria-label': '搜索课程' }),
-      button('课程资料', () => browse(app, false), 'quiet resources'),
+    box('desk-tools', !protectedNow && button(glyph('search', 18), () => browse(app, true), 'quiet', { 'aria-label': '搜索课程' }),
+      !protectedNow && button([glyph('book', 17), h('span', {}, '课程资料')], () => openLibrary(app), 'quiet resources', { 'aria-label': '课程资料' }),
       button([h('span', { class: 'handle' }, user.handle), h('span', { class: 'profile-letter' }, teaching ? '师' : '学')],
         app.account, 'profile-button quiet', { title: '管理我的账号' })));
 }
@@ -103,7 +105,7 @@ export function shell(app, run) {
   document.body.classList.toggle('anonymous', !user);
   document.body.classList.remove('menu-open');
   by('footer').replaceChildren(box('footer-inner', p('知点 Edu ProMAIC  ·  微积分翻转课堂'), button('隐私与记录', privacy, 'plain')));
-  if (!user) return by('header').replaceChildren(box('header-inner', logo()));
+  if (!user) return by('header').replaceChildren(box('header-inner', logo(), welcomeLinks()));
   const teaching = user.role === 'teacher';
   const menu = teaching ? teacher : student;
   const active = app.selected.page ?? 'home';

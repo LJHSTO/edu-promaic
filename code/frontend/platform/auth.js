@@ -1,20 +1,33 @@
+import { glyph } from './symbols.js';
+import { graph } from './graph.js';
 import { api, box, button, by, check, details, download, form, groupCode, h, input, label, p, showDialog, submit, title } from './ui.js';
 
 const names = { login: '登录', student: '学生注册', teacher: '教师注册', recover: '找回账号' };
 const passwordHint = '10 至 128 个字符，包含字母和数字，避开账号。';
-const pass = (name, auto) => input(name, { type: 'password', placeholder: auto === 'current-password' ? '请输入密码' : '设置新密码', autocomplete: auto, minlength: 10, maxlength: 128 });
+function pass(name, auto) {
+  const field = input(name, { type: 'password', placeholder: auto === 'current-password' ? '请输入密码' : '设置新密码',
+    autocomplete: auto, minlength: 10, maxlength: 128 });
+  const toggle = h('button', { type: 'button', class: 'quiet reveal-password', 'aria-label': '显示密码' }, glyph('view', 18));
+  toggle.onclick = () => {
+    const show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    toggle.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+    toggle.replaceChildren(glyph(show ? 'hide' : 'view', 18));
+  };
+  return box('password-entry', field, toggle);
+}
 const code = (name, hint) => input(name, { placeholder: hint, autocomplete: 'off', maxlength: 64, spellcheck: 'false' });
 
 export function privacy() {
   showDialog('你的学习记录',
     p('请使用自选账号，不用真名、学号或手机号。不要在提问、笔记和班级留言里写个人信息。'),
     title('谁可以看到', 3),
-    p('你的个人进度、私聊和笔记只在自己的学习空间展示。加入班级后，任课教师可查看本班账号、作答选择、时间、干预原因、工具、反馈与独立题结果，并导出汇总。'),
+    p('你的个人进度、私聊和笔记只在自己的学习空间展示。加入班级后，任课教师可查看本班账号、作答选择、时间、干预原因、工具、反馈、独立题结果及已完成回访的两项选择，并导出汇总。投屏只展示一道新例题。'),
     title('如何使用模型', 3),
     p('开启在线讲解后，系统将本题题干、课包片段、相关学习摘要、主动填写的解题思路、提问和本题最近四条对话交给 DeepSeek 推理。教师备课仅发送班级汇总和课程材料。账号、邀请码、笔记和教师留言不发给模型。'),
     p('停用在线讲解后，仍可使用课包和互动检查。关闭跨课记忆会停止依据旧记录推荐复习，已有记录继续保留。'),
     title('保存与管理', 3),
-    p('学习内容在服务器加密保存，供你换设备继续。班级作答和反馈持续保留。自学记录可以在首页的学习记录里删除。对话在你撤回或清空前保留，选填思路只保留判断类别。连续两小时未操作会退出登录。用恢复码重设密码会退出所有旧设备。请妥善保管恢复码，在公用设备上用完请退出。'));
+    p('学习内容在服务器加密保存，供你换设备继续。班级作答、回访与反馈持续保留。收藏默认仅本人可见，取消收藏后从个人资料库移除。自学记录可以在首页的学习记录里删除。对话在你撤回或清空前保留，选填思路只保留判断类别。连续两小时未操作会退出登录。用恢复码重设密码会退出所有旧设备。请妥善保管恢复码，在公用设备上用完请退出。'));
 }
 
 export function inferenceOption(app, value, teacher) {
@@ -60,12 +73,37 @@ export function landing(app) {
   function tab(name) {
     const tabs = box('tabs', ...['login', 'student', 'teacher'].map(key =>
       button(names[key], () => tab(key), key === name ? 'active' : 'quiet', { 'aria-pressed': String(key === name) })));
-    const heading = { login: '微积分学习工作台', student: '创建学生账号', teacher: '创建教师账号', recover: '重设密码' };
-    const intro = { login: '在互动课件里探索，和知点一起核对思路。', student: '加入老师的班级，或从自主学习开始。', teacher: '凭一次性开班码注册，创建和管理班级。', recover: '输入账号和注册时保存的恢复码。' };
+    const heading = { login: '进入微积分课堂', student: '创建学生账号', teacher: '创建教师账号', recover: '重设密码' };
+    const intro = { login: '知点结合你的预测和作答，适时邀请你核对思路。', student: '加入老师的班级，或从自主学习开始。', teacher: '凭一次性开班码注册，创建和管理班级。', recover: '输入账号和注册时保存的恢复码。' };
     surface.replaceChildren(title(heading[name], 1), p(intro[name], 'access-description'), tabs, accessForm(app, name, tab));
   }
   tab('login');
-  return box('landing', surface);
+  return box('landing', surface, introduction());
+}
+
+export function welcomeLinks() {
+  return h('a', { class: 'film-link', target: '_blank', rel: 'noopener noreferrer',
+    href: 'https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2', title: '在新标签页观看产品介绍' },
+  glyph('play', 16), '产品介绍', h('span', {}, '02:20'));
+}
+
+function introduction() {
+  const readout = h('b', {}, '4');
+  const caption = h('p', { class: 'live-caption', 'aria-live': 'polite' }, '试着上下拖动橙色点，留意它左右的读数。');
+  const plot = graph('value', { brief: true, className: 'welcome-plot' });
+  const slider = plot.querySelector('input');
+  slider.addEventListener('input', () => {
+    readout.textContent = slider.value;
+    caption.textContent = slider.value === '2' ? '这个位置上，点值恰好和两侧趋近的高度相同。'
+      : '点值现在是 ' + slider.value + '。左右两列没有变，两侧仍趋近 2。';
+  });
+  const cell = (name, data) => box('reading-cell', h('small', {}, name), data);
+  return h('section', { class: 'entry-lesson', 'aria-label': '函数值与极限互动图' },
+    box('aside-heading', h('span', {}, '微积分'), h('i'), '函数值与极限'),
+    title('只改一个点，极限会变吗？'),
+    box('entry-demo', box('row apart', h('span', { class: 'equation' }, 'f(x) = x + 1　 (x ≠ 1)'), h('small', {}, '从两侧靠近 1')),
+      plot, box('entry-readings', cell('x = 0.99', h('b', {}, '1.99')), cell('x = 1', readout), cell('x = 1.01', h('b', {}, '2.01')))),
+    box('row entry-caption', glyph('sparkle', 20), caption));
 }
 
 function recoveryPanel(key, handle) {

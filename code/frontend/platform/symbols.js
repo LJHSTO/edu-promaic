@@ -1,5 +1,8 @@
 // Shared with the project's original product film.
 const paths = {
+  view:'M2 12Q12 -2 22 12Q12 26 2 12z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+  hide:'M3 3l18 18M9 5.3Q16 2 22 12l-3 3M5 8 2 12Q8 21 15 18M9 10.5Q8 16 14 15',
+  bookmark:'M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z',
   grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   book:'M12 5C7 2 3 4 3 4v15s4-2 9 1c5-3 9-1 9-1V4s-4-2-9 1v15',
   note:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',

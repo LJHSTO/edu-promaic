@@ -1,5 +1,5 @@
 import { box, button, by, h, number, p, tag, title } from './ui.js';
-import { actionName, reason, resultText } from './trace.js';
+import { actionName, landmarks, reason, resultText } from './trace.js';
 import { releasePlayer, replayPage } from './player.js';
 import { graph } from './graph.js';
 import { comparison } from './coach.js';
@@ -68,8 +68,15 @@ function renderStage(data, index) {
     heading && p(heading, 'record-prompt'), figure(data, index), text && p(text, 'highlight'), decision(event, data)].filter(Boolean);
 }
 
+function jumps(log, go) {
+  const marks = landmarks(log);
+  if (!marks.length) return null;
+  return box('row record-jumps', h('small', {}, '定位到'),
+    marks.map(({ name, index }) => button(name, () => go(index), 'jump')));
+}
+
 function keyEvent(data) {
-  const target = data.log.findIndex(row => ['switch', 'invite', 'reflect'].includes(row.receipt?.status));
+  const target = data.log.findIndex(row => ['switch', 'invite'].includes(row.receipt?.status));
   return Math.max(0, target);
 }
 
@@ -78,6 +85,7 @@ export function playback(data) {
   if (!log.length) return p('学生已进入课程，还没有提交操作。', 'muted');
   let cursor = keyEvent(data);
   const stage = box('record-stage');
+  const shortcuts = jumps(log, select);
   const events = box('record-events');
   const count = h('small');
   let interval;
@@ -94,6 +102,11 @@ export function playback(data) {
     const active = events.children[cursor];
     active.setAttribute('aria-current', 'step');
     count.textContent = (index + 1) + ' / ' + log.length;
+    const marker = landmarks(log).find(item => item.index === cursor);
+    for (const anchor of shortcuts?.querySelectorAll('button') ?? []) {
+      if (anchor.textContent === marker?.name) anchor.setAttribute('aria-current', 'step');
+      else anchor.removeAttribute('aria-current');
+    }
     prev.disabled = !cursor;
     next.disabled = cursor === log.length - 1;
     stage.replaceChildren(...renderStage(data, cursor));
@@ -120,5 +133,5 @@ export function playback(data) {
   }, { once: true, capture: true });
   select(cursor);
   return box('playback', box('section-heading', title('会话时间线', 3), box('row', count, prev, play, next)),
-    box('record-grid', events, stage));
+    shortcuts, box('record-grid', events, stage));
 }

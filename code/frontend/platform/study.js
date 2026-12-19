@@ -1,8 +1,10 @@
+import { openLibrary, suggestedPage } from './library.js';
+import { returnRoom, reviewCard } from './return.js';
 import { box, by, details, button, form, h, input, label, link, p, submit, tag, title } from './ui.js';
 import { eraseDialog, validate } from './conversation.js';
 import { graph } from './graph.js';
 import { companion, thread, nextToTask, comparison } from './coach.js';
-import { trace } from './trace.js';
+import { decisionSummary } from './trace.js';
 
 import { player } from './player.js';
 import { glyph } from './symbols.js';
@@ -61,7 +63,7 @@ function privateNote(run, act) {
   const note = h('textarea', { rows: 3, name: 'text', maxlength: 480,
     'aria-label': '私人笔记', placeholder: '写下一步推理，或记下想在课上讨论的问题。' }, run.note);
   return details(run.note ? '我的笔记 · 已保存' : '写一条私人笔记',
-    form(({ text }) => act({ action: 'note', text }), note, box('row apart', h('small', {}, '仅自己可见'), submit('保存笔记', 'secondary'))));
+    form(({ text }) => act({ action: 'note', text }), note, box('row apart', h('small', { 'data-note-status': '' }, '仅自己可见'), submit('保存笔记', 'secondary'))));
 }
 
 function reviewRows(run) {
@@ -75,19 +77,30 @@ function nextAction(app, summary) {
   const same = app.state.plan.items.find(item => item.room === summary.room && item.lesson === summary.lesson);
   const review = same?.active && same.run?.id === summary.id;
   return box('row', review && button('换题复习', () => app.start(summary.lesson, summary.room, summary.id), 'lime'),
-    button('返回我的课程', () => app.home(), 'outline-light'));
+    button('返回我的课程', () => app.home(), 'outline-light'),
+    button('重看本课课件', () => openLibrary(app, { lesson: summary.lesson }), 'outline-light'));
+}
+
+function resultHeader(app, run) {
+  const { summary } = run;
+  const { result } = summary;
+  const label = '独立题  /  ' + (summary.round ? '第 ' + summary.round + ' 轮复习' : '首轮');
+  const review = reviewCard(app, run);
+  if (run.followUp?.result) {
+    const original = result.firstPass ? '首次独立答对' : '首次作答未通过';
+    return [review, box('hero outcome original-result', title(label + '　·　' + original, 3), nextAction(app, summary))];
+  }
+  const note = run.followUp?.assigned ? '老师已安排回访。你可以现在开始，也可以从复习计划里继续。' : result.plan;
+  return [box('hero outcome', p(label, 'kicker'), title(result.firstPass ? '换一道题，你独立答对了。' : '独立题还有一步没想通。'),
+    p(note, 'lead'), nextAction(app, summary)), review];
 }
 
 function resultView(app, run, act) {
-  const { summary } = run;
-  const { result } = summary;
-  return box('review-stack',
-    box('hero outcome', p('独立题  /  ' + (summary.round ? '第 ' + summary.round + ' 轮复习' : '首轮'), 'kicker'),
-      title(result.firstPass ? '换一道题，你独立答对了。' : '独立题还有一步没想通。'),
-      p(result.plan, 'lead'), nextAction(app, summary)),
+  return box('review-stack', resultHeader(app, run),
+    suggestedPage(app, run),
     box('columns', box('side-stack', extension(run, act), reviewRows(run)), box('side-stack',
       run.teacher && box('card', title('老师的留言'), p(run.teacher.text)),
-      box('card', trace(run.log, run.patterns)), box('card', privateNote(run, act),
+      decisionSummary(run.log, run.patterns), box('card', privateNote(run, act),
         run.messages.length ? [thread(run.messages), button('清空本轮对话', () => eraseDialog(act, 'all'), 'plain danger')] : null))));
 }
 
@@ -127,7 +140,7 @@ function openNote(run, act) {
   const area = h('textarea', { name: 'text', rows: 8, maxlength: 480, 'aria-label': '私人笔记',
     placeholder: '写下一步推理，或记下想在课上讨论的问题。' }, run.note);
   return box('note-tab', title('我的笔记', 3), p('只对你可见，可在其他设备接续。', 'muted'),
-    form(({ text }) => act({ action: 'note', text }), area, submit('保存笔记')));
+    form(({ text }) => act({ action: 'note', text }), area, h('small', { 'data-note-status': '' }, '仅自己可见'), submit('保存笔记')));
 }
 
 let visibility;
@@ -207,7 +220,7 @@ function lessonPlayer(app, run, act) {
     field.value = note;
     document.querySelector('.pane-tabs [data-pane="coach"]')?.click();
     field.focus();
-    field.dispatchEvent(new Event('input'));
+    field.dispatchEvent(new Event('input', { bubbles: true }));
   };
   return player(run.slides, run.scene, {
     position: position(run),
@@ -235,10 +248,12 @@ export function studyView(app, run) {
   const name = app.state.rooms.find(row => row.id === room)?.name ?? '自主学习';
   const act = event => app.send(run, event);
   const step = stageOf(run);
-  const current = step === 0 ? run.aim : milestones[step];
+  const returning = ['answer', 'why'].includes(run.followUp?.stage);
+  const current = returning ? '独立回访' : step === 0 ? run.aim : milestones[step];
   const top = box('course-top',
     box('grow', box('row', button([glyph('back', 15), '我的课程'], () => app.home({ room }), 'plain'),
       h('small', {}, name, '  /  ', run.title, round ? '  /  复习' : '')), title(current, 1)),
     tag('课程 v1.' + run.edition.revision));
+  if (returning) return box('page study', top, returnRoom(app, run));
   return box('page study', top, phase === 'complete' ? resultView(app, run, act) : activeView(app, run, act));
 }

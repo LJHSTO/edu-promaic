@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { createStore } from '../../code/backend/platform/store.js';
 import { issueCodes } from '../../code/backend/platform/accounts.js';
@@ -9,9 +10,9 @@ import { createPlatformServer } from '../../code/backend/platform/server.js';
 import { checkPage } from './browser.js';
 import { credentials, publish, press, startStudent, intervention, finishLesson, teacherReport, choose, settle } from './platform-driver.js';
 
-async function launch(t, infer) {
+async function launch(t, infer, clock) {
   const store = createStore();
-  const server = createPlatformServer({ store, infer, base: '/promaic' });
+  const server = createPlatformServer({ store, infer, clock, base: '/promaic' });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
@@ -114,6 +115,19 @@ test('E2E-15 鉴权入口、隐私拦截、风险分级、键盘提问、编辑�
   await check(student, 'guard');
   await press(student, '移除个人信息');
   assert.doesNotMatch(await input.inputValue(), /138/);
+  await press(student, '帮助偏好', student.locator('.studio-side'));
+  await press(student, '保存偏好');
+  assert.equal(await input.inputValue(), '点值是什么?');
+  const otherCourse = '导数和切线斜率有什么关系？';
+  await input.fill(otherCourse);
+  await input.press('Enter');
+  await settle(student);
+  await press(student, '查看相关课件');
+  assert.equal(await student.inputValue('[name=material-course]'), 'derivative');
+  await student.keyboard.press('Escape');
+  assert.equal(await input.inputValue(), otherCourse);
+  assert.ok(!bodies.join('').includes('切线斜率'));
+  await input.fill('点值是什么？');
   await input.press('Shift+Enter');
   assert.match(await input.inputValue(), /\n/);
   await input.press('Enter');
@@ -368,4 +382,326 @@ test('E2E-22 四单元九课，逐页打开全部课堂资源，缩放后仍有�
   }
   // The two lessons on one-sided limits and point values share four authored pages.
   assert.deepEqual(counts, { worked: 6, simulation: 11, slide: 11, mindMap: 11 });
+});
+
+test('E2E-23 教师核对名单后布置回访，学生跨设备先选结论再选理由，首答完整保留', async t => {
+  const { page, password, code } = await launch(t);
+  const teacher = await page();
+  await credentials(teacher, '教师', 'return_teacher', password, code);
+  const invite = await publish(teacher);
+  const student = await page();
+  await credentials(student, '学生', 'return_test', password, invite);
+  await loadPage(student, '进入学习');
+  await press(student, '开始图形探索');
+  for (const index of [0, 1]) await choose(student, index);
+  await press(student, '好，试一下');
+  await press(student, '会跟着移动');
+  await press(student, '只有 x = 1 这一列');
+  for (const index of [0, 0, 1]) await choose(student, index);
+  await student.locator('.return-card').waitFor();
+  await press(teacher, '刷新');
+  await teacher.selectOption('[name=audience]', 'assisted');
+  await press(teacher, '预览回访');
+  await teacher.locator('#modal details').last().locator('summary').click();
+  assert.match(await teacher.innerText('#modal'), /return_test/);
+  await check(teacher, 'teacher-followup');
+  await press(teacher, '确认布置给 1 人');
+  await press(student, '返回我的课程');
+  await student.locator('.return-strip').waitFor();
+  await check(student, 'pending-followup');
+  await press(student, '开始回访', student.locator('.return-strip'));
+  const stem = await student.locator('.return-stem').innerText();
+  const [, x, k] = stem.match(/t ≠ (\d+) 时，p\(t\) = 2t \+ (\d+)/u);
+  const correct = 2 * Number(x) + Number(k);
+  const selected = student.locator('.return-option').filter({ has: student.getByText(String(correct), { exact: true }) });
+  await selected.click();
+  await press(student, '保存结论，继续选理由');
+  assert.equal(await student.locator('.solutions,.ask,.return-result').count(), 0);
+  await check(student, 'return-reason');
+  const phone = await page(375);
+  await credentials(phone, '学生', 'return_test', password);
+  await press(phone, '继续回访', phone.locator('.return-strip'));
+  assert.equal(await phone.locator('.return-stem').innerText(), stem);
+  assert.equal(await phone.locator('.return-choice strong').innerText(), String(correct));
+  await phone.locator('.return-option').filter({ hasText: '单独规定的值' }).click();
+  await press(phone, '提交理由，查看解析');
+  await phone.locator('.return-result').waitFor();
+  assert.match(await phone.innerText('.return-result'), /结论选对了，理由还要核对/);
+  assert.match(await phone.innerText('.outcome'), /独立答对/);
+  await check(phone, 'return-result');
+  await student.reload();
+  await student.locator('.return-result').waitFor();
+  await check(student, 'after-return');
+  await press(student, '复习计划');
+  await check(student, 'review-plan');
+  assert.match(await student.innerText('.return-list'), /理由还要核对/);
+  await press(teacher, '刷新');
+  assert.match(await teacher.innerText('.teacher-return'), /结论对，理由还需核对/);
+  await teacher.selectOption('[name=filter]', 'reason');
+  assert.match(await teacher.innerText('.roster'), /理由需核对/);
+  await check(teacher, 'teacher-after-return');
+  await press(teacher, '课堂投屏');
+  const board = teacher.locator('.project-screen');
+  assert.doesNotMatch(await board.innerText(), /return_test|return_teacher|已交|周四|正确答案/);
+  assert.notEqual(await board.locator('.board-stem').innerText(), stem);
+  assert.equal(await board.locator('.board-key').count(), 0);
+  assert.equal(await teacher.locator('.roster').isVisible(), false);
+  assert.equal(await teacher.locator('.account-name:visible').count(), 0);
+  assert.ok(await teacher.evaluate(() => document.documentElement.scrollHeight <= document.documentElement.clientHeight));
+  await check(teacher, 'discussion');
+  if (process.env.SAVE_EVIDENCE === '1') {
+    await teacher.pdf({ format: 'A4', landscape: true, path: 'output/cross-test/screens/projection-worksheet.pdf' });
+  }
+  await press(teacher, '揭晓并追问', board);
+  assert.equal(await board.locator('.board-option.confirmed').count(), 1);
+  assert.match(await board.innerText(), /实心点高度/);
+  await check(teacher, 'discussion-key');
+  if (process.env.SAVE_EVIDENCE === '1') {
+    await teacher.pdf({ format: 'A4', landscape: true, path: 'output/cross-test/screens/projection-solution.pdf' });
+  }
+  await press(teacher, '收起解析', board);
+  assert.equal(await board.locator('.board-key').count(), 0);
+  await press(teacher, '结束投屏', board);
+  await teacher.locator('.roster').waitFor();
+  await press(teacher, '回看');
+  const observed = await teacher.innerText('.follow-up-record');
+  assert.ok(observed.includes(stem));
+  assert.match(observed, /理由需核对[\s\S]+单独规定的值/);
+  await check(teacher, 'teacher-reason');
+});
+
+test('E2E-24 从疑点定位原声，收藏跨设备可见，回看期间保留当前作答，独立阶段收起入口', async t => {
+  const { page, password } = await launch(t);
+  const student = await page();
+  await credentials(student, '学生', 'review_media', password, '');
+  await loadPage(student, '进入学习');
+  const frame = student.frameLocator('.maic iframe');
+  await observeSubmit(student, () => frame.locator('#rv').click());
+  await press(student, '课程资料');
+  const popup = student.locator('.library-dialog');
+  assert.match(await popup.innerText(), /35 份课件/);
+  await popup.locator('[type=search]').fill('割线');
+  await popup.locator('[name=material-type]').selectOption('simulation');
+  await check(student, 'material-search');
+  await popup.locator('.material-row').first().click();
+  await popup.locator('.maic-frame-holder[data-ready=yes]').waitFor();
+  await press(student, '收藏', popup);
+  await press(student, '回到学习', popup);
+  await popup.waitFor({ state: 'detached' });
+  await observeSubmit(student, () => frame.locator('#rv').click());
+  await frame.locator('.step.on').nth(1).waitFor();
+  await press(student, '开始图形探索');
+  await choose(student, 0);
+  await choose(student, 1);
+  await student.locator('input[name=rationale]').fill('我想换个角度检查');
+  await student.locator('.suggested').click();
+  await popup.locator('.maic-frame-holder[data-ready=yes]').waitFor();
+  assert.match(await popup.innerText(), /单点值/);
+  assert.match(await popup.innerText('.time-label'), /2\/3/);
+  await check(student, 'material-suggestion');
+  await student.keyboard.press('Escape');
+  await popup.waitFor({ state: 'detached' });
+  assert.equal(await student.inputValue('input[name=rationale]'), '我想换个角度检查');
+  await student.locator('input[name=rationale]').fill('');
+  await choose(student, 0);
+  await choose(student, 0);
+  await student.locator('.independent').waitFor();
+  assert.equal(await student.locator('.resources,.suggested').count(), 0);
+  await choose(student, 1);
+  await press(student, '重看本课课件');
+  await popup.locator('[name=material-course]').selectOption('all');
+  await popup.locator('[name=material-type]').selectOption('pins');
+  assert.equal(await popup.locator('.material-row').count(), 1);
+  const phone = await page(375);
+  await credentials(phone, '学生', 'review_media', password);
+  await press(phone, '课程资料');
+  await phone.selectOption('[name=material-type]', 'pins');
+  assert.match(await phone.innerText('.library-index'), /割线/);
+  await check(phone, 'material-pins');
+  await phone.locator('.material-row').click();
+  await phone.locator('.library-dialog .maic-frame-holder[data-ready=yes]').waitFor();
+  await press(phone, '已收藏');
+  await press(phone, '资料目录');
+  assert.equal(await phone.locator('.material-row').count(), 0);
+});
+
+test('E2E-25 草稿随课件切换保留，收到成功结果前断线再试不二次生成，退出后清理', async t => {
+  let calls = 0;
+  const { page, password } = await launch(t, async req => {
+    calls++;
+    return { message: '先看两侧靠近哪里。', tool: 'explain', source: req.sources[0].id, model: 'fixture' };
+  });
+  const student = await page();
+  await credentials(student, '学生', 'drafts_test', password, '');
+  await loadPage(student, '进入学习');
+  const ask = student.locator('.ask textarea');
+  const notes = student.locator('.note-tab textarea');
+  await ask.fill('为什么点值可以不同？');
+  await press(student, '笔记', student.locator('.pane-tabs'));
+  await notes.fill('未提交的笔记');
+  await loadPage(student, '概念讲解');
+  assert.equal(await notes.inputValue(), '未提交的笔记');
+  assert.equal(await ask.inputValue(), '为什么点值可以不同？');
+  const events = [];
+  await student.route('**/api/study/submit', async route => {
+    const data = route.request().postDataJSON();
+    events.push(data.eventId);
+    if (events.length === 1) {
+      assert.equal((await route.fetch()).status(), 200);
+      await route.abort('failed');
+    } else await route.continue();
+  });
+  await ask.press('Enter');
+  await student.getByRole('button', { name: '重试发送' }).waitFor();
+  await press(student, '重试发送');
+  assert.equal(events.length, 2);
+  assert.equal(events[0], events[1]);
+  assert.equal(await student.locator('.reply').count(), 1);
+  assert.equal(await ask.inputValue(), '');
+  assert.equal(calls, 1);
+  await press(student, '退出');
+  await credentials(student, '学生', 'drafts_test', password);
+  await press(student, '继续学习', student.locator('.featured'));
+  await student.locator('.maic-frame-holder[data-ready=yes]').waitFor();
+  assert.equal(await notes.inputValue(), '');
+});
+
+async function tabTo(page, selector, direction = 'Tab') {
+  for (let count = 0; count < 45; count++) {
+    if (await page.locator(selector + ':focus').count()) return;
+    await page.keyboard.press(direction);
+  }
+  assert.fail('键盘未到达 ' + selector);
+}
+
+test('E2E-26 首页到提问、展开依据、设置、清空全程可用键盘，375px 下保留文字和控制', async t => {
+  const { page, password } = await launch(t);
+  const p = await page(375);
+  await check(p, 'welcome-small');
+  const slider = p.locator('.entry-lesson [type=range]');
+  await slider.focus();
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await p.innerText('.reading-cell:nth-child(2) b'), '5');
+  await credentials(p, '学生', 'keyboard_a', password, '');
+  await check(p, 'home-small');
+  await tabTo(p, '.featured .secondary');
+  await p.keyboard.press('Enter');
+  const field = p.locator('.ask textarea');
+  await field.waitFor();
+  await settle(p);
+  assert.equal(await p.locator('.ask textarea:focus').count(), 1);
+  await p.keyboard.insertText('点值和极限');
+  await p.keyboard.press('Shift+Enter');
+  await p.keyboard.insertText('有什么关系？');
+  await p.keyboard.press('Enter');
+  await p.locator('.reply details').waitFor();
+  await settle(p);
+  assert.equal(await p.locator('.reply summary:focus').count(), 1);
+  await p.keyboard.press('Enter');
+  assert.ok(await p.locator('.reply details p').first().isVisible());
+  await tabTo(p, '.pane-tabs [data-pane=prefs]', 'Shift+Tab');
+  await p.keyboard.press('Enter');
+  await p.locator('#modal[open]').waitFor();
+  await tabTo(p, '#modal input[name=evidence]');
+  await p.keyboard.press('ArrowRight');
+  await p.locator('.pref-change').waitFor();
+  await tabTo(p, '#modal [type=submit]', 'Shift+Tab');
+  await p.keyboard.press('Enter');
+  await settle(p);
+  await p.locator('#modal[open]').waitFor({ state: 'hidden' });
+  await tabTo(p, '.conversation-actions button:last-child');
+  await p.keyboard.press('Enter');
+  await p.locator('#modal[open]').waitFor();
+  await p.keyboard.press('Escape');
+  await p.locator('#modal[open]').waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('.reply').count(), 1);
+  await tabTo(p, '.conversation-actions button:last-child');
+  await p.keyboard.press('Enter');
+  await p.locator('#modal[open]').waitFor();
+  await tabTo(p, '#modal .danger');
+  await p.keyboard.press('Enter');
+  await settle(p);
+  assert.equal(await p.locator('.reply').count(), 0);
+});
+
+async function firstMiss(student, handle, password) {
+  await credentials(student, '学生', handle, password, '');
+  await loadPage(student, '进入学习');
+  await press(student, '开始图形探索');
+  await choose(student, 1);
+  await student.clock.install();
+  await choose(student, 1);
+  assert.equal(await student.locator('.invitation').count(), 0);
+}
+
+test('E2E-27 一次误选先等，切到后台不计入停顿，回到前台累积到时才询问，写字时不打断', async t => {
+  let now = Date.now();
+  const { page, password } = await launch(t, undefined, () => now);
+  const student = await page();
+  const prompts = [];
+  student.on('request', request => {
+    if (request.url().endsWith('/study/submit') && request.postDataJSON().event.action === 'reconsider') prompts.push(now);
+  });
+  await firstMiss(student, 'reflect_once', password);
+  async function tick(delta) {
+    now += delta;
+    await student.clock.fastForward(delta);
+  }
+  async function visibility(isHidden) {
+    await student.evaluate(hidden => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+      document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));
+    }, isHidden);
+  }
+  await tick(12_000);
+  await visibility(true);
+  await tick(60_000);
+  await visibility(false);
+  await tick(29_000);
+  assert.equal(prompts.length, 0);
+  const response = await observeSubmit(student, () => tick(6_000));
+  assert.equal(response.coach.reason, 'QUIET_RECHECK');
+  await student.locator('.invitation').waitFor();
+  await press(student, '本题不再提醒');
+  await tick(50_000);
+  assert.equal(prompts.length, 1);
+  await press(student, '退出');
+  await firstMiss(student, 'reflect_typing', password);
+  await student.fill('[name=rationale]', '我正在判断两边靠近哪里');
+  await tick(57_000);
+  assert.equal(prompts.length, 1);
+  assert.equal(await student.inputValue('[name=rationale]'), '我正在判断两边靠近哪里');
+});
+
+test('E2E-28 互测表包含 33 项，默认空白，刷新保留、缺项导出草稿，取消和确认清空均不上传', async t => {
+  const { page } = await launch(t);
+  const tester = await page(375);
+  const posts = [];
+  tester.on('request', req => { if (req.method() === 'POST') posts.push(req.url()); });
+  await tester.goto(new URL('check.html', tester.url()).href);
+  assert.equal(await tester.locator('#groups .entry').count(), 33);
+  assert.equal(await tester.locator('#groups select:valid').count(), 33);
+  assert.equal(await tester.locator('progress').getAttribute('value'), '0');
+  await check(tester, 'blank-survey');
+  await tester.selectOption('[name=P1]', '未覆盖');
+  await tester.fill('[name=P1-0]', '自动化格式检查|<记录>');
+  await tester.reload();
+  assert.equal(await tester.inputValue('[name=P1]'), '未覆盖');
+  await press(tester, '检查漏项');
+  assert.match(await tester.innerText('#feedback'), /P2.*A11/);
+  const down = tester.waitForEvent('download');
+  await press(tester, '导出 Markdown');
+  const file = await down;
+  assert.match(file.suggestedFilename(), /草稿\.md/u);
+  const content = await readFile(await file.path(), 'utf8');
+  assert.equal(content.split('\n').filter(row => /^\| [PIVHA]\d+ \|/.test(row)).length, 33);
+  assert.match(content, /自动化格式检查｜&lt;记录&gt;/u);
+  await press(tester, '清空本页');
+  await press(tester, '取消');
+  assert.equal(await tester.inputValue('[name=P1]'), '未覆盖');
+  await press(tester, '清空本页');
+  await press(tester, '确认清空');
+  await tester.reload();
+  assert.equal(await tester.inputValue('[name=P1-0]'), '');
+  assert.deepEqual(posts, []);
 });

@@ -44,8 +44,8 @@ export function showDialog(name, ...items) {
   const dialog = by('modal');
   document.body.append(by('status'));
   dialog.replaceChildren(box('section-heading', h('h2', { id: 'dialogTitle' }, name), button('关闭', () => dialog.close(), 'quiet')),
-    ...items.filter(Boolean));
-  if (!dialog.open) dialog.showModal();
+    ...items.flat(Infinity).filter(Boolean));
+  if (!dialog.open) { returnFocus(dialog); dialog.showModal(); }
 }
 
 let timer;
@@ -54,6 +54,7 @@ export function notify(message, error = false, duration = 3500) {
   const status = by('status');
   const dialog = document.querySelector('dialog[open]');
   (dialog ?? document.body).append(status);
+  status.dataset.kind = error ? 'error' : duration ? 'done' : 'wait';
   status.className = error ? 'error' : '';
   status.textContent = message;
   status.hidden = false;
@@ -61,10 +62,19 @@ export function notify(message, error = false, duration = 3500) {
 }
 
 let working = false;
+let trigger;
+
+export function returnFocus(dialog) {
+  const control = trigger || document.activeElement;
+  dialog.addEventListener('close', () => {
+    if (control?.isConnected && !control.disabled && !document.querySelector('dialog[open]')) control.focus({ preventScroll: true });
+  }, { once: true });
+}
 export async function perform(callback, control, pending) {
   if (working) return;
   working = true;
   const was = control?.disabled;
+  trigger = control;
   if (control) control.disabled = true;
   document.body.setAttribute('aria-busy', 'true');
   const indicator = setTimeout(() => {
@@ -78,6 +88,7 @@ export async function perform(callback, control, pending) {
     working = false;
     clearTimeout(indicator);
     if (control) control.disabled = was;
+    trigger = null;
     document.body.removeAttribute('aria-busy');
     const status = by('status');
     if (status && status.textContent === (pending ?? '正在保存…')) status.hidden = true;
@@ -109,7 +120,8 @@ export async function api(path, payload) {
   } catch {
     throw new Error('连接中断，请检查网络后重试。已提交的进度会保留。');
   }
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(() => null);
+  if (!data) throw new Error('未收到完整回复，请检查网络后重试。');
   if (!response.ok) {
     const error = new Error(data.error ?? '提交失败，请刷新后重试。');
     error.status = response.status;

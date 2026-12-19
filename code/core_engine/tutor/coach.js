@@ -4,17 +4,18 @@ import { z } from 'zod';
 import { ActiveDecisionEngine } from '../decision_engine.js';
 import { adaptDecision, collectEvidence } from '../learning_agent/diagnosis.js';
 import { buildProbe, evaluateProbe } from '../learning_agent/probes.js';
-import { compareRationale, inspectReasoning } from './rationale.js';
+import { compareRationale, inspectReasoning, literalFocus } from './rationale.js';
 import { comparePage, courseActivity } from './course-probe.js';
 import { reflection, correctComparison, adjustSupport } from './studio.js';
 import { sampleTool, experimentAnswer } from './experiments.js';
 import { lessonById } from './curriculum.js';
+import { courseReply, dialogueTurn, focusesForAsk, selectMaterials, supportingAudio } from './dialogue.js';
 
 const engine = new ActiveDecisionEngine();
 const subject = (unit, focus) => unit.patterns[focus === 'gap' ? 1 : 0];
 const allowedActions = new Set(['ask', 'accept', 'next', 'redirect']);
 const schema = Annotation.Root({
-  input: Annotation(), observation: Annotation(), decision: Annotation(), sources: Annotation(), response: Annotation(), activity: Annotation(),
+  input: Annotation(), turn: Annotation(), observation: Annotation(), decision: Annotation(), sources: Annotation(), response: Annotation(), activity: Annotation(),
   steps: Annotation({ reducer: (a, b) => a.concat(b), default: () => [] })
 });
 
@@ -37,7 +38,7 @@ function adjustToHistory(adapted, history, event, unit) {
     return { ...adapted, reasonCode: 'REPEATED_PATTERN', diagnosis: { ...adapted.diagnosis, code: 'REPEATED_PATTERN', focus: 'point' } };
   }
   if (adapted.reasonCode !== 'SINGLE_ATTEMPT' || history?.lastMiss !== event.pattern) return adapted;
-  const diagnosis = { ...adapted.diagnosis, code: 'PRIOR_REVIEW', focus: event.pattern, offer: true };
+  const diagnosis = { ...adapted.diagnosis, code: history.returnOutcome ? 'RETURN_REVIEW' : 'PRIOR_REVIEW', focus: event.pattern, offer: true };
   return { action: 'INTERVENE', reasonCode: diagnosis.code, diagnosis, level: 1 };
 }
 
@@ -75,7 +76,7 @@ function timeDecision(input, observation) {
   if (waitLonger(preference, run.errors, elapsed)) {
     return { status: 'wait', diagnosis, reason: 'MORE_TIME' };
   }
-  const status = mode === 'auto' && !['CROSS_TASK_MATCH', 'PRIOR_REVIEW'].includes(reason) ? 'deliver' : 'invite';
+  const status = mode === 'auto' && !['CROSS_TASK_MATCH', 'PRIOR_REVIEW', 'RETURN_REVIEW'].includes(reason) ? 'deliver' : 'invite';
   return { status, reason, diagnosis, focus: diagnosis.focus, level: adapted.level };
 }
 
@@ -142,7 +143,7 @@ function addOpenMaic(material, sources, unit, query = '') {
   }));
   sources.push(...pages);
   sources.sort((a, b) => b.score - a.score);
-  sources.splice(4);
+
 }
 
 async function retrieve({ input, decision }) {
@@ -150,15 +151,14 @@ async function retrieve({ input, decision }) {
   const recent = run.events.slice(-16).flatMap(item => item.receipt?.source ?? []).slice(-6);
   const sources = await retrieval.invoke({ lessonId: unit.id, focus: decision.focus, query: event.text ?? '', recent });
   if (input.material) addOpenMaic(input.material, sources, unit, event.text);
-  return { sources, steps: input.material ? ['openmaic-page', 'find_course_evidence'] : ['find_course_evidence'] };
+  const turn = dialogueTurn(input, decision.focus);
+  const steps = input.material ? ['openmaic-page', 'find_course_evidence'] : ['find_course_evidence'];
+  if (turn.follow) steps.unshift('follow-thread');
+  return { sources: selectMaterials(input, sources, turn), turn, steps };
 }
 
 function candidates(unit, decision, event) {
   const primary = decision.focus;
-  if (event.action === 'ask') {
-    if (/表格|数表|一组数|取样|采样|数值|缩小间隔/u.test(event.text)) return ['sample'];
-    return event.example ? [primary, 'sample', 'explain'] : ['explain'];
-  }
   if (event.action === 'next') return [primary, 'sample', 'contrast'];
   if (event.action === 'accept') return [primary];
   if (unit.id === 'limits') return [primary];
@@ -176,12 +176,13 @@ function availableTools(unit) {
   return { ...descriptions, sample: '用独立算例计算左右两侧的数值表，可调整间隔，表格由程序生成', explain: '根据材料解释一步' };
 }
 
-function modelRequest({ input, decision, sources }, choices) {
+function modelRequest({ input, decision, sources, turn }, choices) {
   const { run, unit, event, history } = input;
-  const previous = run.messages.filter(item => item.task === run.task).slice(-4).map(({ role, text }) => ({ role, text }));
+  const previous = run.messages.filter(item => item.task === run.task && !item.control).slice(-4).map(({ role, text }) => ({ role, text }));
   return {
     mode: event.action === 'ask' && choices.includes('explain') ? 'explain' : 'activity', lesson: unit.title, goal: unit.aim, stage: run.phase === 'predict' ? run.coursePage : 'practice', problem: event.action === 'ask' ? unit.questions[run.task].text : undefined,
     observation: event.action === 'ask' ? '学生主动提问' : subject(unit, decision.focus),
+    concept: unit.concepts[turn.index][0], followUp: turn.follow,
     activity: input.material?.title, approach: input.profile?.approach,
     history, level: decision.level, previous, rephrase: Boolean(event.replace), question: event.text ?? '帮我检查一步。',
     sources: sources.map(({ id, label, text }) => ({ id, label, text })), choices,
@@ -190,6 +191,7 @@ function modelRequest({ input, decision, sources }, choices) {
 }
 
 function fallbackType(error) {
+  if (error.message === 'unsupported') return 'unsupported';
   if (error.status === 429) return 'quota';
   if (['scope', 'boundary', 'invalid', 'unfinished'].includes(error.message)) return 'check';
   if (error.name === 'TimeoutError') return 'slow';
@@ -205,11 +207,6 @@ function leaksResult(message, question) {
   return message.includes(solution) && /所以|应当选|结论|因此|本题|原题/.test(message);
 }
 
-function courseQuestion(source, event, sources) {
-  if (event.replace && sources.length > 1) return source.text + ' 再想一想。' + sources[1].text;
-  return source.text + ' 你可以用这个条件先检查自己的第一步。';
-}
-
 function observedLessonTask(input, sources) {
   const { run, event } = input;
   if (event.action !== 'accept' || !run.coach?.lab) return null;
@@ -221,25 +218,75 @@ function observedLessonTask(input, sources) {
   };
 }
 
+function plausible(text, input, matched) {
+  if (/\b(?:point|sample|gap|contrast|explain|domain|json|prompt|API|model|tool)\b|(?:执行|调用|使用).{0,8}工具/iu.test(text)) return false;
+  if (literalFocus(input.unit.id, text)) return false;
+  const reference = [matched.text, input.event.text, input.unit.questions[input.run.task].text].join(' ');
+  const parts = value => String(value).match(/\d+(?:\.\d+)?/gu) ?? [];
+  const given = new Set([...parts(reference), '0', '1']);
+  return parts(text).every(value => given.has(value));
+}
+
+// The planner chooses the aid, while every claim about its on-screen controls comes from its execution.
+function describeActivity(activity, response) {
+  if (activity.id === 'sample') return '对照下方表格里的读数。可以调整取样间隔，再看哪些数变了。';
+  if (activity.id === 'reflection') return '我把你刚才的两次操作列在下面。先找一处保持不变的读数。';
+  if (activity.table) return '先比较表中的对应位置，再判断“' + activity.title + '”这一步。';
+  if (activity.visual) return '在下面的图中试一试“' + activity.title + '”，再检查你的判断。';
+  return response.source.text;
+}
+
+function bindExecution(output) {
+  const { activity, response } = output;
+  if (!response?.model || !activity) return response;
+  return { ...response, text: describeActivity(activity, response), bound: true };
+}
+
+function checkedReply(state, result, choices) {
+  const { input, sources } = state;
+  const matched = sources.find(item => item.id === result.source);
+  const question = input.unit.questions[input.run.task];
+  if (!matched || !choices.includes(result.tool) || leaksResult(result.message, question)) throw new Error('invalid');
+  if (result.tool === 'explain' && !plausible(result.message, input, matched)) throw new Error('invalid');
+  return { text: result.message, tool: result.tool, source: matched, model: result.model };
+}
+
+function localReply(state, primary) {
+  const { input, sources, turn } = state;
+  const text = courseReply(input, turn, sources, primary);
+  return { text, tool: primary, source: sources[0], model: null };
+}
+
+async function selectReply(state, choices) {
+  const { input } = state;
+  const fallback = localReply(state, choices[0]);
+  if (!input.infer) return { response: fallback, steps: ['course-only'] };
+  try {
+    const result = await input.infer(modelRequest(state, choices), input.signal);
+    return { response: checkedReply(state, result, choices), steps: ['model-plan', 'validate'] };
+  } catch (error) {
+    const cause = fallbackType(error);
+    if (cause === 'unsupported' && input.event.action === 'ask') {
+      return { response: { text: '本课材料不足以核对这个问题。请选取课件里的一句话，或说明你想比较的条件。',
+        tool: 'explain', model: null, fallback: cause }, steps: ['model-plan', 'insufficient'] };
+    }
+    return { response: { ...fallback, fallback: cause }, steps: ['model-plan', 'course-fallback'] };
+  }
+}
+
 async function plan(state) {
-  const { input, decision, sources } = state;
-  const { run, event, unit, infer, signal } = input;
+  const { input, decision, sources, turn } = state;
   const observed = observedLessonTask(input, sources);
   if (observed) return observed;
-  const choices = candidates(unit, decision, event);
-  const source = sources[0];
-  const defaultText = choices[0] === 'explain' ? courseQuestion(source, event, sources) : source.text;
-  const fallback = { text: defaultText, tool: choices[0], source, model: null };
-  if (!infer) return { response: fallback, steps: ['course-only'] };
-  try {
-    const result = await infer(modelRequest(state, choices), signal);
-    const matched = sources.find(item => item.id === result.source);
-    if (!matched || !choices.includes(result.tool) || leaksResult(result.message, unit.questions[run.task])) throw new Error('invalid');
-    const response = { text: result.message, tool: result.tool, source: matched, model: result.model };
-    return { response, steps: ['model-plan', 'validate'] };
-  } catch (error) {
-    return { response: { ...fallback, fallback: fallbackType(error) }, steps: ['model-plan', 'course-fallback'] };
+  const { event, unit } = input;
+  const choices = event.action === 'ask' ? focusesForAsk(input, turn) : candidates(unit, decision, event);
+  const { response, steps } = await selectReply(state, choices);
+  if (response.source) {
+    response.concept = turn.index;
+    response.clip = supportingAudio(sources, response.source);
+    if (turn.follow) response.following = unit.concepts[turn.index][0];
   }
+  return { response, steps };
 }
 
 function genericTask(unit, focus) {
@@ -314,8 +361,11 @@ const graph = new StateGraph(schema)
   .addEdge('measure', END).addEdge('probe', END).addEdge('execute', END).compile();
 
 export async function runTutor(input) {
-  const { decision, activity, response, steps } = await graph.invoke({ input }, { recursionLimit: 8 });
-  const receipt = { ...decision, steps, source: response?.source.id, model: response?.model ?? null, tool: response?.tool };
+  const output = await graph.invoke({ input }, { recursionLimit: 8 });
+  const { decision, activity, steps } = output;
+  const response = bindExecution(output);
+  if (response?.bound) steps.push('bind-tool');
+  const receipt = { ...decision, steps, source: response?.source?.id, model: response?.model ?? null, tool: response?.tool };
   return { receipt, activity, response: response && adjustSupport(input.unit, input.profile, response, input.event) };
 }
 

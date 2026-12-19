@@ -1,3 +1,4 @@
+import { suggestedPage } from './library.js';
 import { box, button, details, h, p, title } from './ui.js';
 import { glyph } from './symbols.js';
 import { illustrate } from './guidance.js';
@@ -68,19 +69,22 @@ function probe(run, act) {
 
 function originText(item) {
   const messages = {
-    quota: '在线讲解额度已用完，本次使用课包',
+    unsupported: '当前依据不足',
+    quota: '本轮可用的在线讲解次数已用完，改用课内材料',
     check: '在线回复未通过核对，本次使用课包',
     slow: '在线讲解等待较久，本次使用课包',
     unavailable: '在线讲解暂不可用，本次使用课包'
   };
+  if (item.control) return '知点 · 本次会话设置';
+  if (item.bound) return '在线选材 · ' + item.model + '　课堂工具执行';
   return item.model ? '在线讲解 · ' + item.model : (messages[item.fallback] ?? '使用本课材料');
 }
 
 function reply(item, compact = false) {
   if (item.role === 'student') return p(item.text, 'speech user-speech');
-  return box('reply', p(item.text), item.guide && h('ol', { class: 'guide-list' }, item.guide.map(step => h('li', {}, step))),
+  return box('reply', item.following && h('small', { class: 'thread-topic' }, '接着看 · ' + item.following), p(item.text), item.guide && h('ol', { class: 'guide-list' }, item.guide.map(step => h('li', {}, step))),
     item.example && box('example', h('strong', {}, '看一个例子'), p(item.example)), h('small', {}, originText(item)),
-    item.source && !compact && citation(item.source));
+    item.source && !compact && citation(item.source, item.clip));
 }
 
 export function thread(items) {
@@ -92,15 +96,16 @@ function latest(run) {
   if (!items.length) return null;
   const keep = items.at(-2)?.role === 'student' ? 2 : 1;
   const prior = items.slice(0, -keep);
-  const active = run.coach?.status === 'deliver';
+  const active = run.coach?.status === 'deliver' || items.at(-1)?.control;
   if (!active) return thread(items);
   return box('messages', prior.length && thread(prior) || null, items.slice(-keep).map(item => reply(item)));
 }
 
 function evaluate(run, act) {
-  if (!run.messages.length || run.coach?.status === 'invite') return null;
+  if (!run.messages.length || run.messages.at(-1).control || run.coach?.status === 'invite') return null;
   if (run.feedback) return p('已记录这次反馈。', 'muted');
   return box('rate', h('small', {}, '刚才的帮助'), button('有帮助', () => act({ action: 'feedback', value: 'useful' }), 'quiet'),
+    button('换种讲法', () => act({ action: 'ask', text: '我还是没懂，可以换个角度讲吗？' }), 'quiet'),
     button('提醒太早', () => act({ action: 'feedback', value: 'early' }), 'quiet'));
 }
 
@@ -166,7 +171,7 @@ function panelContent(app, run, act) {
   if (app.state.user.mode === 'off') return box('intro', p('你已暂停练习帮助。'), button('调整帮助偏好', app.settings, 'secondary'));
   const local = beside(app, run);
   const content = local ? p('这次帮助放在题目旁了。', 'muted') : [latest(run), ongoing(run, act, app.state.user)];
-  return [content, evaluate(run, act), composeQuestion(run, act, app, hints[lesson]),
+  return [content, suggestedPage(app, run), evaluate(run, act), composeQuestion(run, act, app, hints[lesson]),
     phase === 'practice' && details('查看本课要点', p(run.reading), graph(run.instrument), p(hints[lesson], 'muted'))];
 }
 

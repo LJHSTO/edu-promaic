@@ -514,3 +514,147 @@ test('IT-P17 逐个读取 35 份课件和 72 段讲解，核对登录、沙箱�
   await student('logout');
   assert.equal((await resource(file)).status, 401);
 });
+
+const returnStep = (run, action, revision, choice) => ({ run, action, revision, eventId: randomUUID(), ...(choice == null ? {} : { choice }) });
+const eligibleGroup = data => ({ ...data, audience: 'assisted' });
+async function completedClass(t) {
+  const ctx = await course(t);
+  await ctx.act('note', { text: '我的思路还要复查' });
+  for (const choice of [0, 0, 1, 0, 2]) await ctx.answer(choice);
+  return ctx;
+}
+
+test('IT-R01 预览与布置核对教师、名单和进度，回访各步可接续且不提前显示判分', async t => {
+  const { data, teacher, student, instructor, run, send, store, act } = await completedClass(t);
+  const proposal = eligibleGroup(data);
+  const plan = await teacher('teacher/return/preview', proposal);
+  assert.equal(plan.targets.length, 1);
+  assert.equal(plan.targets[0].handle, 'learner');
+  await denied(student('teacher/return/preview', proposal), 403);
+  const outsider = await instructor('others');
+  const release = { ...proposal, preview: plan.preview };
+  await denied(outsider('teacher/return/publish', release), 404);
+  await denied(teacher('teacher/return/publish', { ...release, audience: 'all' }), 409);
+  assert.equal((await teacher('teacher/return/publish', release)).count, 1);
+  await denied(teacher('teacher/return/publish', release), 409);
+  assert.equal((await student('state')).plan.reviews[0].suggest, true);
+  const start = returnStep(run, 'start', 1);
+  const check = await student('study/return', start);
+  assert.deepEqual(await student('study/return', start), check);
+  assert.equal(check.stage, 'answer');
+  assert.equal(check.text, plan.example.text);
+  const safe = await student('study/read', { run });
+  assert.equal(safe.review, undefined);
+  assert.equal(safe.messages, undefined);
+  assert.equal(safe.note, undefined);
+  assert.equal((await student('study/notes')).notes.length, 0);
+  assert.doesNotMatch(JSON.stringify(safe.followUp), /key|expected|explanation|correct|why|reason|report/);
+  await denied(act('challenge', { response: 0 }), 409);
+  await denied(act('ask', { text: '这一步怎么做' }), 409);
+  await denied(student('study/start', { ...data, reviewOf: run }), 409);
+  await denied(student('study/return', { ...start, action: 'later' }), 409);
+  await denied(student('study/return', returnStep(run, 'why', 2, 0)), 409);
+  const secret = store.open('check:' + run, store.get('SELECT record FROM return_checks WHERE run=?', run).record);
+  const step = returnStep(run, 'answer', 2, secret.task.answer.key);
+  const second = await student('study/return', step);
+  assert.deepEqual(await student('study/return', step), second);
+  assert.equal(second.stage, 'why');
+  assert.doesNotMatch(JSON.stringify(second), /correct|expected|explanation|key|justified/);
+  assert.equal((await teacher('teacher/review', { run })).followUp, undefined);
+  const next = await send('/login', { handle: 'learner', password });
+  const saved = await send('/study/read', { run }, next.token);
+  assert.deepEqual(saved.followUp, second);
+  const confirm = returnStep(run, 'why', 3, (secret.task.why.key + 1) % 3);
+  const done = await send('/study/return', confirm, next.token);
+  assert.equal(done.result.judgement, 'reason');
+  assert.equal(done.result.correct, true);
+  assert.equal(done.result.justified, false);
+  assert.deepEqual(await student('study/return', confirm), done);
+  assert.equal((await student('study/read', { run })).summary.result.firstPass, true);
+  assert.equal((await student('study/notes')).notes.length, 1);
+  assert.equal((await teacher('teacher/overview', data)).rows[0].first.check.result.judgement, 'reason');
+  assert.deepEqual((await teacher('teacher/export', data)).rows[0].slice(-2), ['正确', '需核对']);
+  assert.deepEqual((await teacher('teacher/review', { run })).followUp, done);
+  await denied(outsider('teacher/review', { run }), 404);
+  assert.equal(store.verify(), true);
+});
+
+test('IT-R02 暂缓、自学删除、旧轮次和任务截止不会产生额外布置或越权访问', async t => {
+  const { data, teacher, student, add, run, advance, store } = await completedClass(t);
+  const other = await add('different');
+  await denied(other('study/return', returnStep(run, 'start', 0)), 404);
+  const proposal = eligibleGroup(data);
+  const { preview } = await teacher('teacher/return/preview', proposal);
+  const later = await student('study/return', returnStep(run, 'later', 0));
+  assert.equal(later.due, clockStart + day);
+  await denied(teacher('teacher/return/publish', { ...proposal, preview }), 409);
+  assert.equal((await student('state')).plan.reviews[0].suggest, false);
+  advance(day);
+  const again = await nextDayLogin(store);
+  assert.equal((await again('state')).plan.reviews[0].suggest, true);
+  const nextTeacher = await nextDayLogin(store, 'tutor01');
+  await nextTeacher('rooms/assign', { ...data, action: 'close' });
+  await denied(again('study/return', returnStep(run, 'start', 1)), 409);
+  await denied(nextTeacher('teacher/return/preview', proposal), 409);
+  await nextTeacher('rooms/assign', { ...data, action: 'publish' });
+  await again('study/start', { ...data, reviewOf: run });
+  await denied(again('study/return', returnStep(run, 'start', 1)), 409);
+  let { summary } = await again('study/start', { room: null, lesson: 'values' });
+  for (const choice of [1, 0, 0, 0]) {
+    const event = { action: 'answer', choice };
+    const request = { run: summary.id, revision: summary.revision, eventId: randomUUID(), event };
+    summary = (await again('study/submit', request)).summary;
+  }
+  await again('study/return', returnStep(summary.id, 'start', 0));
+  assert.equal(store.get('SELECT COUNT(*) n FROM return_checks').n, 2);
+  await again('study/personal/delete', { lesson: 'values', latest: summary.id });
+  assert.equal(store.get('SELECT COUNT(*) n FROM return_checks').n, 1);
+});
+
+async function nextDayLogin(store, handle = 'learner') {
+  const send = createService({ store, clock: () => clockStart + day });
+  const { token } = await send('/login', { handle, password });
+  return (route, data = {}) => send('/' + route, data, token);
+}
+
+test('IT-P18 资料收藏按资源去重、账号隔离，核对课件有效性和作答阶段', async t => {
+  const { send, teacher, run, student, answer, add } = await course(t);
+  await denied(send('/library', {}), 401);
+  const library = await student('library', { run });
+  assert.equal(library.chapters.length, 9);
+  const pages = library.chapters.flatMap(ch => ch.pages);
+  assert.equal(pages.length, 39);
+  assert.equal(new Set(pages.map(page => page.file)).size, 35);
+  const mark = { lesson: 'values', scene: 0, pinned: true, run };
+  const saved = await student('library/pin', mark);
+  await student('library/pin', mark);
+  assert.deepEqual((await student('library')).pins, [saved.resource]);
+  assert.deepEqual((await teacher('library')).pins, []);
+  const next = await send('/login', { handle: 'learner', password });
+  assert.deepEqual((await send('/library', {}, next.token)).pins, [saved.resource]);
+  const other = await add('reader02');
+  await denied(other('library', { run }), 404);
+  await denied(other('library/pin', mark), 404);
+  await denied(student('library/pin', { ...mark, scene: 15 }), 400);
+  await denied(student('library/pin', { ...mark, lesson: 'unknown' }), 400);
+  const alias = library.chapters.find(ch => ch.id === 'sides');
+  const scene = alias.pages.findIndex(page => page.file === saved.resource);
+  assert.ok(scene >= 0);
+  await student('library/pin', { ...mark, lesson: 'sides', scene, pinned: false });
+  assert.deepEqual((await student('library')).pins, []);
+  for (const choice of [1, 1, 0]) await answer(choice);
+  await denied(student('library', { run }), 409);
+  await denied(student('library/pin', mark), 409);
+  await answer(2);
+  await student('study/return', returnStep(run, 'start', 0));
+  await denied(student('library', { run }), 409);
+  await denied(student('library/pin', mark), 409);
+});
+
+test('IT-P19 停顿超过三分钟，旧作答不再触发回看请求', async t => {
+  const { act, answer, advance } = await course(t);
+  await answer(1);
+  await answer(0);
+  advance(180_001);
+  await denied(act('reconsider'), 409);
+});

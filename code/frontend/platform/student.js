@@ -1,5 +1,7 @@
+import { clearDrafts } from './drafts.js';
+import { revisionPlan, nextCheck } from './return.js';
 import { glyph } from './symbols.js';
-import { graph } from './graph.js';
+import { chapterMark, graph } from './graph.js';
 import { preferences } from './preferences.js';
 import { api, box, button, by, date, form, h, input, label, number, p, showDialog, stages, submit, tag, title } from './ui.js';
 
@@ -14,6 +16,7 @@ function join(app) {
 
 export function statusText(run) {
   if (!run) return '未开始';
+  if (['answer', 'why'].includes(run.check?.stage)) return '回访中';
   if (!run.result) return stages[run.phase];
   return run.result.firstPass ? '独立题通过' : '待巩固';
 }
@@ -26,6 +29,7 @@ function go(app, item, review) {
 
 function actionText(item, review) {
   if (!item.run) return '开始学习';
+  if (['answer', 'why'].includes(item.run.check?.stage)) return '接着做回访';
   if (!item.run.result) return '继续学习';
   return review ? '换题复习' : '查看回顾';
 }
@@ -53,20 +57,38 @@ function recommendedLabel(item, room) {
   return room ? '班级任务' : '推荐学习';
 }
 
-function nextPanel(app) {
+function askAboutLesson(app, unit, item) {
+  if (app.state.user.mode === 'off' || ['verification', 'complete'].includes(item.run?.phase)) {
+    return button('查看课程目标', () => target(unit, item), 'secondary');
+  }
+  return button([glyph('sparkle', 16), '向知点提问'], async () => {
+    await go(app, item, false);
+    const field = document.querySelector('.ask textarea');
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    by('coach').scrollIntoView({ block: 'center' });
+    field.closest('.ask').scrollIntoView({ block: 'center' });
+  }, 'secondary', { pending: '正在打开本节课…' });
+}
+
+function shouldReview(run) {
+  return Boolean(run?.result) && !['answer', 'why'].includes(run.check?.stage);
+}
+
+function nextPanel(app, hasReturn) {
   const { plan, rooms, catalog } = app.state;
   const item = plan.recommendation;
   if (!item) return box('card', title('已完成全部课节'), p('可以回看独立题，或从课程列表选一节换题复习。'));
   const unit = catalog.find(row => row.id === item.lesson);
   const room = rooms.find(row => row.id === item.room);
-  const review = Boolean(item.run?.result);
+  const review = shouldReview(item.run);
   const status = recommendedLabel(item, room);
-  const text = item.run || room ? item.reason : '听讲解，动手改变条件，再独立判断。';
+  const text = item.run || room ? item.reason : '先看课件做个预测。需要核对时，知点会结合你前后两次的选择来问你。';
   return box('feature-grid', box('card featured',
     box('feature-copy', box('row', tag(status), h('small', {}, '第 ' + unit.unit + ' 单元 · ' + (room?.name ?? '自主学习'))),
       title(unit.title), p(unit.aim), p(text, 'muted'),
-      box('row', button([item.run ? actionText(item, review) : '进入学习', glyph('arrow', 17)], () => go(app, item, review)),
-        button('查看课程目标', () => target(unit, item), 'secondary'))),
+      box('row', button([item.run ? actionText(item, review) : '进入学习', glyph('arrow', 17)], () => go(app, item, review), hasReturn ? 'secondary' : 'primary'),
+        askAboutLesson(app, unit, item))),
     graph(unit.instrument, { static: true })), routeList(unit));
 }
 
@@ -78,6 +100,7 @@ const units = [
 ];
 
 function modules(app) {
+  const completed = new Set(app.state.plan.runs.filter(run => run.result).map(run => run.lesson));
   const groups = units.map(([formula, intro], index) => {
     const chapters = app.state.catalog.filter(row => row.unit === index + 1);
     const open = () => {
@@ -87,11 +110,12 @@ function modules(app) {
       });
       showDialog(chapters[0].module, p('自主学习 · ' + chapters.length + ' 节', 'muted'), box('lessons', list));
     };
+    const finished = chapters.filter(unit => completed.has(unit.id)).length;
     const mark = index === 1 ? [formula, h('sub', {}, 'x → a')] : formula;
     return button([
-      box('row apart', h('span', { class: 'formula' }, mark), h('small', {}, number(index + 1))),
+      box('row apart chapter-art', h('span', { class: 'formula' }, mark), chapterMark(index)),
       h('strong', {}, chapters[0].module), h('span', { class: 'module-note' }, intro),
-      box('row', '打开课程', glyph('external', 16))
+      box('row apart', h('small', {}, '已学 ' + finished + ' / ' + chapters.length + ' 节'), glyph('arrow', 16))
     ], open, 'module card');
   });
   return h('section', { class: 'units' }, box('section-heading', title('探索微积分'), h('small', {}, '4 个单元 · ' + app.state.catalog.length + ' 节课')),
@@ -123,7 +147,7 @@ function lessonCard(app, item, modal = false) {
   };
   const unit = app.state.catalog.find(row => row.id === item.lesson);
   const { run, active } = item;
-  const ready = active && run?.result;
+  const ready = active && shouldReview(run);
   const desc = subtitle(item, unit);
   return h('article', { class: 'lesson-row' },
     box('index', number(unit.index + 1)),
@@ -160,6 +184,7 @@ function removeData(app) {
   const forget = async ({ lesson }) => {
     const { run } = records.find(row => row.lesson === lesson);
     await api('/study/personal/delete', { lesson, latest: run.id });
+    clearDrafts(app.state.plan.runs.filter(item => !item.room && item.lesson === lesson).map(item => item.id));
     by('modal').close();
     await app.home({ room: null, page: 'history' });
   };
@@ -167,6 +192,16 @@ function removeData(app) {
     form(forget, h('select', { name: 'lesson', 'aria-label': '选择要删除记录的课程' }, options),
       box('row', button('取消', () => by('modal').close(), 'secondary', { autofocus: true }),
         submit('确认永久删除', 'plain danger'))));
+}
+
+function progressFor(app) {
+  const { plan, catalog } = app.state;
+  const ready = plan.reviews.filter(row => row.suggest || row.ongoing).length;
+  const active = plan.items.filter(row => row.active && row.run && !row.run.result).length;
+  return box('course-progress', h('span', {}, '已学 ', h('b', {}, plan.completed), ' / ' + catalog.length + ' 节'),
+    h('progress', { max: catalog.length, value: plan.completed, 'aria-label': '课节完成进度' }),
+    active > 0 && h('span', {}, active + ' 节进行中'),
+    ready > 0 && h('span', {}, ready + ' 项待回访'));
 }
 
 function historyList(app) {
@@ -191,15 +226,13 @@ async function notebook(app) {
 }
 
 export function studentView(app) {
+  if (app.selected.page === 'reviews') return revisionPlan(app);
   if (app.selected.page === 'prefs') return preferences(app);
   if (app.selected.page === 'notes') return notebook(app);
   if (app.selected.page === 'history') return historyList(app);
-  const { plan, user } = app.state;
-  const heading = plan.completed ? '今天，从上次的进度继续。' : '今天，理解一个新概念。';
-  const info = plan.completed ? '已完成 ' + plan.completed + ' 节' + (user.memory ? ' · 待复习 ' + plan.review + ' 节' : '') :
-    '在 OpenMAIC 课件里动手探索，和知点一起核对思路。';
+  const check = nextCheck(app);
   return box('page dashboard',
-    box('section-heading', box('grow', title(heading, 1), p(info, 'muted')),
+    box('section-heading', box('grow', title('微积分学习计划', 1), progressFor(app)),
       button([glyph('plus', 16), '加入班级'], () => join(app), 'secondary')),
-    nextPanel(app), recentComments(app), modules(app), classList(app));
+    check, nextPanel(app, Boolean(check)), recentComments(app), modules(app), classList(app));
 }

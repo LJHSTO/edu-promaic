@@ -1,3 +1,4 @@
+import { suggestMaterial } from '../../core_engine/tutor/route-material.js';
 import { planExample } from '../../core_engine/tutor/guided-example.js';
 import { lessonById } from '../../core_engine/tutor/curriculum.js';
 import { randomUUID, randomInt } from 'node:crypto';
@@ -6,6 +7,7 @@ import { distance } from '../../core_engine/tutor/experiments.js';
 import { summaryOf, transition, initialRun, present } from '../../core_engine/tutor/session.js';
 import { historyFor, studyPlan } from '../../core_engine/tutor/path.js';
 import { reviewInput, maskContacts } from '../../core_engine/learning_agent/guardrails.js';
+import { attachCheck, checkInProgress, checkRunning, checkView } from './return-checks.js';
 import { publication } from './editions.js';
 import { courseContext, courseware } from './materials.js';
 import { challenge, reflection, studioPreset } from '../../core_engine/tutor/studio.js';
@@ -34,14 +36,15 @@ export const submit = byRun.extend({ eventId: id, revision: z.number().int().non
 export const stale = '学习进度已在另一处更新，请刷新后继续。';
 
 export function readSummary(store, row) {
-  return { ...store.open('summary:' + row.id, row.summary), updated: row.updated };
+  const data = { ...store.open('summary:' + row.id, row.summary), updated: row.updated };
+  return Object.hasOwn(row, 'record') ? attachCheck(store, data, row.record) : data;
 }
 
 function feedbackOf(store, row) {
   return row.content ? { ...store.open('comment:' + row.id, row.content), updated: row.stamp } : null;
 }
 
-const withNotes = 'SELECT r.id,r.summary,r.updated,n.content,n.updated stamp FROM runs r LEFT JOIN annotations n ON n.run=r.id WHERE r.user=? ORDER BY r.updated DESC,r.round DESC';
+const withNotes = 'SELECT r.id,r.summary,r.updated,n.content,n.updated stamp,c.record FROM runs r LEFT JOIN annotations n ON n.run=r.id LEFT JOIN return_checks c ON c.run=r.id WHERE r.user=? ORDER BY r.updated DESC,r.round DESC';
 
 export function studyDashboard(store, user, rooms, now) {
   const runs = store.all(withNotes, user.id).map(row => ({ ...readSummary(store, row), teacher: feedbackOf(store, row) }));
@@ -73,7 +76,7 @@ function writeRun(store, user, run, now) {
 
 function loadHistory(store, user, run) {
   if (!user.memory) return null;
-  const rows = store.all('SELECT id,summary,updated FROM runs WHERE user=? ORDER BY updated DESC', user.id);
+  const rows = store.all('SELECT r.id,r.summary,r.updated,c.record FROM runs r LEFT JOIN return_checks c ON c.run=r.id WHERE r.user=? ORDER BY r.updated DESC,r.round DESC', user.id);
   return historyFor(user, run, rows.map(row => readSummary(store, row)));
 }
 
@@ -97,7 +100,14 @@ function studioView(run) {
 
 function show(store, user, run) {
   const row = store.get('SELECT run id,content,updated stamp FROM annotations WHERE run=?', run.id);
-  return { ...present(run, user), ...studioView(run), teacher: row ? feedbackOf(store, row) : null, history: loadHistory(store, user, run) };
+  const projected = present(run, user);
+  const followUp = checkView(store, projected.summary);
+  if (checkRunning(followUp)) {
+    const { title, summary } = projected;
+    return { title, summary, followUp, edition: { revision: summary.lessonRevision } };
+  }
+  const recommendation = suggestMaterial(run, followUp, courseware(run.lesson), user);
+  return { ...projected, ...studioView(run), followUp, recommendation, teacher: row ? feedbackOf(store, row) : null, history: loadHistory(store, user, run) };
 }
 
 export function resume(store, user, data) {
@@ -112,6 +122,7 @@ export function begin(store, user, { room, lesson, reviewOf }, now) {
   checkAssignment(store, user.id, room, lesson, now);
   if (reviewOf) {
     requireThat(row?.id === reviewOf && store.open('run:' + row.id, row.detail).result, stale, 409);
+    requireThat(!checkInProgress(store, reviewOf), '请先完成正在进行的独立回访。', 409);
     requireThat(row.round < 100, '本课已达到复习次数上限。');
   }
   const seed = randomInt(100_000_000);
@@ -216,6 +227,7 @@ function commitEvent(ctx, run, event) {
 export async function applyEvent(ctx, data) {
   const { store, user, now } = ctx;
   const run = readRun(store, user, data.run);
+  if (run.result && data.event.action !== 'erase') requireThat(!checkInProgress(store, run.id), '独立回访中暂停讲解、笔记和其他练习。', 409);
   const fingerprint = store.digest('event', JSON.stringify(data.event));
   const prior = run.events.find(item => item.eventId === data.eventId);
   if (prior) {
@@ -246,7 +258,7 @@ export function notebook(store, user) {
   const rows = store.all('SELECT id,lesson,room,detail,updated FROM runs WHERE user=? ORDER BY updated DESC', user.id);
   return { notes: rows.flatMap(({ detail, ...row }) => {
     const run = store.open('run:' + row.id, detail);
-    if (!run.note || run.phase === 'verification') return [];
+    if (!run.note || run.phase === 'verification' || checkInProgress(store, run.id)) return [];
     const updated = run.events.findLast(event => event.action === 'note')?.at ?? row.updated;
     return [{ ...row, text: run.note, updated }];
   }).sort((a, b) => b.updated - a.updated) };

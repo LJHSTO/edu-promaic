@@ -2,6 +2,7 @@ import { citedVoice } from './player.js';
 import { box, date, details, h, link, p, tag, title } from './ui.js';
 
 const labels = {
+  SERVICE_SCOPE: '说明本步判断和可用操作。',
   GUIDE_REQUEST: '学生要求重现这个例子，演示使用单独的副本。',
   MAIC_BOUNDARY: '刚完成一组课件操作，可以换个条件检查理解。',
   EXPLORATION_PAIR: '刚调整了两次数值，可以对照前后两次观察。',
@@ -13,6 +14,7 @@ const labels = {
   RATIONALE_CONFLICT: '选项是对的。你写的理由里有个地方值得再看一眼。', LOW_CONFIDENCE: '你选对了，也标了“不太确定”。用另一道小题检查一下？',
   RATIONALE_MATCH: '这次的选择和你写的理由指向同一个疑点。',
   REPEATED_PATTERN: '连续两次选择了相同的误选项。',
+  RETURN_REVIEW: '上次回访仍有疑点，这次又出现了相近的选择。',
   PRIOR_REVIEW: '上轮独立题和刚才的作答有相同的疑点。',
   REPRESENTATION_GAP: '图上判断正确，做算式时却反复选了点值。先查化简条件。',
   OSCILLATION: '你在两种判断间来回尝试，适合用另一个例子做比较。',
@@ -39,13 +41,20 @@ const feedback = { useful: '有帮助', early: '提醒太早', different: '需�
 
 export function reason(receipt, patterns) {
   const why = labels[receipt?.reason] ?? '';
-  if (!['CROSS_TASK_MATCH', 'REPEATED_PATTERN', 'PRIOR_REVIEW', 'RATIONALE_CONFLICT', 'RATIONALE_MATCH'].includes(receipt?.reason)) return why;
+  if (!['CROSS_TASK_MATCH', 'REPEATED_PATTERN', 'PRIOR_REVIEW', 'RETURN_REVIEW', 'RATIONALE_CONFLICT', 'RATIONALE_MATCH'].includes(receipt?.reason)) return why;
   return why + '可以先检查一下有没有“' + patterns[receipt.focus === 'gap' ? 1 : 0] + '”的情况。';
 }
 
-export function citation(source) {
-  return details('材料依据 · ' + source.label, p(source.text), h('small', {}, source.chapter + (source.courseware ? ' · OpenMAIC ' : ' · 自编课包 ') + source.id),
-    source.audio && citedVoice(source.audio), link('参考 OpenStax §' + source.section, source.url));
+function excerpt(source) {
+  return [p(source.text), h('small', {}, source.chapter + (source.courseware ? ' · OpenMAIC ' : ' · 课程讲义 ') + source.id),
+    source.audio && citedVoice(source.audio)];
+}
+
+export function citation(source, clip) {
+  const short = source.courseware ? '课件讲解 ' + source.id.split('/').at(-1) : source.label;
+  return details('材料依据 [1] · ' + short, excerpt(source),
+    clip && box('voice-source', h('strong', {}, '[2] 课件原声'), excerpt(clip)),
+    link('参考 OpenStax §' + source.section, source.url));
 }
 
 export function actionName(item) {
@@ -73,6 +82,7 @@ function markerFor(receipt, phase) {
 }
 
 const stepLabels = {
+  'local-control': '本地处理会话设置', 'bind-tool': '按实际工具呈现操作', 'follow-thread': '衔接本题追问', insufficient: '说明材料不足',
   consent: '收到学生授权', reconstruct: '重建示例', 'hand-back': '保留原题',
   'parameter-context': '读取本页参数', 'compare-lab': '按函数规则对照',
   guard: '检查权限与偏好', evidence: '组合学习线索', timing: '判断介入时机', 'openmaic-page': '读取当前课件',
@@ -84,7 +94,7 @@ const stepLabels = {
 
 function execution(receipt) {
   if (!receipt?.steps?.length) return null;
-  return details('查看执行过程', p(receipt.steps.map(name => stepLabels[name] ?? name).join(' → ')));
+  return details('查看执行过程', p(receipt.steps.map(name => stepLabels[name] ?? '执行课内检查').join(' → ')));
 }
 
 function evidence(event, patterns) {
@@ -104,4 +114,44 @@ function evidence(event, patterns) {
 
 export function trace(log, patterns) {
   return h('section', { class: 'trace', tabindex: 0, 'aria-label': '知点的判断过程' }, title('知点的判断过程', 3), h('ol', {}, log.map(row => evidence(row, patterns))));
+}
+
+const names = {
+  reflect: '主动邀请对照', invite: '先询问', deliver: '给出引导', switch: '换个方法', pause: '暂停引导', withdraw: '收起引导'
+};
+
+const studentChoices = { snooze: '本题静默', defer: '暂不需要', redirect: '纠正判断' };
+
+function landmarkName(event) {
+  const { action, phase, receipt } = event;
+  if (action === 'answer' && phase === 'verification') return '独立作答';
+  if (studentChoices[action]) return studentChoices[action];
+  if (receipt?.status === 'wait' && action === 'answer' && !event.correct) return '先等待';
+  return names[receipt?.status];
+}
+
+// Keep the first occurrence of each decision, in order. The full trace remains available.
+export function landmarks(log) {
+  const items = new Map();
+  for (const [index, event] of log.entries()) {
+    const name = landmarkName(event);
+    if (name && !items.has(name)) items.set(name, { name, event, index });
+  }
+  return [...items.values()];
+}
+
+function summaryText(event, patterns) {
+  if (event.phase === 'verification') return event.correct ? '独立题首次作答正确。' : '首次作答未通过，可以对照解析。';
+  if (event.action === 'probe' && event.next) return '从「' + event.activity + '」换成「' + event.next + '」。';
+  if (event.receipt?.status === 'withdraw') return '通过了「' + event.activity + '」，回到原题。';
+  if (event.support?.title) return event.support.title;
+  return reason(event.receipt, patterns) || actionName(event);
+}
+
+export function decisionSummary(log, patterns) {
+  const list = landmarks(log);
+  return box('card decision-summary', title('这轮学习的关键步骤', 3),
+    h('ol', { class: 'key-moments' }, list.map(({ name, event }) => h('li', {},
+      h('strong', {}, name), p(summaryText(event, patterns), 'muted')))),
+    details('全部判断记录 · ' + log.length + ' 步', trace(log, patterns)));
 }

@@ -7,6 +7,8 @@ import * as editions from './editions.js';
 import * as rooms from './classes.js';
 import * as study from './study.js';
 import * as teaching from './teaching.js';
+import * as checks from './return-checks.js';
+import * as library from './library.js';
 
 const noArgs = z.strictObject({});
 const publicRoutes = new Set(['/register', '/login', '/recover', '/state']);
@@ -49,6 +51,9 @@ const routes = new Map([
   ['/rooms/join', [rooms.enrollment, handler(rooms.joinRoom)]],
   ['/rooms/invite', [rooms.roomInvite, handler(rooms.changeInvite)]],
   ['/rooms/assign', [rooms.assignment, handler(rooms.setAssignment)]],
+  ['/library', [library.collection, handler(library.listLibrary)]],
+  ['/library/pin', [library.bookmark, handler(library.updatePin)]],
+  ['/study/return', [checks.studentCheck, handler(checks.submitCheck)]],
   ['/study/start', [study.start, handler(study.begin)]],
   ['/study/personal/delete', [z.strictObject({ lesson: rooms.courseId, latest: accounts.id }), handler(study.removePersonalLesson)]],
   ['/study/notes', [noArgs, handler(study.notebook)]],
@@ -57,6 +62,8 @@ const routes = new Map([
   ['/study/submit', [study.submit, study.applyEvent]],
   ['/teacher/editor', [rooms.selectTask, handler(editions.courseEditor)]],
   ['/teacher/design', [editions.editCourse, handler(editions.saveCourse)]],
+  ['/teacher/return/preview', [checks.checkAudience, handler(teaching.inviteToCheck)]],
+  ['/teacher/return/publish', [checks.checkRelease, handler(teaching.inviteToCheck)]],
   ['/teacher/overview', [rooms.selectTask, handler(teaching.classOverview)]],
   ['/teacher/preview', [inputSchema, preview]],
   ['/teacher/review', [study.byRun, handler(teaching.reviewStudent)]],

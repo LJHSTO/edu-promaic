@@ -2,19 +2,21 @@ import { z } from 'zod';
 import { courseware } from './materials.js';
 import { lessonById } from '../../core_engine/tutor/curriculum.js';
 import { courseFor } from '../../core_engine/tutor/review.js';
+import { planDiscussion } from '../../core_engine/tutor/discussion.js';
 import { teacherSuggestion } from '../../core_engine/tutor/coach.js';
-import { timeline } from '../../core_engine/tutor/session.js';
+import { summaryOf, timeline } from '../../core_engine/tutor/session.js';
 import { maskContacts } from '../../core_engine/learning_agent/guardrails.js';
 import { ownedRoom } from './classes.js';
 import { id, requireRole } from './accounts.js';
 import { readSummary } from './study.js';
+import { checkView, prepareRelease, releaseChecks } from './return-checks.js';
 import { requireThat } from './store.js';
 
 export const commentInput = z.strictObject({ run: id, text: z.string().trim().min(1).max(240) });
 
 function roster(store, room, lesson) {
   const members = store.all('SELECT a.id,a.profile FROM accounts a JOIN members m ON a.id=m.user WHERE m.room=? ORDER BY m.joined', room);
-  const runs = store.all('SELECT user,id,summary,updated FROM runs WHERE room=? AND lesson=? ORDER BY round ASC', room, lesson);
+  const runs = store.all('SELECT r.user,r.id,r.summary,r.updated,c.record FROM runs r LEFT JOIN return_checks c ON c.run=r.id WHERE r.room=? AND r.lesson=? ORDER BY r.round ASC', room, lesson);
   const groups = new Map();
   for (const row of runs) {
     if (!groups.has(row.user)) groups.set(row.user, []);
@@ -49,7 +51,16 @@ export function classOverview(store, teacher, { room, lesson }) {
   ownedRoom(store, teacher, room);
   const rows = roster(store, room, lesson);
   const unit = lessonById(lesson);
-  return { rows, aggregate: counts(rows), patterns: unit.patterns, prompt: unit.discussion };
+  const { board, totals, basis } = planDiscussion(unit, rows);
+  return { rows, aggregate: { ...counts(rows), returns: totals }, board, basis, patterns: unit.patterns, prompt: unit.discussion };
+}
+
+export function inviteToCheck(store, teacher, data, now) {
+  return store.tx(() => {
+    const { rows } = classOverview(store, teacher, data);
+    if (data.preview) return releaseChecks(store, data, rows, now);
+    return prepareRelease(store, data, rows, now);
+  });
 }
 
 function authorizedRecord(store, user, run) {
@@ -73,7 +84,9 @@ export function reviewStudent(store, teacher, data, now) {
   const note = store.get('SELECT content FROM annotations WHERE run=?', run.id);
   const comment = note ? store.open('comment:' + run.id, note.content).text : '';
   store.audit('teacher-view', run.id, now);
-  return { handle, log, comment, lesson: unit.id, instrument: unit.instrument, pages: courseware(unit.id),
+  const check = checkView(store, summaryOf(run));
+  const followUp = check?.stage === 'done' ? check : undefined;
+  return { handle, log, comment, followUp, lesson: unit.id, instrument: unit.instrument, pages: courseware(unit.id),
     title: unit.title, patterns: unit.patterns, revision: run.edition?.revision ?? 0 };
 }
 
@@ -98,10 +111,11 @@ export async function discussion(ctx, data) {
 export function gradebook(store, user, data, now) {
   const { rows } = classOverview(store, user, data);
   store.audit('class-export', data.room, now);
-  const heading = ['账号', '已开始', '首轮练习误选', '首轮主动介入', '首轮使用帮助', '首轮独立题', '复习轮数', '最近一次独立题'];
+  const heading = ['账号', '已开始', '首轮练习误选', '首轮主动介入', '首轮使用帮助', '首轮独立题', '复习轮数', '最近一次独立题', '回访结论', '回访理由'];
+  const check = (row, key) => row?.check?.result ? (row.check.result[key] ? '正确' : '需核对') : '未完成';
   const outcome = item => item?.result ? (item.result.firstPass ? '通过' : '未通过') : '未提交';
   return { heading, rows: rows.map(({ handle, first, latest }) => [
     handle, first ? '是' : '否', first?.wrong ?? '', first?.proactive ?? '',
-    first?.help ? '是' : '否', outcome(first), latest?.round ?? 0, outcome(latest)
+    first?.help ? '是' : '否', outcome(first), latest?.round ?? 0, outcome(latest), check(latest, 'correct'), check(latest, 'justified')
   ]) };
 }

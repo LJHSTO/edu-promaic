@@ -1,3 +1,4 @@
+import { acceptDraft, clearDrafts, listenDrafts, restoreText } from './drafts.js';
 import { api, box, button, by, notify, p, perform } from './ui.js';
 import { landing, settings } from './auth.js';
 import { studentView } from './student.js';
@@ -50,6 +51,7 @@ function updateHash(value) {
 }
 
 function signedOut() {
+  clearDrafts();
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   app.state = { user: null, connected: app.state.connected };
   leave();
@@ -76,6 +78,7 @@ function show(run) {
   document.title = run.title + ' · 知点 ProMAIC';
   shell(app, run);
   by('content').replaceChildren(studyView(app, run));
+  restoreText(app);
   idleInvitation(app, run);
 }
 
@@ -91,11 +94,25 @@ async function start(lesson, room, reviewOf) {
   window.scrollTo(0, 0);
 }
 
+function focusAnswer() {
+  const reply = document.querySelector('.companion > .messages > .reply, .beside > .messages > .reply');
+  if (!reply) return;
+  const target = reply.querySelector('summary') ?? reply;
+  if (target === reply) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  reply.scrollIntoView({ block: 'nearest' });
+}
+
 function refocus(run, action) {
+  if (action === 'ask') return focusAnswer();
   if (action === 'erase') return notify('对话已移除。');
   if (action === 'note') return notify('私人笔记已保存');
   if (['move', 'reveal', 'parameter', 'reconsider', 'settings', 'feedback'].includes(action)) return;
-  const toCoach = ['deliver', 'switch', 'invite', 'reflect'].includes(run.coach?.status);
+  scrollPanel(run.coach);
+}
+
+function scrollPanel(coach) {
+  const toCoach = ['deliver', 'switch', 'invite', 'reflect'].includes(coach?.status);
   const focus = toCoach ? document.querySelector('.beside') ?? by('coach') : document.querySelector('.question');
   if (!focus) return;
   const bounds = focus.getBoundingClientRect();
@@ -111,7 +128,9 @@ function samePanel(run, next, action) {
   return ['move', 'reveal', 'parameter'].includes(action) && run.coach?.status === next.coach?.status;
 }
 
-async function update(run, next, { action }) {
+async function update(run, next, event) {
+  const { action } = event;
+  acceptDraft(run, event);
   if (next.summary.result || action === 'feedback') app.state = await api('/state');
   if (app.active !== run) return;
   if (screenChanged(run, next)) {
@@ -126,6 +145,7 @@ async function update(run, next, { action }) {
   if (run.summary.phase === 'predict' && action !== 'compare') updatePanel(app, run);
   else by('content').replaceChildren(studyView(app, run));
   if (action !== 'answer') restore();
+  restoreText(app);
   idleInvitation(app, run);
   refocus(run, action);
 }
@@ -150,14 +170,15 @@ async function refresh() {
   }
   leave();
   const page = location.hash.slice(1);
-  const allowed = state.user.role === 'teacher' ? ['editor', 'replay'] : ['prefs', 'notes', 'history'];
+  const allowed = state.user.role === 'teacher' ? ['editor', 'replay'] : ['prefs', 'notes', 'history', 'reviews'];
   app.selected = { ...app.selected, page: allowed.includes(page) ? page : 'home' };
   await render();
 }
 
 function setup() {
+  listenDrafts(app);
   window.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && document.body.classList.contains('menu-open')) document.querySelector('.mobile-shade').click();
+    if (event.key === 'Escape' && document.body.classList.contains('menu-open') && !document.querySelector('dialog[open]')) document.querySelector('.mobile-shade').click();
   });
   window.addEventListener('session-ended', signedOut);
   window.addEventListener('popstate', () => perform(refresh));

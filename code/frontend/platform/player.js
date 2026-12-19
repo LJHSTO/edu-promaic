@@ -18,7 +18,7 @@ export function releasePlayer() {
   stopPrevious = () => {};
 }
 
-function narration(frame, scene) {
+function narration(frame, scene, actions) {
   const tracks = scene.tracks ?? [];
   const caption = p('', 'narration-text');
   const voice = h('audio', { preload: 'none' });
@@ -88,8 +88,9 @@ function narration(frame, scene) {
     frame.scrollIntoView({ block: 'center', behavior: 'smooth' });
     await toggle();
   }
-  currentSpeaker = { tracks, listen };
-  if (tracks.length) loadTrack(0);
+  if (!actions.detached) currentSpeaker = { tracks, listen };
+  if (tracks.length) loadTrack(actions.track ? actions.track - 1 : 0);
+  if (actions.track) caption.hidden = false;
   const controls = tracks.length ? box('narrator', voice, prev, play, next, seek, status, rate, text) : null;
   return { controls, caption, stop: () => { voice.onended = null; voice.pause(); } };
 }
@@ -165,7 +166,7 @@ function frameSurface(scene, actions) {
   });
   const state = box('frame-state', p('正在加载 OpenMAIC 课件…'));
   const holder = box('maic-frame-holder', frame, state);
-  const voice = narration(frame, scene);
+  const voice = narration(frame, scene, actions);
   const ready = () => {
     state.hidden = true;
     holder.dataset.ready = 'yes';
@@ -181,7 +182,9 @@ function frameSurface(scene, actions) {
     }, 'secondary'));
   }
   close = connect(frame, scene, listeners);
-  stopPrevious = () => { close(); voice.stop(); };
+  const release = () => { close(); voice.stop(); };
+  if (actions.detached) actions.detached(release);
+  else stopPrevious = release;
   return { holder, voice, frame };
 }
 
@@ -205,7 +208,7 @@ function picker(frame) {
 }
 
 export function player(pages, index, actions = {}) {
-  releasePlayer();
+  if (!actions.detached) releasePlayer();
   const active = pages[index];
   const { holder, voice, frame } = frameSurface(active, { ...actions, completePick: () => choice.complete() });
   const choice = picker(frame);

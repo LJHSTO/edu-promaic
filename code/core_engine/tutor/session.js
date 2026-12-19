@@ -1,3 +1,4 @@
+import { handleConversationControl } from './dialogue-control.js';
 import { planExample, recordExample } from './guided-example.js';
 import { quietAttempt, studioEvent } from './studio.js';
 import { runTutor } from './coach.js';
@@ -29,7 +30,7 @@ export function summaryOf(run) {
     id, phase, task, lesson, room, round, revision, started, result, lessonRevision: run.edition?.revision ?? 0,
     moved: count('move'), parameterChanges: count('parameter'), reflected: any('reflect'), reconsidered: count('reconsider'), challenged: Boolean(run.challengeResult),
     pendingNext: run.pendingNext, rationaleChecks: starts.filter(item => item.receipt.reason.startsWith('RATIONALE')).length,
-    wrong: wrong.length, patterns: [...new Set(wrong.map(item => item.pattern))],
+    wrong: wrong.length, lastPattern: wrong.at(-1)?.pattern, patterns: [...new Set(wrong.map(item => item.pattern))],
     lastFocus: previous?.receipt.focus ?? null, uncertain: practice.some(item => item.confidence === 'low'),
     help: any('deliver') || any('measure'), proactive: starts.length + count('reconsider') + Number(any('reflect')), invited: any('invite') || any('reflect'), direct: starts.some(item => item.receipt.status === 'deliver'),
     accepted: count('accept') + count('redirect'), redirected: count('redirect'), deferred: count('defer'),
@@ -65,8 +66,8 @@ function advance(run, event) {
 }
 
 function addMessage(run, role, text, response = {}) {
-  const { model, source, tool, fallback, guide, example } = response;
-  run.messages.push({ task: run.task, role, text, model, source, tool, fallback, guide, example });
+  const { model, source, tool, fallback, guide, example, clip, concept, following, bound } = response;
+  run.messages.push({ task: run.task, role, text, model, source, tool, fallback, guide, example, clip, concept, following, bound });
 }
 
 function afterProbe(run, event, receipt, activity) {
@@ -159,7 +160,7 @@ export async function transition(context, data) {
   const event = { ...data, at: now, task: run.task, phase: run.phase };
   const input = { ...context, event, unit: courseFor(run) };
   if (data.replace) run.messages.splice(-2);
-  if (!studioEvent(input)) await learningEvent(input);
+  if (!handleConversationControl(input) && !studioEvent(input)) await learningEvent(input);
   if (event.receipt && context.profile) event.settings = context.profile;
   delete event.text;
   delete event.rationale;
@@ -241,6 +242,12 @@ function observedChoices(run, unit) {
   }));
 }
 
+function visibleCoach(run, user, visible) {
+  if (!visible) return null;
+  if (user.mode === 'manual' && ['invite', 'reflect'].includes(run.coach?.status)) return null;
+  return run.coach;
+}
+
 function readingNotes(run, unit) {
   return run.phase === 'verification' ? {} : { reading: unit.reading, note: run.note };
 }
@@ -258,7 +265,7 @@ export function present(run, user) {
     question: complete ? null : { text, options }, notice: run.notice, messages,
     observations: visible ? observedChoices(run, unit) : [],
     examplePlan: visible ? planExample(run, unit) : null,
-    coach: visible ? run.coach : null, feedback: run.feedback,
+    coach: visibleCoach(run, user, visible), feedback: run.feedback,
     recentAttempt: run.events.at(-1)?.at ?? null, quietEligible: quietAttempt(run),
     review: complete ? report(run, unit) : null, log: complete ? timeline(run) : null
   };

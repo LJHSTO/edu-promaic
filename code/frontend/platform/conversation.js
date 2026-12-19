@@ -1,5 +1,6 @@
 import { api, box, button, by, form, h, notify, p, showDialog, submit, title } from './ui.js';
-import { maskContacts, reviewInput } from './guardrails.js';
+import { openLibrary } from './library.js';
+import { scrubQuestion, reviewInput } from './guardrails.js';
 
 function showReason(element, block, message) {
   const label = {
@@ -8,19 +9,24 @@ function showReason(element, block, message) {
   }[block] ?? '发送失败';
   element.hidden = false;
   element.dataset.type = block;
-  const icon = block === 'missing' ? 'ⓘ' : '⚠';
+  const icon = { missing: 'ⓘ', network: '↻', private: '◈', restricted: '⊘', length: 'ⓘ' }[block] ?? '⚠';
   element.replaceChildren(h('strong', {}, icon + ' ' + label), p(message));
 }
 
-export function validate(text, run, message, reasoning = false) {
+export function validate(text, run, message, reasoning = false, app) {
   const result = reviewInput(text, run.summary.lesson, run.messages.length > 0, reasoning);
   if (!result.block) return true;
   showReason(message, result.block, result.message);
+  if (result.relatedLesson && app) {
+    const lesson = result.relatedLesson;
+    message.append(button('查看相关课件', () => openLibrary(app, { lesson }), 'secondary'));
+  }
   if (result.block === 'private') {
     const field = message.closest('form')?.querySelector(reasoning ? '[name=rationale]' : '[name=text]');
     if (field) message.append(button('移除个人信息', () => {
-      const safe = maskContacts(text);
-      field.value = safe !== text.normalize('NFKC') ? safe : '';
+      field.value = scrubQuestion(field.value);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      notify('已在本机移除个人信息，请检查剩下的内容。未发送。');
       message.hidden = true;
       field.focus();
     }, 'secondary'));
@@ -45,10 +51,10 @@ function controls(run, act, prompt, edit) {
   const last = run.messages.at(-2);
   const pair = last?.role === 'student' && run.messages.at(-1).role === 'tutor';
   function revise() {
-    prompt.value = last.text;
-    prompt.dispatchEvent(new Event('input'));
-    prompt.focus();
     edit.hidden = false;
+    prompt.value = last.text;
+    prompt.dispatchEvent(new Event('input', { bubbles: true }));
+    prompt.focus();
   }
   return box('conversation-actions', pair && [
     button('编辑', revise, 'quiet'), button('重新讲解', () => act({ action: 'ask', text: last.text, replace: true }), 'quiet'),
@@ -62,16 +68,16 @@ function enterToSend(e) {
   e.target.form.requestSubmit(e.target.form.querySelector('[type=submit]'));
 }
 
-async function deliver(run, act, text, replacing, local, error) {
-  if (!validate(text, run, error)) return;
+async function deliver(run, act, text, replacing, local, error, app) {
+  if (!validate(text, run, error, false, app)) return;
   error.hidden = true;
   try {
     await act({ action: 'ask', text, replace: replacing, local });
   } catch (err) {
-    if (err.status) throw err;
+    if (err.status && err.status < 500) throw err;
     showReason(error, 'network', err.message);
-    error.append(p('如果多次失败，请保留原问题，联网后再试。'));
-    error.append(button('重试发送', () => deliver(run, act, text, replacing, local, error), 'secondary'));
+    error.append(p('问题还在本页。联网后重试，会先核对是否已经保存。仍未连上时，可以先用当前页面的课件，稍后再发。'));
+    error.append(button('重试发送', () => deliver(run, act, text, replacing, local, error, app), 'secondary'));
   }
 }
 
@@ -87,11 +93,11 @@ const additional = {
   chain: ['求导时外层代入什么？', '能举例说明两层变化率吗？']
 };
 
-export function starterQuestions(lesson, prompt) {
-  return box('starters', additional[lesson].map(text =>
+export function starterQuestions(lesson, prompt, hint) {
+  return box('starters', [...additional[lesson], hint].map(text =>
     button(text, () => {
       prompt.value = text;
-      prompt.dispatchEvent(new Event('input'));
+      prompt.dispatchEvent(new Event('input', { bubbles: true }));
       prompt.focus();
     }, 'quiet')));
 }
@@ -99,21 +105,25 @@ export function starterQuestions(lesson, prompt) {
 export function questionField(hint) {
   const prompt = h('textarea', { name: 'text', required: true, rows: 2, maxlength: 160, 'aria-label': '向知点提问',
     placeholder: hint, onkeydown: enterToSend });
-  const count = h('small', {}, '0 / 160');
-  prompt.addEventListener('input', () => { count.textContent = prompt.value.length + ' / 160'; });
+  const count = h('small', { 'aria-live': 'off' }, '0 / 160');
+  prompt.addEventListener('input', () => {
+    count.textContent = prompt.value.length + ' / 160' + (prompt.value.length >= 160 ? ' · 已达上限' : '');
+    const issue = prompt.form?.querySelector('.question-alert');
+    if (issue) issue.hidden = true;
+  });
   return { prompt, count };
 }
 
 export function composeQuestion(run, act, app, hint) {
   const { prompt, count } = questionField(hint);
   const message = h('div', { hidden: true, role: 'alert', class: 'question-alert' });
-  const edit = box('row apart', h('small', {}, '正在编辑上一条提问'), button('取消编辑', () => {
+  const edit = box('row apart editing', h('small', {}, '正在编辑上一条提问'), button('取消编辑', () => {
     prompt.value = '';
-    prompt.dispatchEvent(new Event('input'));
+    prompt.dispatchEvent(new Event('input', { bubbles: true }));
     edit.hidden = true;
   }, 'plain'));
   edit.hidden = true;
-  const send = local => deliver(run, act, prompt.value, !edit.hidden, local, message);
+  const send = local => deliver(run, act, prompt.value, !edit.hidden, local, message, app);
   const model = app.state.connected && app.state.user.allowInference;
   const compose = form(() => send(false), edit, prompt, message,
     box('row apart', count,
@@ -121,7 +131,7 @@ export function composeQuestion(run, act, app, hint) {
   compose.dataset.pending = '知点正在查阅本课材料…';
   return box('ask', controls(run, act, prompt, edit),
     box('row apart', title('问知点', 3), button(model ? '在线讲解已开' : '课包讲解 · 设置', app.settings, 'plain')),
-    !run.messages.length && starterQuestions(run.summary.lesson, prompt), compose,
+    !run.messages.length && starterQuestions(run.summary.lesson, prompt, hint), compose,
     p('知点只讨论本课，不代答。请勿填写个人信息。Shift + Enter 换行。', 'muted'));
 }
 

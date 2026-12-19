@@ -85,6 +85,7 @@ export async function finishLesson(page, take) {
   await choose(page, 1);
   await page.locator('.outcome').waitFor();
   assert.match(await page.innerText('.outcome'), /独立答对/);
+  assert.match(await page.innerText('.key-moments'), /换个方法[\s\S]*收起引导[\s\S]*独立作答/);
   await take(page, 'result');
 }
 
@@ -101,7 +102,17 @@ export async function teacherReport(page, take) {
   const log = await page.innerText('#modal');
   assert.match(log, /换个方法/);
   assert.doesNotMatch(log, /为什么不能代表附近/);
+  assert.match(await page.innerText('.record-stage'), /先询问/);
   await take(page, 'trace');
+  const jumps = page.locator('.record-jumps');
+  await press(page, '换个方法', jumps);
+  assert.match(await page.innerText('.record-stage'), /换个方法/);
+  await take(page, 'teacher-switch');
+  await press(page, '收起引导', jumps);
+  assert.match(await page.innerText('.record-stage'), /退出引导/);
+  await press(page, '独立作答', jumps);
+  assert.match(await page.innerText('.record-stage'), /独立检查/);
+  await press(page, '先询问', jumps);
   await press(page, '连续回放');
   await press(page, '暂停回放');
   await press(page, '下一步');

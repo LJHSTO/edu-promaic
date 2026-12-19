@@ -1,3 +1,4 @@
+import { checkLabel, returnRecord, teacherReturns } from './teacher-return.js';
 import { api, box, button, by, date, details, download, form, h, input, label, notify, number, p, selection, showDialog, submit, tag, title } from './ui.js';
 import { playback } from './replay.js';
 import { releasePlayer } from './player.js';
@@ -108,12 +109,16 @@ async function review(row, latest, reload, app) {
   };
   showDialog(data.handle + ' · ' + data.title, box('row apart', box('row', tag('课程 v1.' + data.revision), choose),
     button(['调整课程活动', glyph('arrow', 15)], edit, 'plain')),
-    playback(data), compareSelections(latest.lesson, data.log), trace(data.log, data.patterns),
+    returnRecord(data.followUp), playback(data), compareSelections(latest.lesson, data.log),
+    details('展开全部判断记录 · ' + data.log.length + ' 步', trace(data.log, data.patterns)),
     form(async ({ text }) => {
       await api('/teacher/comment', { run, text });
       notify('已保存，学生可以在学习空间看到。');
     }, title('给学生的反馈', 3), text, submit('保存反馈')));
 }
+
+const inNeed = row => row.first?.result?.firstPass === false || row.first?.paused;
+const needsReason = row => row.latest?.check?.result?.judgement === 'reason';
 
 function roster(rows, app) {
   const list = box('roster');
@@ -122,13 +127,14 @@ function roster(rows, app) {
     const first = row.first;
     const last = row.latest;
     return box('student-row', h('strong', {}, row.handle),
-      box('grow', p(statusText(first)), h('small', {}, first ? '主动 ' + first.proactive + ' 次 · 求助 ' + first.questions + ' 次' : '尚无作答')),
-      h('span', {}, last?.round ? statusText(last) : '—'),
-      first ? button('回看', () => open(first), 'secondary') : h('span', {}, '—'));
+      box('grow', p(statusText(first)), checkLabel(first?.check), h('small', {}, first ? '主动 ' + first.proactive + ' 次 · 求助 ' + first.questions + ' 次' : '尚无作答')),
+      box('latest-round', last?.round ? [statusText(last), checkLabel(last.check)] : '—'),
+      first ? button('回看', () => open(last?.check?.result ? last : first), 'secondary') : h('span', {}, '—'));
   }
   function show(filter) {
     const shown = rows.filter(row => {
-      if (filter === 'need') return row.first?.result?.firstPass === false || row.first?.paused;
+      if (filter === 'need') return inNeed(row);
+      if (filter === 'reason') return needsReason(row);
       if (filter === 'proactive') return row.first?.proactive;
       return filter === 'all' || !row.first?.result;
     });
@@ -136,7 +142,7 @@ function roster(rows, app) {
     if (!shown.length) list.append(p('当前没有符合条件的记录。', 'muted'));
   }
   show('all');
-  const filters = { all: '所有学生', need: '独立题未过或检查暂停', proactive: '收到主动提醒', waiting: '未完成' };
+  const filters = { all: '所有学生', need: '独立题未过或检查暂停', proactive: '收到主动提醒', reason: '回访结论对，理由不符', waiting: '未完成' };
   return box('card', box('section-heading', title('学生进度'),
     selection('filter', filters, 'all', { 'aria-label': '筛选学生', onchange: e => show(e.target.value) })),
   box('student-row heading', ['账号', '首轮学习', '最近复习', '记录'].map(name => h('span', {}, name))), list);
@@ -208,9 +214,10 @@ async function overviewPanel(app, { unit, task, room, data, page }) {
   const overview = await api('/teacher/overview', data);
   if (page === 'replay') return replay(app, room, unit, overview);
   top.append(metrics(overview.aggregate));
+  const check = task && teacherReturns(app, data, overview, taskStatus(task, now) !== '已截止');
   const analysis = outreach(overview.aggregate, overview.patterns);
   return box('teacher-columns', tasks(app, room, unit), box('side-stack', top,
-    task && [insight(app, overview), analysis], room.size > 0 && roster(overview.rows, app), task && suggestions(data, overview, app)));
+    check, task && [insight(app, overview), analysis], room.size > 0 && roster(overview.rows, app), task && suggestions(data, overview, app)));
 }
 
 export async function teacherView(app) {

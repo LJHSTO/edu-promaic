@@ -45,6 +45,16 @@ function preview(values) {
     proactive && p('练习中每题最多主动提醒两次，间隔' + limit + '。独立检查时知点会收起提示。', 'muted')];
 }
 
+function preferenceChanges(before, after) {
+  const rows = dimensions.filter(([name]) => before[name] !== after[name])
+    .map(([name, label]) => label + '　' + preferenceLabel(before, name) + ' → ' + preferenceLabel(after, name));
+  if (before.goal !== after.goal) rows.push('学习安排　' + goals[after.goal]);
+  if (before.memory !== after.memory) rows.push(after.memory ? '参考过去的作答安排复习' : '暂停跨课记忆，保留已有记录');
+  if (before.allowInference !== after.allowInference) rows.push(after.allowInference ? '将启用在线讲解' : '仅使用课内材料');
+  if (!rows.length) return [];
+  return [box('pref-change', title('保存后会改变', 3), rows.map(text => p(text)))];
+}
+
 function toValues(data) {
   return { ...data, memory: Boolean(data.memory), allowInference: Boolean(data.allowInference) };
 }
@@ -53,7 +63,10 @@ export function preferences(app, modal = false) {
   const previewPanel = box('card preview-card');
   const fields = box('card preferences-list');
   const values = { ...defaults, ...app.state.user };
-  const refresh = () => previewPanel.replaceChildren(...preview(toValues(Object.fromEntries(new FormData(editor)))).flat().filter(Boolean));
+  const refresh = () => {
+    const next = toValues(Object.fromEntries(new FormData(editor)));
+    previewPanel.replaceChildren(...[...preview(next), ...preferenceChanges(values, next)].flat().filter(Boolean));
+  };
   function render(data) {
     fields.replaceChildren(...dimensions.map(row => field(row, data)),
       label('下一步安排', selection('goal', goals, data.goal)),

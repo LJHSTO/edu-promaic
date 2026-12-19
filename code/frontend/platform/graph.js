@@ -212,3 +212,31 @@ export function graph(kind, options = {}) {
   const control = kind !== 'hole' && h('label', { class: 'slider' }, name, slider, shown);
   return box('plot ' + (options.className ?? ''), plot, control, kind !== 'hole' && !options.brief && output);
 }
+
+export function chapterMark(index) {
+  const plot = svg('svg', { viewBox: '0 0 110 64', 'aria-hidden': 'true', class: 'chapter-mark' });
+  const path = (d, type = 'line') => plot.append(svg('path', { d, class: type }));
+  const dot = (cx, cy, type = 'node') => plot.append(svg('circle', { cx, cy, r: 3.6, class: type }));
+  if (index === 0) {
+    path('M7 55C18 55 21 20 37 20S56 44 69 44S84 10 105 10');
+    path('M37 20V57M69 44V57', 'guide');
+    dot(37, 20); dot(69, 44);
+  }
+  if (index === 1) {
+    path('M6 55Q56 42 104 6');
+    path('M61 5V59M4 34H61', 'guide');
+    dot(61, 34, 'open'); dot(61, 13);
+  }
+  if (index === 2) {
+    path('M4 48Q56 67 100 5');
+    path('M32 57L102 19', 'guide');
+    dot(62, 41);
+  }
+  if (index === 3) {
+    [41, 28, 18, 14, 16, 24, 36].forEach((y, i) => {
+      plot.append(svg('rect', { x: 14 + 12 * i, y, height: 56 - y, width: 10, class: 'area-slice' }));
+    });
+    path('M4 54Q55 -22 105 49');
+  }
+  return plot;
+}
