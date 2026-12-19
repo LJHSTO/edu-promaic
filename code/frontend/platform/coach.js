@@ -53,6 +53,14 @@ function adjustStep(activity, act) {
     button(String(step), () => act({ action: 'sample', step }), 'quiet', { 'aria-pressed': String(step === activity.step), disabled: step === activity.step })));
 }
 
+function sampleHistory(activity) {
+  const prev = activity.previous;
+  if (!prev) return p('也可以输入“把间隔改成 0.01”，直接比较两次取样。', 'muted');
+  return box('sample-history', h('strong', {}, '两次取样 · ' + prev.label),
+    prev.rows.map(([step, left, right]) => box('row apart', h('small', {}, '间隔 ' + step),
+      h('span', {}, '左 ' + left), h('span', {}, '右 ' + right))));
+}
+
 function probe(run, act) {
   const { coach } = run;
   const { activity } = coach;
@@ -61,7 +69,9 @@ function probe(run, act) {
     title(activity.title, 3), activity.setup && p(activity.setup),
     visual && graph(visual, { brief: true, className: 'mini' }),
     activity.id === 'sample' && adjustStep(activity, act),
-    activity.table && comparison(activity.table), illustrate(run, act, comparison), h('strong', {}, activity.prompt),
+    activity.table && comparison(activity.table),
+    activity.id === 'sample' && sampleHistory(activity),
+    illustrate(run, act, comparison), h('strong', {}, activity.prompt),
     box('probe-options', activity.choices.map((option, response) =>
       button(option, () => act({ action: 'probe', response }), 'secondary'))),
     button('收起检查，回到原题', () => act({ action: 'dismiss' }), 'plain'));
@@ -70,7 +80,7 @@ function probe(run, act) {
 function originText(item) {
   const messages = {
     unsupported: '当前依据不足',
-    quota: '本轮可用的在线讲解次数已用完，改用课内材料',
+    quota: '在线讲解暂时达到使用上限，已切换到课内材料',
     check: '在线回复未通过核对，本次使用课包',
     slow: '在线讲解等待较久，本次使用课包',
     unavailable: '在线讲解暂不可用，本次使用课包'

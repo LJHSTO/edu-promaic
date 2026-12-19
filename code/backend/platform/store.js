@@ -117,6 +117,7 @@ export function createStore(file = ':memory:', master = randomBytes(32)) {
 
 // Counters live in SQLite so restarting the server cannot replenish the daily model allowance.
 export function consume(store, scope, count, interval, now) {
+  requireThat(count > 0, '当前服务额度暂不可用。', 429);
   const key = store.digest('quota', scope);
   const row = store.get('SELECT count,expires FROM limits WHERE id=?', key);
   if (row && now < row.expires) {

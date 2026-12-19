@@ -763,3 +763,19 @@ body:not(.anonymous) .board-main .board-stem {font-size:clamp(1.15rem,1.95vw,1.7
  .board-option {min-height:0;padding:16px}
  .board-tools {display:none}
 }
+
+.sample-history {display:grid;gap:5px;background:#f4f6fc;padding:12px 14px;border-radius:10px;font-size:.887rem;font-variant-numeric:tabular-nums}
+.sample-history .row {gap:4px;display:grid;grid-template-columns:1.25fr 1fr 1fr}
+.sample-history .row span {text-align:right}
+.sample-history .row small {font-size:.82rem}
+@media(max-width:430px) {
+ .sample-history {padding:10px;font-size:.82rem}
+ .sample-history .row small {font-size:.78rem}
+}
+
+.figure-actions {margin:13px 0 -7px;border-top:1px solid #e1e7f8;padding-top:8px;justify-content:center;gap:24px}
+.figure-actions .plain {font-size:.88rem;line-height:1.45;font-weight:560;padding-inline:5px}
+@media(max-width:440px) {
+ .figure-actions {gap:9px}
+ .figure-actions .plain {font-size:.84rem;padding-inline:2px}
+}

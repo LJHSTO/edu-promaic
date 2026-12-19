@@ -658,3 +658,21 @@ test('IT-P19 停顿超过三分钟，旧作答不再触发回看请求', async t
   advance(180_001);
   await denied(act('reconsider'), 409);
 });
+
+test('IT-P20 站点额度为零时，首次提问直接使用课包，指定取样不消耗推理，独立阶段拒绝同一请求', async t => {
+  let calls = 0;
+  const { student, act, answer } = await course(t, { daily: 0, infer: async () => { calls++; } });
+  await student('settings', useModel);
+  const turn = await act('ask', { text: '极限和点值有什么关系？' });
+  assert.equal(turn.messages.at(-1).fallback, 'quota');
+  const text = '把间隔改成 0.01，给我一张数表';
+  const table = await act('ask', { text });
+  assert.equal(table.coach.activity.step, 0.01);
+  await denied(act('ask', { text, step: 1 }), 400);
+  await student('settings', { ...useModel, mode: 'off' });
+  await denied(act('ask', { text }), 403);
+  await student('settings', useModel);
+  for (const choice of [1, 1, 0]) await answer(choice);
+  await denied(act('ask', { text }), 403);
+  assert.equal(calls, 0);
+});

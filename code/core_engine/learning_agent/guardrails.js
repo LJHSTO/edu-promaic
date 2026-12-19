@@ -92,17 +92,23 @@ const distinctTopics = [
 ];
 const sharedTopics = { values: ['continuity'], limits: ['continuity'], sides: ['continuity'], continuity: ['limits'], derivative: ['limits'], tangent: ['derivative'], chain: ['derivative'], integral: ['derivative'] };
 
-const contextual = /我该看哪|我从哪|怎么入手|不知道从哪|帮我理一下|哪里出错|我卡住|没思路|我不会|看不明白|我没听懂|我看不懂|我不太懂|换个讲法|换个方法|对照一下|这题.*提示|课件|这张图|这幅图|这一页|这页|这一步|这张表|刚才的讲解|这个例题|这道题|这条线|图像|图象|数值|一组数|换组数|取样|采样|数表|例子|举例|例题|表格|表来|动手|示范|提示|线索|提醒|我的思路|我的答案.{0,8}(?:错|不对|有问题)|第一步|图上|看图|[fgh]\(x\)|条件对比|怎么入手|从哪开始|怎么开始|换个式子/iu;
+const contextual = /我该看哪|我从哪|怎么入手|不知道从哪|帮我理一下|哪里出错|我卡住|没思路|我不会|看不明白|我没听懂|我看不懂|我不太懂|换个讲法|换个方法|对照一下|这题.*提示|课件|这张图|这幅图|这一页|这页|这一步|这张表|刚才的讲解|这个例题|这道题|这条线|图像|图象|数值|一组数|换组数|取样|采样|步长|把间隔|间隔调|的间隔|列[张个]?表|缩小(?:到|十倍|10倍|一档)|放大(?:到|十倍|10倍|一档)|数表|例子|举例|例题|表格|表来|动手|示范|提示|线索|提醒|我的思路|我的答案.{0,8}(?:错|不对|有问题)|第一步|图上|看图|[fgh]\(x\)|条件对比|怎么入手|从哪开始|怎么开始|换个式子/iu;
 const continuation = /帮我|能否帮我|让我|你能|愿意|的话|给我|再来|再换|更|通俗|详细|明白了|为何|怎么理解|解释一下|能不能|没听懂|没看懂|听不懂|看不懂|没明白|不明白|没有懂|不理解|讲慢|为什么|然后呢|换个|一种|一个|其他|另外|说法|方式|角度|思路|方法|解释|一遍|怎么做|一点|简单|这句|意思|具体|继续|刚才|刚刚|上面|有点|不太|可否|能否|所以|然后|为啥|没懂|不懂|说得|还是|可以|再说|再|那|这|它|我|能|请|你|也|还|听|看|想|换|个|种|说|讲|呢|吗|啊|吧|了|一下|嘛|呀/gu;
 
 export function questionTopic(text, lesson) {
   const patterns = concepts[lesson];
   if (!patterns) return -1;
   const matches = patterns.map(p => p.test(text));
-  if (lesson === 'chain' && matches[2]) return 2;
-  if (lesson === 'chain' && /代入|分层|哪一层|内层是|外层是/u.test(text)) return 0;
+  if (lesson === 'tangent' && /局部近似|切线.{0,6}代替曲线|线性近似.{0,9}(?:准确|误差|范围)/u.test(text)) return 2;
+  if (lesson === 'chain') return chainTopic(text, matches);
   if (lesson === 'integral' && /分段|拼接|相加|合并/u.test(text)) return matches[1] ? 1 : 2;
   return rankedTopic(lesson, matches);
+}
+
+function chainTopic(text, matches) {
+  if (matches[2]) return 2;
+  if (/代入|分层|哪一层|内层是|外层是/u.test(text)) return 0;
+  return rankedTopic('chain', matches);
 }
 
 function rankedTopic(lesson, matches) {

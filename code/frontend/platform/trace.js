@@ -82,6 +82,7 @@ function markerFor(receipt, phase) {
 }
 
 const stepLabels = {
+  'requested-distance': '核对指定的间隔', 'compare-samples': '对照前后两次数值', sample_neighborhood: '按间隔计算两侧读数',
   'local-control': '本地处理会话设置', 'bind-tool': '按实际工具呈现操作', 'follow-thread': '衔接本题追问', insufficient: '说明材料不足',
   consent: '收到学生授权', reconstruct: '重建示例', 'hand-back': '保留原题',
   'parameter-context': '读取本页参数', 'compare-lab': '按函数规则对照',

@@ -87,6 +87,10 @@ function sampleStatus(coach, activity) {
   return { status: 'deliver', focus: 'contrast', activity, step };
 }
 
+function activityTitle(activity) {
+  return activity.title + (activity.step ? ' · 间隔 ' + activity.step : '');
+}
+
 function afterTutor(input, output) {
   const { run, event, now } = input;
   const { receipt, activity, response } = output;
@@ -94,7 +98,7 @@ function afterTutor(input, output) {
   event.support = activity;
   if (receipt.status === 'measure') {
     run.coach = sampleStatus(run.coach, activity);
-    event.activity = activity.title + ' · 间隔 ' + activity.step;
+    event.activity = activityTitle(activity);
     event.hintLevel = 1;
     run.lastHelp = now;
     return;
@@ -120,7 +124,7 @@ function afterTutor(input, output) {
   }
   if (activity?.id === 'courseware') run.courseLab = run.coach.lab;
   run.coach = { status, focus, reason, diagnosis, activity, step: 1 };
-  if (activity) event.activity = activity.title;
+  if (activity) event.activity = activityTitle(activity);
 }
 
 async function answer(input) {

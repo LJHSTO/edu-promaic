@@ -1,3 +1,4 @@
+import { sampleRequest } from './experiments.js';
 import { helpIntent } from '../learning_agent/guardrails.js';
 
 const reasons = {
@@ -24,12 +25,19 @@ function timing(run) {
   return reason + ' 你可以直接说“我想自己试”，也可以在帮助偏好里改时间。';
 }
 
+function actionFor(input) {
+  const command = sampleRequest(input);
+  if (command?.step) input.event.step = command.step;
+  if (command?.warning) return { intent: 'distance', warning: command.warning };
+  return { intent: helpIntent(input.event.text) };
+}
+
 export function handleConversationControl(input) {
   const { run, event, unit } = input;
   if (event.action !== 'ask') return false;
-  const intent = helpIntent(event.text);
+  const { intent, warning } = actionFor(input);
   if (!intent) return false;
-  let reply;
+  let reply = warning;
   if (intent === 'timing') reply = timing(run);
   if (intent === 'intro') {
     reply = '这节课我们学“' + unit.title + '”。你可以问“' + unit.aim + '”，也可以让我换个例子、做一张数表或解释提醒的时机。独立题由你自己完成。';

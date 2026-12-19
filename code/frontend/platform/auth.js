@@ -25,7 +25,7 @@ export function privacy() {
     p('你的个人进度、私聊和笔记只在自己的学习空间展示。加入班级后，任课教师可查看本班账号、作答选择、时间、干预原因、工具、反馈、独立题结果及已完成回访的两项选择，并导出汇总。投屏只展示一道新例题。'),
     title('如何使用模型', 3),
     p('开启在线讲解后，系统将本题题干、课包片段、相关学习摘要、主动填写的解题思路、提问和本题最近四条对话交给 DeepSeek 推理。教师备课仅发送班级汇总和课程材料。账号、邀请码、笔记和教师留言不发给模型。'),
-    p('停用在线讲解后，仍可使用课包和互动检查。关闭跨课记忆会停止依据旧记录推荐复习，已有记录继续保留。'),
+    p('在线讲解每个账号每分钟最多 6 次，自学和班级分别为每天 6 次和 36 次。停用或达到使用上限后，仍可使用课包和互动检查。直接调整取样间隔不占在线次数。关闭跨课记忆会停止依据旧记录推荐复习，已有记录继续保留。'),
     title('保存与管理', 3),
     p('学习内容在服务器加密保存，供你换设备继续。班级作答、回访与反馈持续保留。收藏默认仅本人可见，取消收藏后从个人资料库移除。自学记录可以在首页的学习记录里删除。对话在你撤回或清空前保留，选填思路只保留判断类别。连续两小时未操作会退出登录。用恢复码重设密码会退出所有旧设备。请妥善保管恢复码，在公用设备上用完请退出。'));
 }
@@ -74,7 +74,7 @@ export function landing(app) {
     const tabs = box('tabs', ...['login', 'student', 'teacher'].map(key =>
       button(names[key], () => tab(key), key === name ? 'active' : 'quiet', { 'aria-pressed': String(key === name) })));
     const heading = { login: '进入微积分课堂', student: '创建学生账号', teacher: '创建教师账号', recover: '重设密码' };
-    const intro = { login: '知点结合你的预测和作答，适时邀请你核对思路。', student: '加入老师的班级，或从自主学习开始。', teacher: '凭一次性开班码注册，创建和管理班级。', recover: '输入账号和注册时保存的恢复码。' };
+    const intro = { login: '知点对照你的预测和作答，发现疑点时先问你。', student: '加入老师的班级，或从自主学习开始。', teacher: '凭一次性开班码注册，创建和管理班级。', recover: '输入账号和注册时保存的恢复码。' };
     surface.replaceChildren(title(heading[name], 1), p(intro[name], 'access-description'), tabs, accessForm(app, name, tab));
   }
   tab('login');
@@ -87,6 +87,30 @@ export function welcomeLinks() {
   glyph('play', 16), '产品介绍', h('span', {}, '02:20'));
 }
 
+function exploreLimit(plot, readout, caption) {
+  const left = h('b', {}, '1.99'), right = h('b', {}, '2.01');
+  const l = h('small', {}, 'x = 0.99'), r = h('small', {}, 'x = 1.01');
+  const cell = (name, data) => box('reading-cell', name, data);
+  function closer() {
+    const fine = left.textContent === '1.99';
+    const places = fine ? 3 : 2;
+    const step = 10 ** -places;
+    l.textContent = 'x = ' + (1 - step).toFixed(places);
+    r.textContent = 'x = ' + (1 + step).toFixed(places);
+    left.textContent = (2 - step).toFixed(places);
+    right.textContent = (2 + step).toFixed(places);
+    zoom.textContent = fine ? '回到原来的间隔' : '再靠近一点呢？';
+    caption.textContent = '两侧按 x + 1 计算，得到 ' + left.textContent + ' 和 ' + right.textContent + '。中间的点值仍是 ' + readout.textContent + '。';
+  }
+  const zoom = button('再靠近一点呢？', closer, 'plain');
+  const why = button('为什么极限不变？', () => {
+    const value = plot.querySelector('input').value;
+    caption.textContent = 'f(1) 现在是 ' + value + '。只要 x 还没到 1，左右两边都用 x + 1。x 越接近 1，函数值就越接近 2。';
+  }, 'plain');
+  return [box('entry-readings', cell(l, left), cell(h('small', {}, 'x = 1'), readout), cell(r, right)),
+    box('row figure-actions', zoom, why)];
+}
+
 function introduction() {
   const readout = h('b', {}, '4');
   const caption = h('p', { class: 'live-caption', 'aria-live': 'polite' }, '试着上下拖动橙色点，留意它左右的读数。');
@@ -97,12 +121,11 @@ function introduction() {
     caption.textContent = slider.value === '2' ? '这个位置上，点值恰好和两侧趋近的高度相同。'
       : '点值现在是 ' + slider.value + '。左右两列没有变，两侧仍趋近 2。';
   });
-  const cell = (name, data) => box('reading-cell', h('small', {}, name), data);
   return h('section', { class: 'entry-lesson', 'aria-label': '函数值与极限互动图' },
     box('aside-heading', h('span', {}, '微积分'), h('i'), '函数值与极限'),
     title('只改一个点，极限会变吗？'),
     box('entry-demo', box('row apart', h('span', { class: 'equation' }, 'f(x) = x + 1　 (x ≠ 1)'), h('small', {}, '从两侧靠近 1')),
-      plot, box('entry-readings', cell('x = 0.99', h('b', {}, '1.99')), cell('x = 1', readout), cell('x = 1.01', h('b', {}, '2.01')))),
+      plot, exploreLimit(plot, readout, caption)),
     box('row entry-caption', glyph('sparkle', 20), caption));
 }
 

@@ -30,13 +30,21 @@ async function serve() {
   parentPort.postMessage(valid);
 }
 
+async function exchange(url, init, stage) {
+  const start = performance.now();
+  try {
+    const response = await fetch(url, init);
+    return { response, result: await response.json() };
+  } catch (cause) {
+    throw new Error('课堂请求未完成，动作 ' + stage + '，用时 ' + Math.round(performance.now() - start) + ' ms', { cause });
+  }
+}
+
 async function session(origin, handle, code, role = 'student') {
   const headers = { 'content-type': 'application/json', origin };
   async function request(path, data) {
-    const response = await fetch(origin + base + '/api/' + path, {
-      method: data ? 'POST' : 'GET', headers, body: JSON.stringify(data), signal: AbortSignal.timeout(15_000)
-    });
-    const result = await response.json();
+    const init = { method: data ? 'POST' : 'GET', headers, body: JSON.stringify(data), signal: AbortSignal.timeout(15_000) };
+    const { response, result } = await exchange(origin + base + '/api/' + path, init, data?.event?.action ?? path);
     assert.equal(response.status, 200, path + ': ' + response.status + ' ' + (result.error ?? ''));
     if (path === 'register') headers.cookie = response.headers.get('set-cookie').split(';')[0];
     return result;

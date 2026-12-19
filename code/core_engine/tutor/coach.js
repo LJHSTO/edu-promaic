@@ -7,7 +7,7 @@ import { buildProbe, evaluateProbe } from '../learning_agent/probes.js';
 import { compareRationale, inspectReasoning, literalFocus } from './rationale.js';
 import { comparePage, courseActivity } from './course-probe.js';
 import { reflection, correctComparison, adjustSupport } from './studio.js';
-import { sampleTool, experimentAnswer } from './experiments.js';
+import { sampleTool, experimentAnswer, compareSamples } from './experiments.js';
 import { lessonById } from './curriculum.js';
 import { courseReply, dialogueTurn, focusesForAsk, selectMaterials, supportingAudio } from './dialogue.js';
 
@@ -260,6 +260,10 @@ function localReply(state, primary) {
 async function selectReply(state, choices) {
   const { input } = state;
   const fallback = localReply(state, choices[0]);
+  if (input.event.action === 'ask' && input.event.step) {
+    fallback.text = '已按你的要求用 ' + input.event.step + ' 的间隔取样。直接比较数表里的两侧读数。';
+    return { response: fallback, steps: ['requested-distance'] };
+  }
   if (!input.infer) return { response: fallback, steps: ['course-only'] };
   try {
     const result = await input.infer(modelRequest(state, choices), input.signal);
@@ -299,7 +303,8 @@ function genericTask(unit, focus) {
 async function measure({ input }) {
   const step = input.event.step ?? 0.1;
   const activity = await sampleTool.invoke({ lesson: input.unit.id, step });
-  return { activity, steps: [sampleTool.name] };
+  const compared = compareSamples(input.run.coach?.activity, activity);
+  return { activity: compared, steps: compared.previous ? [sampleTool.name, 'compare-samples'] : [sampleTool.name] };
 }
 
 async function execute({ input, response }) {

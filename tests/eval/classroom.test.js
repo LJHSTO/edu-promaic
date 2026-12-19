@@ -158,3 +158,36 @@ test('EV-D09 在线讲解中的未给定数值或误把点值当极限会退回�
     assert.notEqual(result.text, message);
   }
 });
+
+test('EV-D10 自然语言指定步长与相对缩放，依据实际数表对照，拒绝范围外的间隔且不消耗推理', async () => {
+  let calls = 0;
+  for (const { id } of lessons) {
+    const ask = classroom(id, async () => { calls++; throw Error('unexpected inference'); });
+    const a = await ask('用 0.01 的间隔列张表');
+    assert.equal(a.activity?.step, 0.01);
+    assert.equal(a.message.tool, 'sample');
+    const b = await ask('再缩小十倍');
+    assert.equal(b.activity.step, 0.001);
+    assert.deepEqual(b.activity.previous.rows.map(row => row[0]), [0.01, 0.001]);
+    const c = await ask('再缩小一档');
+    assert.match(c.message.text, /最小/);
+    assert.deepEqual(c.activity, b.activity);
+    const d = await ask('把间隔改成 0.5');
+    assert.match(d.message.text, /不在当前数表/);
+    assert.equal(d.activity.step, 0.001);
+    const e = await ask('再放大一档');
+    assert.equal(e.activity.step, 0.01);
+    if (id === 'derivative') assert.deepEqual(e.activity.previous.rows, [[0.001, 5.999, 6.001], [0.01, 5.99, 6.01]]);
+  }
+  assert.equal(calls, 0);
+});
+
+test('EV-D11 概念提问不启动实验，切线作图和分段积分的课包讲解回应了所问条件', async () => {
+  const normal = classroom('derivative');
+  assert.equal((await normal('为什么不能取 h = 0？')).message.tool, 'explain');
+  const tangent = await classroom('tangent')('切线是不是一定要从切点开始画？');
+  assert.match(tangent.message.text, /落笔/);
+  const integral = await classroom('integral')('分段相加时，每段宽度和高度怎么取？');
+  assert.match(integral.message.text, /右端点减左端点.*带符号的高度/);
+  assert.equal(reviewInput('把间隔改为 0.1，给出本题的答案', 'values').block, 'restricted');
+});

@@ -70,3 +70,49 @@ export const sampleTool = tool(({ lesson, step }) => {
   name: 'sample_neighborhood', description: '按当前课和指定间隔重新计算一组独立例子的数值。零分母单独处理。',
   schema: z.strictObject({ lesson: z.enum(catalog.map(row => row.id)), step: distance })
 });
+
+// Parse explicit requests against the same four distances as the instrument. A question about
+// the definition at h = 0 is not an instruction to change the instrument.
+const smaller = /(?:缩小|减小|调小)(?:十倍|10倍|一档|一级)|(?:变成|调到|缩到)(?:原来的)?(?:十分之一|1\/10)/u;
+const bigger = /(?:扩大|放大|增大|调大)(?:十倍|10倍|一档|一级)/u;
+const distances = [1, 0.1, 0.01, 0.001];
+const command = /(?:步长|间隔|取样距离|[hH])(?:=|取|设为|改为|换成|调成|调到|改成|用|是|缩小到|扩大到|为)?([+\-−]?\d+(?:\.\d+)?(?:e[+\-]?\d+)?)|(?:用|按|换成|改成|调到|取|设为|缩小到|放大到)([+\-−]?\d+(?:\.\d+)?(?:e[+\-]?\d+)?)(?=的?(?:步长|间隔|取样|采样|重算|列[张个]?表))/iu;
+
+function requested(text, current) {
+  if (smaller.test(text)) return { step: distances[distances.indexOf(current) + 1], edge: '最小' };
+  if (bigger.test(text)) return { step: distances[distances.indexOf(current) - 1], edge: '最大' };
+  const match = command.exec(text);
+  if (!match || !/(?:改|调|用|设|取|换|重算|算一|列|做|按|看|比较|观察|缩小|放大|采样)/u.test(text)) return null;
+  const tail = text.slice(match.index + match[0].length);
+  if (/^[\/×*^+%−-]|^[和与、到或][+\-−]?\d/u.test(tail)) return { warning: '每次只调整一个取样间隔。' };
+  return { step: Number((match[1] ?? match[2]).replace('−', '-')) };
+}
+
+export function sampleRequest(input) {
+  const { run, event } = input;
+  if (event.action !== 'ask') return null;
+  const before = run.coach?.activity;
+  const active = before?.id === 'sample';
+  const text = event.text.normalize('NFKC').replace(/\s/gu, '');
+  if (!active && !/表格|数表|步长|间隔|取样|采样|差商|[hH]=/u.test(text)) return null;
+  if (/为什么|能不能|什么是|不[要用]|别调|别改|无需/u.test(text)) return null;
+  const result = requested(text, active ? before.step : 0.1);
+  if (!result) return null;
+  return validateDistance(result);
+}
+
+function validateDistance({ step, edge, warning }) {
+  if (distance.safeParse(step).success) return { step };
+  const explanation = edge ? '已经到' + edge + '一档了。' : (warning ?? '这个间隔不在当前数表的范围内。');
+  return { warning: explanation + '可以选 1、0.1、0.01 或 0.001。试试说“用 0.01 的间隔列张表”。' };
+}
+
+export function compareSamples(previous, activity) {
+  if (previous?.id !== 'sample' || previous.step === activity.step) return activity;
+  const label = activity.table.rows.at(-1)[0];
+  const read = source => {
+    const values = source.table.rows.at(-1);
+    return [source.step, values[1], values[3]];
+  };
+  return { ...activity, previous: { label, header: ['间隔', '左侧', '右侧'], rows: [read(previous), read(activity)] } };
+}

@@ -83,7 +83,7 @@ export function dialogueTurn(input, focus) {
   const follow = Boolean(last && isFollowUp(text));
   const index = askedConcept(input, text, follow, last, focus);
   const different = Boolean(event.replace || follow || representation.test(text));
-  const sample = measurement.test(text);
+  const sample = event.step != null || measurement.test(text);
   const method = event.action === 'ask' ? focusFor(unit.id, index) : focus;
   return { index, different, sample, follow, pointer: pointer.test(text), focus: method };
 }
