@@ -187,6 +187,8 @@ function setup() {
   window.addEventListener('online', () => notify('网络已恢复，可以继续提交。'));
   for (const dialog of document.querySelectorAll('dialog')) {
     dialog.addEventListener('close', () => {
+      // Native close events are queued. A fast reopen can already own the same dialog.
+      if (dialog.open) return;
       if (dialog.contains(by('status'))) document.body.append(by('status'));
       if (dialog.id === 'modal') dialog.replaceChildren();
     });

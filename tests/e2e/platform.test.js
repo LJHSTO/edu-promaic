@@ -705,3 +705,21 @@ test('E2E-28 互测表包含 33 项，默认空白，刷新保留、缺项导出
   assert.equal(await tester.inputValue('[name=P1-0]'), '');
   assert.deepEqual(posts, []);
 });
+
+test('E2E-29 快速关闭再打开同一弹窗时，前一次的关闭事件不能删除新内容', async t => {
+  const { page } = await launch(t);
+  const student = await page(375);
+  await press(student, '隐私与记录');
+  const modal = student.locator('#modal');
+  await modal.evaluate(dialog => new Promise(resolve => {
+    const open = [...document.querySelectorAll('.signin button')].find(el => el.textContent === '隐私与记录');
+    dialog.addEventListener('close', () => resolve(), { once: true });
+    dialog.close();
+    open.click();
+  }));
+  assert.equal(await modal.isVisible(), true);
+  assert.match(await modal.innerText(), /你的学习记录/);
+  assert.equal(await modal.getByRole('button', { name: '关闭' }).count(), 1);
+  await student.keyboard.press('Escape');
+  await modal.waitFor({ state: 'hidden' });
+});
