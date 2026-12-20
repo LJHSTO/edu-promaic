@@ -12,13 +12,19 @@
 
 ## 从学生的一次误选到教师的下一节课
 
-[技术架构](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [运行版本 85db29d](https://github.com/LJHSTO/edu-promaic/commit/85db29d318e3cbccd0b3f084a4c10d58a606d612)
+[系统架构与中间件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [技术选型](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [运行版本 1c3d488](https://github.com/LJHSTO/edu-promaic/commit/1c3d4884230cd1e149dcd4bda92bf9bca6ebf734)
 
 - 学生端用 LangGraph 条件路由决定时机。学生接受后，DeepSeek 可在本课工具和材料中选择活动。计算、判分和独立题禁助由课堂服务执行。
 - 教师端采用有界工具循环。备课时可以检索 OpenMAIC 片段、计算两次操作的差异，再提交问题和课件建议。后台任务与触发它的作答一起写入 SQLite。
 - 教师可以沿同一次帮助查看触发依据、实际节点、模型请求和用量。对照三种介入偏好时不改动作答。确认提案后先存为草稿，发布的新版本只影响新开学习。
 
 ![教师登录后看到本班自动生成的建议、课件引用和实际调用](docs/software/media/engineering/live-plan.png)
+
+## 按节点查看一次操作
+
+[运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#invite)提供七条已脱敏的实测记录。先看同一次作答在三种提醒偏好下的判断，再看[学生接受邀请](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept)后，检索、选择和执行分别花了多少时间。对比[后台观察](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#automatic)与[教师要求动手比较](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#manual)，可以核对多出的一轮计算。
+
+教师在本班的“智能体运行”中导出 JSON，点“分析导出文件”，再选择“打开本机记录”。分析页只在浏览器内读取文件，按记录重算 P95、模型用量和降级次数。关闭文件即可回到联调样本。
 
 ## 看一次主动判断
 

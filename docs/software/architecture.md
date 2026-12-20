@@ -2,7 +2,7 @@
 
 知点服务于微积分翻转课堂。学生在 OpenMAIC 课件里操作，遇到疑点时可以接受或纠正知点的判断。教师提前指定值得留意的误选人数，学生预习期间出现相应信号，系统会准备一份带出处的教案。教师可以检查建议、修改草稿，再决定是否发布。
 
-[公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [运行记录样本](media/engineering/runtime-85db29d.json) · [接口说明](接口说明.md) · [OpenAPI 3.1](openapi.json) · [测试报告](code_quality.md)
+[交互架构](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [节点时间轴](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept) · [公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [运行记录样本](media/engineering/runtime-85db29d.json) · [接口说明](接口说明.md) · [OpenAPI 3.1](openapi.json) · [测试报告](code_quality.md)
 
 ## 一次课堂事件如何走完两条路径
 
@@ -113,6 +113,14 @@ sequenceDiagram
 - **流式与故障处理**用带请求体的 Fetch 读取 SSE 节点事件。单次推理超时 12 秒，备课整轮推理预算 18 秒。连续三次上游传输故障或超时后，单进程熔断 30 秒，恢复时放行一个探测请求。失败时仍可用课内材料。学生或教师主动停止时不提交迟到结果。
 
 教师查看“智能体运行”可导出当前窗口内的决策、工具、候选材料编号和模型用量。服务端记录请求编号和耗时，保留模型选择的动作，排查时无需调取学生私聊或模型思维过程。
+
+## 教师如何独立核对一次调用
+
+从首屏“智能体工作原理”进入[运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#invite)。页面自带的七条样本取自两个测试班。[样本构建脚本](../../scripts/trace-samples.js)只读取仓库里的去标识联调文件。公开页面不会向教师端请求班级记录。
+
+教师在“智能体运行”导出本班数据后，点“分析导出文件”即可在本机打开。每份文件限 1 MB，最多 100 条记录。[解析器](../../code/frontend/platform/trace-reader.js)只保留节点、时机、调用和来源等必要字段，按照节点开始时间和时长绘制[时间轴](../../code/frontend/platform/trace-view.js)，按实际发起的推理请求求和。缺失的用量标为未报告或部分。关闭文件、离开页面或刷新都会清除已解析内容。
+
+分析页以 `connect-src 'none'` 禁止脚本连接数据服务。教师端导出仍然要核对任课权限。对统计值有疑问时，可先用[公开记录](media/engineering/runtime-85db29d.json)比对。原始九条记录重算后，P95 为 2,447.62 ms，五次推理共 4,652 tokens。七条精选记录还包含另一班的手动备课，统计范围不同。
 
 ## 选型与适用范围
 

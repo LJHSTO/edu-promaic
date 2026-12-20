@@ -2,23 +2,27 @@
 
 ## 2026 年 12 月 20 日回归
 
-[课堂运行版本 85db29d](https://github.com/LJHSTO/edu-promaic/commit/85db29d318e3cbccd0b3f084a4c10d58a606d612) · [Windows 临时目录清理修复](https://github.com/LJHSTO/edu-promaic/commit/7b9be1bacc66b3dccce45f2efc66ba9a425ca9fe) · [四组 CI 复验](https://github.com/LJHSTO/edu-promaic/actions/runs/50643152956) · [缺陷复验](code_review.md)
+[课堂运行版本 1c3d488](https://github.com/LJHSTO/edu-promaic/commit/1c3d4884230cd1e149dcd4bda92bf9bca6ebf734) · [Windows 临时目录清理修复](https://github.com/LJHSTO/edu-promaic/commit/7b9be1bacc66b3dccce45f2efc66ba9a425ca9fe) · [四组 CI 复验](https://github.com/LJHSTO/edu-promaic/actions/runs/50647951666) · [缺陷复验](code_review.md)
 
 | 执行命令 | 结果与范围 |
 |---|---|
 | `npm run check`、`npm run lint` | JavaScript 语法和配置的 ESLint 规则通过 |
-| `npm run test:coverage` | 191 项通过，0 项失败。后端与核心引擎测试行覆盖率 97.00%，分支 92.89%，函数 97.89%，前端不计入该分母 |
+| `npm run test:coverage` | 194 项通过，0 项失败。后端与核心引擎测试行覆盖率 97.01%，分支 92.86%，函数 97.89%，前端不计入该分母 |
 | `npm run test:eval` | 73 项通过。50 项早期问答和护栏测试，21 项账号课堂问答与工具测试，另两项各枚举 56 条策略输入。[三批问句与抽测结果](../../tests/eval/问答复核.md) |
-| `npm run test:e2e` | 32 项通过。E2E-13 至 32 覆盖账号课堂、课件、回访、键盘、断网重试、投屏隐私、跨端审核、后台观察、节点流与运行记录。部分指定状态运行 axe 的 WCAG 2.0、2.1 A 和 AA 规则 |
+| `npm run test:e2e` | 34 项通过。E2E-13 至 34 覆盖账号课堂、课件、回访、键盘、断网重试、投屏隐私、跨端审核、后台观察、节点流、运行记录与离线导入。部分指定状态运行 axe 的 WCAG 2.0、2.1 A 和 AA 规则 |
 | `npm run test:protected`、`node --test tests/system/nginx-gateway.js` | 早期机构入口 2 项、Nginx 网关 2 项均通过。当前公网入口采用 Caddy，单独联调 |
 | `npm run quality:duplicates -- --threshold 0` | 在配置的 JavaScript 目录中，以至少 3 行和 40 个 token 为阈值，未检出重复块 |
 | `npm audit`、[课程静态扫描器](https://github.com/bettermorn/agent-web-security/tree/14f59a63db855a3b5e3f260935690ec805a9ba7c) | 根项目锁文件审计报告 0 项。对 `code` 目录执行 `python3 scan_risky_patterns.py code --json`，规则命中 0 项。预打包课件不在该扫描范围内 |
 
-[单元测试用例](../../tests/unit/测试用例.md)列出原有 26 项课堂核心用例及 7 项运行时用例，[集成测试用例](../../tests/integration/测试用例.md)列出原有 22 项平台服务用例、新增 13 项智能体服务用例及 20 项课堂浏览器路径。受控测试使用模拟时钟和可重复的模型响应。真实服务联调与用户评价分开记录。
+[单元测试用例](../../tests/unit/测试用例.md)列出原有 26 项课堂核心用例、7 项运行时用例及 3 项运行分析用例，[集成测试用例](../../tests/integration/测试用例.md)列出原有 22 项平台服务用例、新增 13 项智能体服务用例及 22 项课堂浏览器路径。受控测试使用模拟时钟和可重复的模型响应。真实服务联调与用户评价分开记录。
+
+### 运行分析页
+
+从[课堂首页的工作原理](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture)进入分析页，点“选择移点工具”，再对照自动备课与手动备课。公网检查了 320、375、768、855、1,000、1,440 像素视口，未发现页面横向溢出，选定视图的 axe 规则通过。教师用浏览器从已登录工作台导出本班 JSON，断网后打开、切换、关闭文件。统计值与服务端一致，导入期间浏览器未发出请求。错误和超大文件保留上一次有效结果。
 
 ## 智能体的实际请求
 
-以下为 12 月 20 日在指定公网入口用合成账号完成的功能联调。[去标识记录](media/engineering/runtime-85db29d.json)保留两次备课任务的节点与模型用量。每轮调用的输入和输出相加，计时不含教师审阅时间。
+12 月 20 日在指定公网入口用合成账号联调[课堂版本 85db29d](https://github.com/LJHSTO/edu-promaic/commit/85db29d318e3cbccd0b3f084a4c10d58a606d612)。[去标识记录](media/engineering/runtime-85db29d.json)保留两次备课任务的节点与模型用量。每轮调用的输入和输出相加，计时不含教师审阅时间。
 
 | 场景 | 实测路径 | 调用 | 用量 |
 |---|---|---:|---:|

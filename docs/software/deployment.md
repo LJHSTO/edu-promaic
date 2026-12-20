@@ -1,12 +1,14 @@
 # 知点课堂的部署、验收与恢复
 
-[公网测试环境](https://edu-foundation.ecnu.edu.cn/promaic/) · [健康检查](https://edu-foundation.ecnu.edu.cn/promaic/api/health) · [交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)
+[公网测试环境](https://edu-foundation.ecnu.edu.cn/promaic/) · [健康检查](https://edu-foundation.ecnu.edu.cn/promaic/api/health) · [运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)
 
-12 月 20 日验证的课堂使用 Ubuntu 24、Node.js 24、单进程 SQLite 和 systemd。生产配置只在本机回环接收来自 HTTPS 网关的请求。公网使用路径 `/promaic/`，入口程序是 [platform/server.js](../../code/backend/platform/server.js)。课堂程序版本为 [85db29d](https://github.com/LJHSTO/edu-promaic/commit/85db29d318e3cbccd0b3f084a4c10d58a606d612)，产品视频单独更新到 [8c9c11a](https://github.com/LJHSTO/edu-promaic/commit/8c9c11a8d60cb6f0925d2b0eac08528498180aca)。[安全与合规事项](security.md)
+12 月 20 日验证的课堂使用 Ubuntu 24、Node.js 24、单进程 SQLite 和 systemd。生产配置只在本机回环接收来自 HTTPS 网关的请求。公网使用路径 `/promaic/`，入口程序是 [platform/server.js](../../code/backend/platform/server.js)。课堂程序版本为 [1c3d488](https://github.com/LJHSTO/edu-promaic/commit/1c3d4884230cd1e149dcd4bda92bf9bca6ebf734)，产品视频单独更新到 [8c9c11a](https://github.com/LJHSTO/edu-promaic/commit/8c9c11a8d60cb6f0925d2b0eac08528498180aca)。[安全与合规事项](security.md)
 
-12 月 20 日先在隔离目录校验发布包摘要，使用动态用户、内存数据库预检注册和备课。在线备份通过校验后切换版本，验证[数据库就绪](https://edu-foundation.ecnu.edu.cn/promaic/api/ready)、会话状态和运行模块。公网比对 41 个前端文件，产品视频的分段请求返回 206。实测教师退出后仍可触发后台备课，学生初次打开时绑定的版本在教师另行发布后保持不变。
+12 月 20 日先在隔离目录校验发布包摘要，使用动态用户、内存数据库预检注册和备课。在线备份通过校验后切换版本，验证[数据库就绪](https://edu-foundation.ecnu.edu.cn/promaic/api/ready)、会话状态和运行模块。公网比对 46 个前端文件，产品视频的分段请求返回 206。实测教师退出后仍可触发后台备课，学生初次打开时绑定的版本在教师另行发布后保持不变。
 
-本次启动会增加运行记录、观察和备课表。升级前保留已验证的完整备份。回退到旧程序时不会处理这些待办，停用观察后再切换可避免重新升级时继续处理旧任务。在途任务租约为 45 秒。手动备课使用 SSE，网关应保持事件流响应，按顺序核对 step 和 result。上游推理不可用时课堂继续提供本地课包，数据库就绪探针独立检查存储。
+[先前的智能体版本](https://github.com/LJHSTO/edu-promaic/commit/85db29d318e3cbccd0b3f084a4c10d58a606d612)已加入运行记录、观察和备课表。当前版本增加静态分析页，无需再迁移数据。切换后已用原有两个账号核对未完成的邀请、待审核建议和原声播放。教师端导出 JSON 后可断网复算，模型未参与这一步。
+
+升级前保留已验证的完整备份。回退到旧程序时不会处理这些待办，停用观察后再切换可避免重新升级时继续处理旧任务。在途任务租约为 45 秒。手动备课使用 SSE，网关应保持事件流响应，按顺序核对 step 和 result。上游推理不可用时课堂继续提供本地课包，数据库就绪探针独立检查存储。
 
 ## 构建与发布
 
@@ -64,6 +66,7 @@ sudo systemctl is-active edu-promaic-platform
 sudo "$root/platform-admin" verify
 url=https://edu-foundation.ecnu.edu.cn/promaic
 curl -fsS "$url/api/health"
+curl -fsS "$url/trace.html" | cmp - code/frontend/platform/trace.html
 curl -fsS -o /dev/null -w '%{http_code}\n' "$url/check.html"
 curl -fsS --range 0-63 -o /dev/null -w '%{http_code}\n' "$url/intro.mp4?v=2"
 ```
