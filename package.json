@@ -16,6 +16,7 @@
     "start:trial": "node code/backend/trial.js",
     "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"code/core_engine/**/*\" --test-coverage-include=\"code/backend/**/*.js\" --test-coverage-lines=80 --test-coverage-branches=75 --test tests/unit/*.test.js tests/integration/*.test.js",
     "test:e2e": "node --test tests/e2e/*.test.js",
+    "api:contract": "node scripts/openapi.js",
     "test:eval": "node --test tests/eval/*.test.js",
     "start:protected": "node code/backend/server.js",
     "admin": "node code/backend/platform/manage.js"

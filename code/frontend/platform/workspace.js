@@ -7,7 +7,8 @@ const student = [
   ['home', 'grid', '我的课程'], ['reviews', 'clock', '复习计划'], ['notes', 'note', '我的笔记'], ['history', 'chart', '学习记录'], ['prefs', 'settings', '帮助偏好']
 ];
 const teacher = [
-  ['home', 'chart', '学习概览'], ['replay', 'play', '过程回放'], ['editor', 'book', '课程管理'], ['account', 'settings', '账号设置']
+  ['home', 'chart', '学习概览'], ['replay', 'play', '过程回放'],
+  ['planning', 'sparkle', '智能备课'], ['editor', 'book', '课程管理'], ['operations', 'nodes', '智能体运行'], ['account', 'settings', '账号设置']
 ];
 export const milestones = ['概念与讲解', '图形探索', '解释与练习', '独立检查', '学习回顾'];
 
@@ -22,6 +23,11 @@ function courseRail(app, run) {
   const id = run?.summary.lesson ?? plan?.recommendation?.lesson ?? app.selected.lesson;
   const unit = catalog.find(row => row.id === id);
   if (!unit) return null;
+  if (app.state.user.role === 'teacher') {
+    const selected = app.state.rooms.find(room => room.id === app.selected.room);
+    if (!selected) return null;
+    return box('rail-course', p('当前课节'), h('strong', {}, unit.title), h('p', { class: 'current-room' }, selected.name));
+  }
   const stage = stageOf(run);
   const timeline = h('ol', { class: 'rail-steps' }, milestones.map((text, i) =>
     h('li', { class: i < stage ? 'finished' : '', 'aria-current': i === stage ? 'step' : null },

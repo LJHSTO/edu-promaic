@@ -79,6 +79,7 @@ function probe(run, act) {
 
 function originText(item) {
   const messages = {
+    circuit: '在线服务正在恢复，本次使用课包',
     unsupported: '当前依据不足',
     quota: '在线讲解暂时达到使用上限，已切换到课内材料',
     check: '在线回复未通过核对，本次使用课包',

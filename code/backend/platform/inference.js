@@ -33,6 +33,7 @@ const answerSchema = z.strictObject({
 async function boundedJson(response) {
   if (!response.ok || !response.body) {
     await response.body?.cancel();
+    if (response.status >= 400 && response.status < 500 && response.status !== 429) throw new Error('request-rejected');
     throw new Error('provider');
   }
   let bytes = 0;
@@ -60,6 +61,55 @@ export function validateModelResult(body, request) {
   return answer;
 }
 
+function payload(request, model) {
+  const base = { model, temperature: 0.25, thinking: { type: 'disabled' } };
+  if (request.mode === 'functions') {
+    const tools = request.tools;
+    const choice = tools.length === 1 ? { type: 'function', function: { name: tools[0].function.name } } : 'required';
+    return { ...base, messages: request.messages, tools, tool_choice: choice, max_tokens: 460 };
+  }
+  const example = { supported: true, source: request.sources[0].id, tool: request.choices[0], message: '在这里写回答。' };
+  const messages = [
+    { role: 'system', content: request.mode === 'reasoning' ? classify : system },
+    { role: 'user', content: JSON.stringify({ ...request, outputExample: example }) }
+  ];
+  return { ...base, messages, response_format: { type: 'json_object' }, max_tokens: 420 };
+}
+
+const counts = z.number().int().min(0).max(10_000_000);
+const usageSchema = z.object({ prompt_tokens: counts, completion_tokens: counts });
+
+function usage(body) {
+  const result = usageSchema.safeParse(body.usage);
+  if (!result.success) return null;
+  return { input: result.data.prompt_tokens, output: result.data.completion_tokens };
+}
+
+const callSchema = z.object({
+  id: z.string().regex(/^[\w.:/-]{1,128}$/),
+  type: z.literal('function'),
+  function: z.object({ name: z.string().max(64), arguments: z.string().min(2).max(2400) })
+});
+
+function validateCall(body, request) {
+  const choice = body?.choices?.[0];
+  const calls = choice?.message?.tool_calls;
+  if (choice?.finish_reason !== 'tool_calls' || !Array.isArray(calls) || calls.length !== 1) throw new Error('unfinished');
+  const call = callSchema.parse(calls[0]);
+  if (!request.tools.some(tool => tool.function.name === call.function.name)) throw new Error('scope');
+  return { id: call.id, name: call.function.name, args: JSON.parse(call.function.arguments) };
+}
+
+async function post(fetcher, endpoint, init) {
+  try {
+    return await boundedJson(await fetcher(endpoint, init));
+  } catch (error) {
+    init.signal.throwIfAborted();
+    if (error instanceof TypeError) throw new Error('transport', { cause: error });
+    throw error;
+  }
+}
+
 export function createInference(file, { fetcher = fetch, timeout = 12000, concurrency = 6 } = {}) {
   if (!file) return null;
   const parsed = options.safeParse(JSON.parse(readFileSync(file, 'utf8')));
@@ -67,23 +117,23 @@ export function createInference(file, { fetcher = fetch, timeout = 12000, concur
   const { baseUrl, model, apiKey } = parsed.data;
   const endpoint = baseUrl.replace(/\/$/, '') + '/chat/completions';
   let inFlight = 0;
-  return async (request, signal) => {
+  async function infer(request, signal, record) {
     if (inFlight >= concurrency) throw new Error('capacity');
-    const controller = AbortSignal.timeout(timeout);
+    const deadline = AbortSignal.timeout(timeout);
+    const guard = signal ? AbortSignal.any([deadline, signal]) : deadline;
     inFlight++;
     try {
-      const response = await fetcher(endpoint, {
-        method: 'POST', redirect: 'error', signal: signal ? AbortSignal.any([controller, signal]) : controller,
+      const body = await post(fetcher, endpoint, {
+        method: 'POST', redirect: 'error', signal: guard,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
-        body: JSON.stringify({
-          model, messages: [{ role: 'system', content: request.mode === 'reasoning' ? classify : system }, { role: 'user', content: JSON.stringify({ ...request, outputExample: { supported: true, source: request.sources[0].id, tool: request.choices[0], message: '在这里写回答。' } }) }],
-          response_format: { type: 'json_object' }, max_tokens: 420, temperature: 0.25, thinking: { type: 'disabled' }
-        })
+        body: JSON.stringify(payload(request, model))
       });
-      const body = await boundedJson(response);
-      return { ...validateModelResult(body, request), model };
+      record?.({ model, usage: usage(body) });
+      const result = request.mode === 'functions' ? validateCall(body, request) : validateModelResult(body, request);
+      return { ...result, model };
     } finally {
       inFlight--;
     }
-  };
+  }
+  return Object.assign(infer, { functions: true, available: () => inFlight < concurrency });
 }

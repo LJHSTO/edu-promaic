@@ -142,6 +142,8 @@ async function study(batch, room, lesson) {
 
 async function run(config) {
   const { tutor, room, students } = await enroll(config);
+  const task = { room, lesson: lessons[0].id };
+  await tutor('teacher/watch', { ...task, action: 'arm', threshold: 10, online: false });
   const { batch, finish } = schedule(students);
   for (const [i, lesson] of lessons.entries()) {
     if (i % 3 === 0) await batch(() => ['state']);
@@ -153,7 +155,15 @@ async function run(config) {
     assert.equal(rows.length, size);
     assert.equal(rows.filter(r => r.first.result.firstPass).length, size * 2 / 3);
   }
-  return { students: size, lessons: lessons.length, inference: false, ...stats };
+  // The fast run can finish before the worker's first poll.
+  for (let i = 0; i < 20 && (await tutor('teacher/watch/status', task)).watch; i++) await delay(150);
+  const agent = await tutor('teacher/operations', task);
+  const plans = agent.rows.filter(row => row.trigger);
+  assert.equal(plans.length, 1);
+  assert.equal(plans[0].trigger.count, 10);
+  assert.equal(plans[0].status, 'pending');
+  assert.equal(plans[0].calls.length, 0);
+  return { students: size, lessons: lessons.length, inference: false, prepared: plans.length, ...stats };
 }
 
 async function benchmark() {

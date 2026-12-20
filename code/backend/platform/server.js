@@ -3,17 +3,18 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { expireWatches } from './watch.js';
 import { sendMaterial } from './materials.js';
-import { createService } from './service.js';
+import { createService, methodFor } from './service.js';
 import { createInference } from './inference.js';
-import { sessionLifetime, idleLimit } from './accounts.js';
+import { sessionLifetime, idleLimit, day } from './accounts.js';
 import { AppError, openPlatform, requireThat } from './store.js';
 
 const ui = new URL('../../frontend/', import.meta.url);
 const scripts = ['app', 'ui', 'auth', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation',
-  'symbols', 'workspace', 'player', 'preferences', 'editor', 'record', 'replay', 'guidance', 'return', 'teacher-return', 'library', 'drafts', 'discussion'];
+  'symbols', 'workspace', 'player', 'preferences', 'editor', 'record', 'replay', 'guidance', 'return', 'teacher-return', 'library', 'drafts', 'discussion', 'planning', 'operations', 'agent-stream', 'spans', 'watch', 'agent-flow'];
 const assets = new Map([
-  ['/', 'platform/index.html'], ['/app.css', 'platform/app.css'], ['/studio.css', 'platform/studio.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],
+  ['/', 'platform/index.html'], ['/app.css', 'platform/app.css'], ['/studio.css', 'platform/studio.css'], ['/agent.css', 'platform/agent.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],
   ...['html', 'css', 'js'].map(ext => ['/check.' + ext, '../../tests/cross-user/check.' + ext]),
   ...scripts.map(name => ['/' + name + '.js', 'platform/' + name + '.js']),
   ['/proactive.js', 'proactive.js'], ['/classroom-ui.js', 'classroom-ui.js'],
@@ -84,14 +85,33 @@ async function file(res, path) {
   res.end(bytes);
 }
 
+function streamWriter(res) {
+  return (type, value) => {
+    if (res.destroyed) return;
+    if (!res.headersSent) {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no'
+      });
+    }
+    res.write('event: ' + type + '\ndata: ' + JSON.stringify(value) + '\n\n');
+  };
+}
+
 async function api(req, res, route, options) {
   const { name, base, origin, invoke } = options;
-  const method = route === '/state' ? 'GET' : 'POST';
+  const method = methodFor(route);
   requireThat(req.method === method, '请求方式有误。', 405);
   const data = method === 'GET' ? {} : await readJson(req);
   const controller = new AbortController();
   res.once('close', () => controller.abort());
-  const result = await invoke(route, data, cookieValue(req, name), controller.signal);
+  const streaming = route === '/teacher/plan/generate' && req.headers.accept === 'text/event-stream';
+  const requestId = res.getHeader('X-Request-Id');
+  const progress = streaming ? event => streamWriter(res)('step', event) : undefined;
+  const result = await invoke(route, data, cookieValue(req, name), controller.signal, { requestId, progress });
+  if (streaming) {
+    streamWriter(res)('result', result);
+    return res.end();
+  }
   if (Object.hasOwn(result, 'token')) {
     const seconds = result.token ? sessionLifetime / 1000 : 0;
     res.setHeader('Set-Cookie', name + '=' + result.token + '; Path=' + base + '/; Max-Age=' + seconds
@@ -99,6 +119,22 @@ async function api(req, res, route, options) {
     delete result.token;
   }
   send(res, 200, result);
+}
+
+function readiness(res, store) {
+  try {
+    const key = store.get("SELECT value FROM settings WHERE id='check'");
+    const ready = key?.value === store.digest('check', 'v1');
+    send(res, ready ? 200 : 503, { ready });
+  } catch {
+    send(res, 503, { ready: false });
+  }
+}
+
+function probe(req, res, resource, store) {
+  requireThat(req.method === 'GET', '请求方式有误。', 405);
+  if (resource === '/api/ready') return readiness(res, store);
+  return send(res, 200, { ready: true });
 }
 
 async function dispatch(req, res, options) {
@@ -111,7 +147,7 @@ async function dispatch(req, res, options) {
   }
   requireThat(path.startsWith(base + '/'), '课程地址有误。', 404);
   const resource = path.slice(base.length);
-  if (resource === '/api/health' && req.method === 'GET') return send(res, 200, { ready: true });
+  if (['/api/health', '/api/ready'].includes(resource)) return probe(req, res, resource, options.store);
   if (resource.startsWith('/api/')) return api(req, res, resource.slice(4), options);
   requireThat(req.method === 'GET', '请求方式有误。', 405);
   if (resource.startsWith('/maic/')) return sendMaterial(req, res, resource.slice(6), options, cookieValue(req, options.name));
@@ -119,14 +155,28 @@ async function dispatch(req, res, options) {
 }
 
 function clean(store, now) {
+  expireWatches(store, now);
   store.run('DELETE FROM sessions WHERE expires<=? OR seen<=?', now, now - idleLimit);
   store.run('DELETE FROM limits WHERE expires<=?', now);
   store.run('DELETE FROM codes WHERE expires<=?', now);
+  store.run('DELETE FROM agent_traces WHERE created<=?', now - 30 * day);
+  store.run('DELETE FROM lesson_plans WHERE created<=?', now - 30 * day);
 }
 
 function verifyAddress(base, origin) {
   if (base && !/^\/[a-z][\w-]{0,39}$/.test(base)) throw new Error('入口路径有误。');
   if (origin && (!origin.startsWith('https://') || new URL(origin).origin !== origin)) throw new Error('请配置 HTTPS 源。');
+}
+
+function failure(res, error) {
+  if (res.destroyed) return;
+  const known = error instanceof AppError;
+  if (!known) console.error('platform-error', res.getHeader('X-Request-Id'), error.name);
+  const status = known ? error.status : 500;
+  const value = { error: known ? error.message : '暂时无法处理，请稍后重试。' };
+  if (!res.headersSent) return send(res, status, value);
+  streamWriter(res)('failed', { ...value, status });
+  res.end();
 }
 
 export function createPlatformServer({ store, infer, clock = Date.now, base = '', origin = '', daily } = {}) {
@@ -135,20 +185,34 @@ export function createPlatformServer({ store, infer, clock = Date.now, base = ''
   const invoke = createService({ store, infer, clock, daily });
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, (req, res) => {
     headers(res);
-    dispatch(req, res, { origin, base, name, invoke, store, clock }).catch(error => {
-      if (res.destroyed) return;
-      if (error instanceof AppError) send(res, error.status, { error: error.message });
-      else {
-        console.error('platform-error', res.getHeader('X-Request-Id'), error.name);
-        send(res, 500, { error: '暂时无法处理，请稍后重试。' });
-      }
-    });
+    dispatch(req, res, { origin, base, name, invoke, store, clock }).catch(error => failure(res, error));
   });
   server.on('listening', () => {
+    startWorker(server, invoke);
     const interval = setInterval(() => clean(store, clock()), 300_000).unref();
     server.once('close', () => clearInterval(interval));
   });
   return server;
+}
+
+function startWorker(server, invoke) {
+  const controller = new AbortController();
+  let busy = false;
+  const timer = setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      await invoke.drain(controller.signal);
+    } catch (error) {
+      console.error('plan-worker', error.name);
+    } finally {
+      busy = false;
+    }
+  }, 1500).unref();
+  server.once('close', () => {
+    clearInterval(timer);
+    controller.abort();
+  });
 }
 
 function validateConfig(env, origin, keyFile, port, daily) {

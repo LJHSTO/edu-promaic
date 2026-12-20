@@ -6,9 +6,9 @@ const origin = file => './maic/' + encodeURIComponent(file);
 let stopPrevious = () => {};
 let currentSpeaker;
 
-export function citedVoice(audio) {
+export function citedVoice(audio, preload = 'none') {
   const track = currentSpeaker?.tracks.findIndex(row => row.file === audio) ?? -1;
-  if (track < 0) return h('audio', { src: origin(audio), controls: true, preload: 'none', 'aria-label': '引用的课件讲解' });
+  if (track < 0) return h('audio', { src: origin(audio), controls: true, preload, 'aria-label': '引用的课件讲解' });
   return button([glyph('play', 16), '定位并播放第 ' + (track + 1) + ' 段'], () => currentSpeaker.listen(track), 'secondary cue');
 }
 

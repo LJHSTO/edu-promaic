@@ -64,8 +64,9 @@ function author(app, unit, course, view) {
   const badge = p(draft ? '草稿已保存 · ' + date(draft.updated) : '当前已发布 v1.' + published.revision, 'muted');
   const read = () => submitted(Object.fromEntries(new FormData(editor)));
   const save = async action => {
-    const payload = { room, lesson, revision: published.revision, action, ...read() };
+    const payload = { room, lesson, revision: published.revision, version: course.version, action, ...read() };
     const result = await api('/teacher/design', payload);
+    course.version = result.version;
     if (action === 'save') {
       badge.textContent = '草稿已保存 · ' + date(result.draft.updated);
       return notify('已保存到你的课程草稿。');

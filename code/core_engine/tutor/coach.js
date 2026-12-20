@@ -1,3 +1,4 @@
+import { planActivity, activityCue } from './activity-call.js';
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import { tool } from '@langchain/core/tools';
 import { z } from 'zod';
@@ -191,6 +192,7 @@ function modelRequest({ input, decision, sources, turn }, choices) {
 }
 
 function fallbackType(error) {
+  if (error.message === 'circuit') return 'circuit';
   if (error.message === 'unsupported') return 'unsupported';
   if (error.status === 429) return 'quota';
   if (['scope', 'boundary', 'invalid', 'unfinished'].includes(error.message)) return 'check';
@@ -239,7 +241,8 @@ function describeActivity(activity, response) {
 function bindExecution(output) {
   const { activity, response } = output;
   if (!response?.model || !activity) return response;
-  return { ...response, text: describeActivity(activity, response), bound: true };
+  const text = response.cue ? activityCue(response, activity) : describeActivity(activity, response);
+  return { ...response, text, bound: true };
 }
 
 function checkedReply(state, result, choices) {
@@ -257,6 +260,18 @@ function localReply(state, primary) {
   return { text, tool: primary, source: sources[0], model: null };
 }
 
+async function onlineReply(state, choices) {
+  const { input, sources } = state;
+  const request = modelRequest(state, choices);
+  if (!input.infer.functions || choices.includes('explain')) {
+    const reply = await input.infer(request, input.signal);
+    return { response: checkedReply(state, reply, choices), steps: ['model-plan', 'validate'] };
+  }
+  const action = await planActivity(input, request);
+  const source = sources.find(row => row.id === action.source);
+  return { response: { ...action, source }, steps: ['function-call', 'validate'] };
+}
+
 async function selectReply(state, choices) {
   const { input } = state;
   const fallback = localReply(state, choices[0]);
@@ -264,10 +279,11 @@ async function selectReply(state, choices) {
     fallback.text = '已按你的要求用 ' + input.event.step + ' 的间隔取样。直接比较数表里的两侧读数。';
     return { response: fallback, steps: ['requested-distance'] };
   }
-  if (!input.infer) return { response: fallback, steps: ['course-only'] };
+  if (!input.infer || (input.event.action === 'accept' && input.run.coach?.pair)) {
+    return { response: fallback, steps: ['course-only'] };
+  }
   try {
-    const result = await input.infer(modelRequest(state, choices), input.signal);
-    return { response: checkedReply(state, result, choices), steps: ['model-plan', 'validate'] };
+    return await onlineReply(state, choices);
   } catch (error) {
     const cause = fallbackType(error);
     if (cause === 'unsupported' && input.event.action === 'ask') {
@@ -300,8 +316,8 @@ function genericTask(unit, focus) {
   return { id: String(index), title, prompt: text, choices: options, table, visual };
 }
 
-async function measure({ input }) {
-  const step = input.event.step ?? 0.1;
+async function measure({ input, response }) {
+  const step = input.event.step ?? response?.step ?? 0.1;
   const activity = await sampleTool.invoke({ lesson: input.unit.id, step });
   const compared = compareSamples(input.run.coach?.activity, activity);
   return { activity: compared, steps: compared.previous ? [sampleTool.name, 'compare-samples'] : [sampleTool.name] };
@@ -312,7 +328,7 @@ async function execute({ input, response }) {
   if (input.event.action === 'accept' && input.run.coach?.pair) {
     return { activity: reflection(input.unit, input.run.coach.pair), steps: ['compare-instrument'] };
   }
-  if (response.tool === 'sample') return measure({ input });
+  if (response.tool === 'sample') return measure({ input, response });
   if (response.tool === 'explain') return { steps: ['explain'] };
   const { unit } = input;
   if (unit.id === 'limits') {
@@ -351,19 +367,55 @@ function recheckLesson(unit, activity, step, event) {
   return { decision: { status: 'switch' }, activity: genericTask(unit, followup), steps: ['recheck', 'switch'] };
 }
 
+function tracked(name, fn) {
+  return state => state.input.trace ? state.input.trace.step(name, () => fn(state)) : fn(state);
+}
+
+function observe({ input, observation }) {
+  return { decision: decide(input, observation), steps: ['guard', 'evidence', 'timing'] };
+}
+
 const graph = new StateGraph(schema)
-  .addNode('understand', understand)
-  .addNode('observe', ({ input, observation }) => ({ decision: decide(input, observation), steps: ['guard', 'evidence', 'timing'] }))
-  .addNode('retrieve', retrieve)
-  .addNode('plan', plan)
-  .addNode('execute', execute)
-  .addNode('probe', recheck)
-  .addNode('measure', measure)
+  .addNode('understand', tracked('understand', understand))
+  .addNode('observe', tracked('observe', observe))
+  .addNode('retrieve', tracked('retrieve', retrieve))
+  .addNode('plan', tracked('plan', plan))
+  .addNode('execute', tracked('execute', execute))
+  .addNode('probe', tracked('probe', recheck))
+  .addNode('measure', tracked('measure', measure))
   .addEdge(START, 'understand').addEdge('understand', 'observe')
-  .addConditionalEdges('observe', ({ decision }) => ({ deliver: 'retrieve', recheck: 'probe', measure: 'measure' })[decision.status] ?? END)
+  .addConditionalEdges('observe', ({ decision }) => ({ deliver: 'retrieve', recheck: 'probe', measure: 'measure' })[decision.status] ?? END, ['retrieve', 'probe', 'measure', END])
   .addEdge('retrieve', 'plan')
   .addEdge('plan', 'execute')
   .addEdge('measure', END).addEdge('probe', END).addEdge('execute', END).compile();
+
+export function tutorEdges() {
+  return graph.getGraph().edges.map(({ source, target }) => [source, target]);
+}
+
+// Replay the same observation under the three timing preferences. The
+// consent mode and guards stay fixed. This never re-runs tools or inference.
+function compareTiming({ input, observation }) {
+  const { run, mode, event, profile, now } = input;
+  if (event.action !== 'answer' || restriction(run, mode, event)) return;
+  const variants = ['balanced', 'early', 'repeat'].map(evidence => {
+    const option = { ...input, profile: { ...profile, evidence } };
+    const { status, reason } = decide(option, observation);
+    return { evidence, status, reason };
+  });
+  return {
+    variants, current: profile?.evidence ?? 'balanced', errors: run.errors,
+    used: run.budget, max: engine.maxProactiveInterventions, previousSeconds: run.lastHelp === null ? null : Math.floor((now - run.lastHelp) / 1000)
+  };
+}
+
+function recordDecision(trace, output, response) {
+  const { activity, decision } = output;
+  trace?.decision({
+    timing: compareTiming(output), candidates: output.sources?.map(item => item.id), fn: response?.fn, cue: response?.cue,
+    fallback: response?.fallback, instrumentStep: activity?.step, status: decision.status, reason: decision.reason
+  });
+}
 
 export async function runTutor(input) {
   const output = await graph.invoke({ input }, { recursionLimit: 8 });
@@ -371,6 +423,7 @@ export async function runTutor(input) {
   const response = bindExecution(output);
   if (response?.bound) steps.push('bind-tool');
   const receipt = { ...decision, steps, source: response?.source?.id, model: response?.model ?? null, tool: response?.tool };
+  recordDecision(input.trace, output, response);
   return { receipt, activity, response: response && adjustSupport(input.unit, input.profile, response, input.event) };
 }
 

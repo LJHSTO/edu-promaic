@@ -91,6 +91,7 @@ export function setAssignment(store, teacher, { room, lesson, due, action }, now
   } else {
     const result = store.run('UPDATE assignments SET closed=? WHERE room=? AND lesson=?', now, room, lesson);
     requireThat(result.changes, '该任务尚未发布。', 404);
+    store.run('DELETE FROM lesson_watches WHERE room=? AND lesson=?', room, lesson);
   }
   store.audit('assignment-' + action, room, now);
   return { room, lesson };

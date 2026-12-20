@@ -27,6 +27,7 @@ const app = {
 };
 
 function leave() {
+  app.abortPlan?.();
   cancelIdle();
   releaseCue();
   releasePlayer();
@@ -43,7 +44,7 @@ async function render() {
     main.replaceChildren(await teacherView(app));
     initTeacher(app);
   } else main.replaceChildren(await studentView(app));
-  document.title = '知点 ProMAIC · ' + (user?.role === 'teacher' ? '我的班级' : '微积分学习空间');
+  document.title = '知点 ProMAIC · ' + (main.querySelector('h1')?.textContent ?? '微积分学习空间');
 }
 
 function updateHash(value) {
@@ -66,6 +67,7 @@ async function home(selected = {}) {
   app.state = await api('/state');
   updateHash(selected.page && selected.page !== 'home' ? '#' + selected.page : '');
   await render();
+  if (app.state.user?.role === 'teacher') history.replaceState(app.selected, '', location.href);
   window.scrollTo(0, 0);
 }
 
@@ -170,8 +172,9 @@ async function refresh() {
   }
   leave();
   const page = location.hash.slice(1);
-  const allowed = state.user.role === 'teacher' ? ['editor', 'replay'] : ['prefs', 'notes', 'history', 'reviews'];
-  app.selected = { ...app.selected, page: allowed.includes(page) ? page : 'home' };
+  const allowed = state.user.role === 'teacher' ? ['editor', 'replay', 'planning', 'operations'] : ['prefs', 'notes', 'history', 'reviews'];
+  const remembered = state.user.role === 'teacher' ? history.state : null;
+  app.selected = { ...app.selected, ...remembered, page: allowed.includes(page) ? page : 'home' };
   await render();
 }
 

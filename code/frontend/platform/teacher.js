@@ -1,3 +1,5 @@
+import { planner, promptForClass } from './planning.js';
+import { operationsView } from './operations.js';
 import { checkLabel, returnRecord, teacherReturns } from './teacher-return.js';
 import { api, box, button, by, date, details, download, form, h, input, label, notify, number, p, selection, showDialog, submit, tag, title } from './ui.js';
 import { playback } from './replay.js';
@@ -66,12 +68,23 @@ function taskStatus(task, now) {
 function teacherHeader(app, room) {
   const choices = Object.fromEntries(app.state.rooms.map(item => [item.id, item.name]));
   const choose = selection('room', choices, room?.id, { 'aria-label': '当前班级', onchange: e => app.switch({ room: e.target.value, page: app.selected.page }) });
+  if (room && ['planning', 'operations'].includes(app.selected.page)) return agentHeading(app, choose);
   const label = { replay: '过程回放', editor: '课程管理' }[app.selected.page] ?? '我的班级';
   return box('teacher-heading', box('grow', title(label, 1),
     room && box('row', choose, tag(room.size + ' 人', 'green'))),
   box('row', room && button('班级邀请码', () => classInvite(app, room), 'secondary'),
     h('button', { type: 'button', class: 'secondary', id: 'openPreview' }, '预演知点的判断'),
     button('＋ 新建班级', () => createRoom(app))));
+}
+
+function agentHeading(app, choose) {
+  const options = Object.fromEntries(app.state.catalog.map(unit => [unit.id, unit.title]));
+  const lesson = selection('lesson', options, app.selected.lesson, {
+    'aria-label': '当前课节', onchange: e => app.switch({ ...app.selected, lesson: e.target.value })
+  });
+  const planning = app.selected.page === 'planning';
+  return box('agent-heading', title(planning ? '智能备课' : '智能体运行', 1), box('row', choose, lesson,
+    button(glyph('sync', 18), () => app.home(app.selected), 'secondary', { 'aria-label': '刷新当前课节' })));
 }
 
 function tasks(app, room, unit) {
@@ -198,6 +211,8 @@ async function board(app, room) {
   const data = { room: room.id, lesson: unit.id };
   const { page } = app.selected;
   app.selected = { ...data, page };
+  if (page === 'planning') return planner(app, unit, data);
+  if (page === 'operations') return operationsView(app, unit, data);
   if (page === 'editor') return editorView(app, unit, room);
   return overviewPanel(app, { unit, task, room, data, page });
 }
@@ -213,7 +228,7 @@ async function overviewPanel(app, { unit, task, room, data, page }) {
   !task && p(unit.aim + '发布后学生就可以开始。', 'muted'));
   const overview = await api('/teacher/overview', data);
   if (page === 'replay') return replay(app, room, unit, overview);
-  top.append(metrics(overview.aggregate));
+  top.append(metrics(overview.aggregate), promptForClass(app, overview));
   const check = task && teacherReturns(app, data, overview, taskStatus(task, now) !== '已截止');
   const analysis = outreach(overview.aggregate, overview.patterns);
   return box('teacher-columns', tasks(app, room, unit), box('side-stack', top,
@@ -228,6 +243,7 @@ export async function teacherView(app) {
 }
 
 export function initTeacher(app) {
+  if (!by('openPreview')) return;
   const lesson = app.selected.lesson === 'limits' ? 'limits' : 'values';
   previewSelections = bindPreview((path, options) => api(path, options.payload), lesson);
 }

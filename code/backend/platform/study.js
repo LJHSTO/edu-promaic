@@ -1,3 +1,6 @@
+import { enqueueIfDue } from './watch.js';
+import { createTrace } from './runtime.js';
+import { recordTutor } from './operations.js';
 import { suggestMaterial } from '../../core_engine/tutor/route-material.js';
 import { planExample } from '../../core_engine/tutor/guided-example.js';
 import { lessonById } from '../../core_engine/tutor/curriculum.js';
@@ -203,12 +206,13 @@ function contextFor(context, run, data) {
     : validateEvent(user, run, data.event);
   const history = loadHistory(store, user, run);
   const preference = user.goal === 'independent' ? 'more-time' : user.pace;
-  const infer = event.local ? null : inference(user, run.room);
+  const trace = createTrace(context);
+  const infer = event.local ? null : inference(user, run.room, trace);
   const material = run.phase === 'predict' ? courseContext(run) : null;
-  return { context: { run, now, preference, profile: studioPreset(user), material, mode: user.mode, history, infer, signal }, event };
+  return { context: { run, now, trace, preference, profile: studioPreset(user), material, mode: user.mode, history, infer, signal }, event };
 }
 
-function commitEvent(ctx, run, event) {
+function commitEvent(ctx, run, event, trace) {
   const { store, user, current, clock } = ctx;
   requireThat(!ctx.signal?.aborted, '已停止，未保存这次回复。', 409);
   const now = clock();
@@ -221,6 +225,8 @@ function commitEvent(ctx, run, event) {
     saveProfile(store, user);
   }
   writeRun(store, user, run, now);
+  recordTutor(store, run, event, trace, now);
+  enqueueIfDue(store, user, run, event, now);
   return show(store, user, run);
 }
 
@@ -240,7 +246,7 @@ export async function applyEvent(ctx, data) {
   const saved = await transition(context, event);
   saved.eventId = data.eventId;
   saved.fingerprint = fingerprint;
-  return store.tx(() => commitEvent(ctx, run, saved));
+  return store.tx(() => commitEvent(ctx, run, saved, context.trace));
 }
 export function removePersonalLesson(store, user, { lesson, latest }, now) {
   requireRole(user, 'student');

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { provider } from './runtime.js';
 import { catalog } from '../../core_engine/tutor/curriculum.js';
 import { inputSchema, previewStrategy } from '../strategy-preview.js';
 import { consume, requireThat } from './store.js';
@@ -7,6 +8,9 @@ import * as editions from './editions.js';
 import * as rooms from './classes.js';
 import * as study from './study.js';
 import * as teaching from './teaching.js';
+import * as planning from './planning.js';
+import { changeWatch, drainOne } from './watch.js';
+import { operations } from './operations.js';
 import * as checks from './return-checks.js';
 import * as library from './library.js';
 
@@ -14,8 +18,13 @@ const noArgs = z.strictObject({});
 const publicRoutes = new Set(['/register', '/login', '/recover', '/state']);
 
 function updateSettings({ store, user, now }, values) {
-  accounts.saveProfile(store, { ...user, ...values });
-  store.audit('settings', user.id, now);
+  store.tx(() => {
+    accounts.saveProfile(store, { ...user, ...values });
+    if (!values.allowInference && user.role === 'teacher') {
+      store.run('DELETE FROM lesson_watches WHERE online=1 AND room IN (SELECT id FROM rooms WHERE owner=?)', user.id);
+    }
+    store.audit('settings', user.id, now);
+  });
   return { saved: true };
 }
 
@@ -60,17 +69,33 @@ const routes = new Map([
   ['/study/read', [study.byRun, handler(study.resume)]],
   ['/study/cancel', [study.byRun.extend({ eventId: accounts.id }), cancel]],
   ['/study/submit', [study.submit, study.applyEvent]],
+  ['/teacher/watch/status', [rooms.selectTask, handler(planning.attention)]],
+  ['/teacher/watch', [changeWatch, planning.observe]],
+  ['/teacher/operations', [rooms.selectTask, handler(operations)]],
+  ['/teacher/planning', [rooms.selectTask, handler(planning.loadWorkspace)]],
+  ['/teacher/plan/generate', [planning.planInput, planning.generate]],
+  ['/teacher/plan/cancel', [planning.jobInput, planning.cancel]],
+  ['/teacher/plan/review', [planning.reviewInput, handler(planning.review)]],
   ['/teacher/editor', [rooms.selectTask, handler(editions.courseEditor)]],
   ['/teacher/design', [editions.editCourse, handler(editions.saveCourse)]],
   ['/teacher/return/preview', [checks.checkAudience, handler(teaching.inviteToCheck)]],
   ['/teacher/return/publish', [checks.checkRelease, handler(teaching.inviteToCheck)]],
-  ['/teacher/overview', [rooms.selectTask, handler(teaching.classOverview)]],
+  ['/teacher/overview', [rooms.selectTask, handler(planning.overview)]],
   ['/teacher/preview', [inputSchema, preview]],
   ['/teacher/review', [study.byRun, handler(teaching.reviewStudent)]],
   ['/teacher/comment', [teaching.commentInput, handler(teaching.annotate)]],
   ['/teacher/discussion', [rooms.selectTask, teaching.discussion]],
   ['/teacher/export', [rooms.selectTask, handler(teaching.gradebook)]]
 ]);
+
+export const methodFor = path => path === '/state' ? 'GET' : 'POST';
+
+export function requestContracts() {
+  return Array.from(routes, ([path, [schema]]) => ({
+    path, method: methodFor(path), authenticated: !publicRoutes.has(path),
+    input: z.toJSONSchema(schema, { io: 'input', target: 'draft-2020-12' })
+  }));
+}
 
 function parse(path, data) {
   const route = routes.get(path);
@@ -87,22 +112,6 @@ function parse(path, data) {
     requireThat(false, messages[field] ?? '请检查填写的内容。');
   }
   return { run, input: parsed.data };
-}
-
-function provider(store, infer, clock, daily) {
-  return function inferenceFor(user, room) {
-    if (!infer || !user.allowInference) return null;
-    return (request, signal) => {
-      const now = clock();
-      const available = room ? 36 : 6;
-      store.tx(() => {
-        consume(store, 'model-per-minute/' + user.id, 6, 60_000, now);
-        consume(store, 'model/' + (room ? 'class/' : 'personal/') + user.id, available, accounts.day, now);
-        consume(store, 'all-inference', daily, accounts.day, now);
-      });
-      return infer(request, signal);
-    };
-  };
 }
 
 function limit(ctx, path) {
@@ -138,15 +147,16 @@ async function locked(run, ctx, input) {
 export function createService({ store, infer, clock = Date.now, daily = 600 }) {
   const inference = provider(store, infer, clock, daily);
   const locks = new Map();
-  async function invoke(path, data, token, signal) {
+  async function invoke(path, data, token, signal, { requestId, progress } = {}) {
     const current = () => accounts.sessionAccount(store, token, clock());
     const user = current();
     requireThat(user || publicRoutes.has(path), '登录已过期，请重新登录。', 401);
-    const ctx = { locks, user, current, inference, store, token, clock, now: clock(), signal, connected: Boolean(infer) };
+    const ctx = { requestId, progress, locks, user, current, inference, store, token, clock, now: clock(), signal, connected: Boolean(infer) };
     limit(ctx, path);
     const { run, input } = parse(path, data);
     if (path !== '/study/submit') return run(ctx, input);
     return locked(run, ctx, input);
   }
-  return invoke;
+  const drain = signal => drainOne({ store, clock, locks, inference }, planning.generate, signal);
+  return Object.assign(invoke, { drain });
 }
