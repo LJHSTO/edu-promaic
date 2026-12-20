@@ -1,5 +1,14 @@
 # 知点代码评审与缺陷复验
 
+## 12 月 20 日的智能体工作台
+
+| 缺陷 | 如何复现 | 处理与结果 |
+|---|---|---|
+| [#32 旧窗口覆盖新草稿](https://github.com/LJHSTO/edu-promaic/issues/32) | 两端读取同一个 v1.0，甲保存手工编辑，乙从旧页面再次保存。原来两次都能写入 | 增加草稿版本校验。提案审核也会复核材料与班情，和草稿写入保持在同一事务内。IT-A01、02 及 E2E-30 复验 |
+| [#33 Windows 测试清理失败](https://github.com/LJHSTO/edu-promaic/issues/33) | 进程重启测试先登记临时目录删除，后登记第二个数据库连接关闭。Windows 报 EPERM | [处理清理顺序](https://github.com/LJHSTO/edu-promaic/commit/7b9be1bacc66b3dccce45f2efc66ba9a425ca9fe)，先关闭当前连接再移除临时目录。IT-A05、09 在 Windows 和 Ubuntu 的 Node.js 22、24 [复验通过](https://github.com/LJHSTO/edu-promaic/actions/runs/50643147956) |
+
+模型联调还发现一类语义偏差。检索到了真实材料，提问却避开了触发观察的概念。修复后用同一组九课输入再测，保留[前后原文](media/engineering/planning-9-lessons.json)和[检查范围](code_quality.md)。备课请求被取消、权限收回、队列写入失败和租约失效分别由 IT-A07、10、11、12 覆盖。
+
 ## 12 月 19 日的课堂版
 
 本次从学生的真实操作路径检查输入、工具、断线恢复和回访。测试账号与问句由项目组构造。以下六项在 GitHub 上分别记录和关闭。

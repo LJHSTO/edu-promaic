@@ -2,11 +2,23 @@
 
 [进入微积分课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [观看产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2) · [填写交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [课程总结报告](docs/retrospection/课程总结报告.md) · [下载 PDF](docs/retrospection/知点课程总结.pdf) · [答辩讲稿](docs/slides/答辩讲稿.md)
 
-学生把一个点的函数值当成极限，自己却没有意识到。等到他提问，老师可能已经错过了这次预习中最值得讨论的一步。知点在学生读课件、动手探索和作答时寻找相互印证的线索。它先询问学生是否愿意核对，必要时换一种讲法。换题独立检查时，知点收起帮助。
+知点是面向微积分翻转课堂的主动学习智能体。学生做题前在 OpenMAIC 课件上预测，做题时知点把两次判断放在一起，决定继续等待、先征求同意，还是启动一项小检查。老师也可以预先指定关注人数。同类误选达到设定人数时，系统会准备一份带课件原声的开场建议，交给老师审核。
 
 [![知点产品介绍封面。点击观看 140 秒产品介绍](docs/software/media/原型封面.png)](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)
 
+[智能体工程实录（1 分 31 秒）](docs/software/media/智能体工程实录.mp4)从教师授权观察开始，展示教师退出后，学生如何触发一份备课建议。可以在画面中核对工具调用、时机对照、实际用量和审核结果。
+
 [实际课堂操作录像（1 分 45 秒）](docs/software/media/答辩操作实录.mp4)取自隔离测试班，依次演示从学生预测到教师投屏的过程。画面保留中文字幕，适合答辩时口述。联调账号仅用于验证软件行为。
+
+## 从学生的一次误选到教师的下一节课
+
+[技术架构](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [运行版本 85db29d](https://github.com/LJHSTO/edu-promaic/commit/85db29d318e3cbccd0b3f084a4c10d58a606d612)
+
+- 学生端用 LangGraph 条件路由决定时机。学生接受后，DeepSeek 可在本课工具和材料中选择活动。计算、判分和独立题禁助由课堂服务执行。
+- 教师端采用有界工具循环。备课时可以检索 OpenMAIC 片段、计算两次操作的差异，再提交问题和课件建议。后台任务与触发它的作答一起写入 SQLite。
+- 教师可以沿同一次帮助查看触发依据、实际节点、模型请求和用量。对照三种介入偏好时不改动作答。确认提案后先存为草稿，发布的新版本只影响新开学习。
+
+![教师登录后看到本班自动生成的建议、课件引用和实际调用](docs/software/media/engineering/live-plan.png)
 
 ## 看一次主动判断
 
@@ -21,6 +33,14 @@
 ![真实工作台中的课件与知点助教](docs/software/media/defense/classroom.png)
 
 也可以从新的学习记录直接打开“拖动实验”，选“跳跃间断”，把分界点依次调到 0.5 和 1。知点邀请学生对照这两次操作。学生选择“让知点演示一次”后，知点在课件副本中重现参数。原实验和原题都保留。每轮讲解与图形探索最多发起一次这类邀请。
+
+## 验证教师退出后仍能自动备课
+
+教师在单独的测试班发布“函数值与极限”。进入“智能备课”，把同类误选阈值设为 1 人，开启一次观察后退出。在线备课需要账号和本次后台操作两次授权，默认使用本地课包。让一名学生进入该班任务，在首轮练习中出现误选。
+
+教师重新登录，在“智能备课”核对触发人数、开场问题与引用原声。“智能体运行”里的蓝色路径表示当次执行过的节点。尝试放弃建议，或写入草稿后去“课程管理”核对版本，均可验证学生原任务是否保持原样。
+
+![同一轮帮助从邀请、换工具到退出的记录](docs/software/media/engineering/live-ops.png)
 
 ## 选对了，理由也成立吗？
 
@@ -64,6 +84,7 @@ npm run check
 npm run lint
 npm run test:coverage
 npm run test:eval
+npm run api:contract
 npm run test:e2e
 npm run test:protected
 node scripts/benchmark-platform.js --quick

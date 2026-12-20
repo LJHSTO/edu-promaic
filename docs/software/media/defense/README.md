@@ -16,7 +16,17 @@
 
 [课堂二维码](site-qr.png) · [仓库二维码](repo-qr.png) · [互测表二维码](check-qr.png) · [视频二维码](intro-qr.png)
 
-## 12 月 19 日新增的联调记录
+## 12 月 20 日工程答辩页
+
+| 页码 | 程序画面与数据 |
+|---|---|
+| 2 至 6 | [学生看到的邀请](../engineering/live-invite.png)　[首次判断](../engineering/live-invite-graph.png)　[接受后执行](../engineering/live-tutor-graph.png)　[时机对照](../engineering/live-policy.png) |
+| 7 至 8 | [待审核提案](../engineering/live-proposal.png)　[后台两轮调用](../engineering/live-plan-graph.png)　[手动三轮调用](../engineering/campus-loop.png) |
+| 9 | [复合函数课两轮提问原文](../engineering/planning-9-lessons.json) |
+| 10 | [回访结论与理由](teacher-return.png)　[匿名投屏](debate-room.png) |
+| 11 至 12 | [策略枚举](../../../../tests/eval/timing.test.js)　[课堂负载](../engineering/platform-benchmark-85db29d.json)　[运行记录](../engineering/runtime-85db29d.json) |
+
+## 12 月 19 日新增的联调记录（旧稿页码）
 
 | 讲解位置 | 可核对的界面 |
 |---|---|

@@ -1,0 +1,393 @@
+{
+  "scope": "自编班级统计和课包。各轮独立执行九种输入。valid 只检查材料、首屏和活动可用。",
+  "before": {
+    "date": "2026-12-20T15:10:49.821Z",
+    "samples": [
+      {
+        "lesson": "values",
+        "goal": "experiment",
+        "valid": true,
+        "source": "GH-02-K02/worked/1",
+        "opener": "图像上的左右极限：拖动实验",
+        "compare": true,
+        "question": "只改这一点上的函数值，两侧读数会跟着变吗？",
+        "ms": 1546.76,
+        "tokens": 2805,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "functions",
+        "goal": "diagnose",
+        "watchFocus": "gap",
+        "valid": true,
+        "source": "GH-01-K02/slide/6",
+        "opener": "坐标点与函数图像",
+        "compare": true,
+        "question": "图像上某点的纵坐标，是这个输入对应的函数值吗？",
+        "ms": 2262.23,
+        "tokens": 2852,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "limits",
+        "goal": "transfer",
+        "valid": true,
+        "source": "GH-02-K01/worked/3",
+        "opener": "用数表比较附近的趋势和点上的取值",
+        "compare": true,
+        "question": "只改中间那一格的读数，两侧的趋近结果会跟着变吗？",
+        "ms": 1229.3,
+        "tokens": 2985,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "sides",
+        "goal": "experiment",
+        "valid": true,
+        "source": "GH-02-K02/slide/5",
+        "opener": "图像上的左右极限：拖动实验",
+        "compare": true,
+        "question": "只改右侧条件后，左侧读数变了吗？两侧还相等吗？",
+        "ms": 1088.04,
+        "tokens": 2652,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "continuity",
+        "goal": "diagnose",
+        "watchFocus": "gap",
+        "valid": true,
+        "source": "GH-02-K03/worked/2",
+        "opener": "对照：改对点值就连续了吗",
+        "compare": true,
+        "question": "把点值改成两侧趋近的值，这一点就一定连续吗？",
+        "ms": 1385.19,
+        "tokens": 2980,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "derivative",
+        "goal": "transfer",
+        "valid": true,
+        "source": "GH-03-K01/slide/4",
+        "opener": "平均变化率和割线：拖动实验",
+        "compare": true,
+        "question": "固定点不动、只改间距，割线斜率会变吗？",
+        "ms": 3157.26,
+        "tokens": 2983,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "tangent",
+        "goal": "experiment",
+        "valid": true,
+        "source": "GH-03-K02/slide/4",
+        "opener": "瞬时变化率和切线：拖动实验",
+        "compare": true,
+        "question": "沿切线把位移改大后，切线高度变了吗？",
+        "ms": 1360.07,
+        "tokens": 2775,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "chain",
+        "goal": "diagnose",
+        "watchFocus": "gap",
+        "valid": true,
+        "source": "GH-04-K03/slide/4",
+        "opener": "链式法则",
+        "compare": true,
+        "question": "只对外层求导，为什么补不上内层的变化？",
+        "ms": 1688.57,
+        "tokens": 2966,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "integral",
+        "goal": "transfer",
+        "valid": true,
+        "source": "GH-06-K02/slide/4",
+        "opener": "定积分作为累积",
+        "compare": true,
+        "question": "若水流先出后进，池中水量等于两段速率之和吗？",
+        "ms": 1315.87,
+        "tokens": 2958,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      }
+    ],
+    "requests": 27,
+    "tokens": 25956
+  },
+  "after": {
+    "date": "2026-12-20T15:11:55.551Z",
+    "samples": [
+      {
+        "lesson": "values",
+        "goal": "experiment",
+        "valid": true,
+        "source": "GH-02-K02/worked/1",
+        "opener": "图像上的左右极限：拖动实验",
+        "compare": true,
+        "question": "把这一点的函数值改掉，两侧趋近的高度会跟着变吗？",
+        "ms": 1712.77,
+        "tokens": 2913,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "functions",
+        "goal": "diagnose",
+        "watchFocus": "gap",
+        "valid": true,
+        "source": "GH-01-K02/slide/6",
+        "opener": "坐标点与函数图像",
+        "compare": true,
+        "question": "把直线整体上移，斜率和同一个输入的函数值分别会怎样变化？",
+        "ms": 1434.65,
+        "tokens": 3050,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "limits",
+        "goal": "transfer",
+        "valid": true,
+        "source": "GH-02-K01/worked/3",
+        "opener": "用数表比较附近的趋势和点上的取值",
+        "compare": false,
+        "question": "把中间那格改成五，附近读数还指向同一个数吗？",
+        "ms": 872.39,
+        "tokens": 1894,
+        "responses": 2,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "sides",
+        "goal": "experiment",
+        "valid": true,
+        "source": "GH-02-K02/slide/5",
+        "opener": "图像上的左右极限：拖动实验",
+        "compare": true,
+        "question": "只改右侧趋近的高度，左侧读数会跟着变吗？",
+        "ms": 1876.37,
+        "tokens": 2755,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "continuity",
+        "goal": "diagnose",
+        "watchFocus": "gap",
+        "valid": true,
+        "source": "GH-02-K03/worked/2",
+        "opener": "对照：改对点值就连续了吗",
+        "compare": true,
+        "question": "两侧趋向不同的高度，只改点值能让函数连续吗？",
+        "ms": 1346.53,
+        "tokens": 3166,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "derivative",
+        "goal": "transfer",
+        "valid": true,
+        "source": "GH-03-K01/slide/4",
+        "opener": "平均变化率和割线",
+        "compare": false,
+        "question": "割线斜率算出来的是函数值还是变化率？",
+        "ms": 1735.87,
+        "tokens": 1891,
+        "responses": 2,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "tangent",
+        "goal": "experiment",
+        "valid": true,
+        "source": "GH-03-K02/slide/3",
+        "opener": "瞬时变化率和切线：拖动实验",
+        "compare": true,
+        "question": "沿切线走动时，切线高度和斜率哪个在变？",
+        "ms": 2097.66,
+        "tokens": 2880,
+        "responses": 3,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "preview_conditions",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "chain",
+        "goal": "diagnose",
+        "watchFocus": "gap",
+        "valid": true,
+        "source": "GH-04-K03/slide/1",
+        "opener": "链式法则",
+        "compare": false,
+        "question": "两层变化率该相加还是相乘，怎样用单位核对？",
+        "ms": 920.69,
+        "tokens": 1938,
+        "responses": 2,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      },
+      {
+        "lesson": "integral",
+        "goal": "transfer",
+        "valid": true,
+        "source": "GH-06-K01/slide/5",
+        "opener": "小矩形逼近面积",
+        "compare": false,
+        "question": "小矩形的高代表这一小段的累积量吗？",
+        "ms": 907.03,
+        "tokens": 1884,
+        "responses": 2,
+        "model": "deepseek-flash",
+        "steps": [
+          "choose_tool",
+          "search_openmaic",
+          "choose_tool",
+          "propose_lesson"
+        ]
+      }
+    ],
+    "requests": 23,
+    "tokens": 22371
+  }
+}
