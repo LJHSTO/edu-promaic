@@ -12,9 +12,11 @@ import { AppError, openPlatform, requireThat } from './store.js';
 
 const ui = new URL('../../frontend/', import.meta.url);
 const scripts = ['app', 'ui', 'auth', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation',
-  'symbols', 'workspace', 'player', 'preferences', 'editor', 'record', 'replay', 'guidance', 'return', 'teacher-return', 'library', 'drafts', 'discussion', 'planning', 'operations', 'agent-stream', 'spans', 'watch', 'agent-flow'];
+  'symbols', 'workspace', 'player', 'preferences', 'editor', 'record', 'replay', 'guidance', 'return', 'teacher-return', 'library', 'drafts', 'discussion', 'planning', 'operations', 'agent-stream', 'spans', 'watch', 'agent-flow',
+  'trace-reader', 'trace-samples', 'trace-view'];
 const assets = new Map([
-  ['/', 'platform/index.html'], ['/app.css', 'platform/app.css'], ['/studio.css', 'platform/studio.css'], ['/agent.css', 'platform/agent.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],
+  ['/', 'platform/index.html'], ['/trace.html', 'platform/trace.html'], ['/trace.css', 'platform/trace.css'],
+  ['/app.css', 'platform/app.css'], ['/studio.css', 'platform/studio.css'], ['/agent.css', 'platform/agent.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],
   ...['html', 'css', 'js'].map(ext => ['/check.' + ext, '../../tests/cross-user/check.' + ext]),
   ...scripts.map(name => ['/' + name + '.js', 'platform/' + name + '.js']),
   ['/proactive.js', 'proactive.js'], ['/classroom-ui.js', 'classroom-ui.js'],

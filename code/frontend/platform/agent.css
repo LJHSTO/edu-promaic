@@ -147,3 +147,16 @@ body:not(.anonymous) button.runtime-row {display:grid;grid-template-columns:1.27
 .decision-graph .bypassed text {fill:#5a6c85}
 .route-description {font-size:.97rem;color:#283c90}
 .graph-button {justify-self:start}
+.analysis-link {color:#334ba7;text-decoration-line:underline;text-underline-offset:4px;text-decoration-color:#acb9df;font-weight:550}
+.analysis-link:hover {text-decoration-color:currentColor}
+.analysis-link:focus-visible {outline:3px solid #5269dd;outline-offset:4px}
+.operations .analysis-link {font-size:.88rem;padding-block:7px}
+.entry-links {display:flex;align-items:center;gap:23px}
+.entry-links .analysis-link {text-decoration:none;color:#314774;font-size:.92rem}
+.entry-links .analysis-link:hover {text-decoration:underline}
+@media(max-width:540px) {
+  .anonymous .brand .wordmark {display:none}
+  .entry-links {gap:13px}
+  .entry-links .analysis-link {font-size:.85rem}
+}
+@media(max-width:380px) {.entry-links .analysis-link span {display:none}}

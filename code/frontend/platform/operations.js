@@ -159,7 +159,8 @@ export async function operationsView(app, unit, data) {
   const save = () => download('知点-' + unit.id + '-运行记录.json', JSON.stringify(result, null, 2), 'application/json');
   const prepare = () => app.home({ ...data, page: 'planning' });
   const scope = '最近 ' + result.days + ' 天 · 最多 ' + result.limit + ' 条 · 当前 ' + result.rows.length + ' 条';
-  const actions = box('row', button([glyph('sparkle', 16), '去备课'], prepare, 'secondary'),
+  const inspect = h('a', { class: 'analysis-link', target: '_blank', rel: 'noopener noreferrer', href: './trace.html' }, '分析导出文件 ↗');
+  const actions = box('row', inspect, button([glyph('sparkle', 16), '去备课'], prepare, 'secondary'),
     result.rows.length > 0 && button([glyph('save', 16), '导出运行记录'], save, 'secondary'));
   const empty = box('card side-stack', title('还没有运行记录'), p('学生开始本课练习或教师生成第一份备课建议后，这里会显示执行步骤和模型用量。', 'muted'));
   return box('side-stack operations', ribbon(result), box('section-heading', p(scope, 'muted'), actions),

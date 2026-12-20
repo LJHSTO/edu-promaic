@@ -1,7 +1,7 @@
 import { box, details, h, p, tag, title } from './ui.js';
 import { glyph } from './symbols.js';
 
-const nodes = {
+export const nodes = {
   read_class: '读取本课班情', choose_tool: '选择下一步', search_openmaic: '检索 OpenMAIC',
   preview_conditions: '计算条件对比', propose_lesson: '校验备课建议',
   understand: '核对解题思路', observe: '判断介入时机', retrieve: '查找课内依据', plan: '选择讲解方式',
@@ -16,7 +16,7 @@ const failures = {
   scope: '工具或材料超出范围', unfinished: '回复不完整', limit: '回复超长', repeated: '重复调用', cancelled: '已停止'
 };
 
-export const failureLabel = code => failures[code] ?? '未通过校验';
+export const failureLabel = code => Object.hasOwn(failures, code) ? failures[code] : '未通过校验';
 export const duration = ms => ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : ms.toLocaleString('zh-CN') + ' ms';
 export function tokens(calls) {
   const measured = calls.filter(call => call.usage);

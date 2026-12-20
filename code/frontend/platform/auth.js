@@ -82,9 +82,11 @@ export function landing(app) {
 }
 
 export function welcomeLinks() {
-  return h('a', { class: 'film-link', target: '_blank', rel: 'noopener noreferrer',
+  const guide = h('a', { class: 'analysis-link', href: './trace.html#architecture' }, h('span', {}, '智能体'), '工作原理');
+  const film = h('a', { class: 'film-link', target: '_blank', rel: 'noopener noreferrer',
     href: 'https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2', title: '在新标签页观看产品介绍' },
   glyph('play', 16), '产品介绍', h('span', {}, '02:20'));
+  return h('nav', { class: 'entry-links', 'aria-label': '了解知点' }, guide, film);
 }
 
 function exploreLimit(plot, readout, caption) {

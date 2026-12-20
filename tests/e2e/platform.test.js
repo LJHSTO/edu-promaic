@@ -860,3 +860,76 @@ test('E2E-32 备课中可以停止；停用模型后使用课内建议，舍弃�
   assert.equal(infer.seen.length, 1);
   assert.match(await teacher.locator('.proposal').innerText(), /已放弃/);
 });
+
+test('E2E-33 从课堂首页核对两种编排范式，切换七条记录，展开节点并在窄屏查看时机', async t => {
+  const { page } = await launch(t);
+  const browser = await page();
+  await browser.getByRole('link', { name: '智能体工作原理' }).click();
+  await browser.locator('#archPanel').waitFor();
+  await check(browser, 'trace-architecture');
+  await browser.getByText('查看一次自动备课 →').click();
+  await browser.getByText('1,941', { exact: true }).waitFor();
+  assert.equal(await browser.locator('.step').count(), 5);
+  assert.equal(await browser.locator('.model').count(), 2);
+  await browser.getByText('检索 OpenMAIC', { exact: true }).click();
+  assert.match(await browser.innerText('.step[open]'), /候选集合/);
+  await check(browser, 'trace-auto');
+  await browser.locator('#queue a[href="#manual"]').click();
+  await browser.getByText('2,910', { exact: true }).waitFor();
+  assert.equal(await browser.locator('.step').count(), 7);
+  assert.equal(await browser.locator('.model').count(), 3);
+  await browser.setViewportSize({ width: 320, height: 750 });
+  await check(browser, 'trace-compare');
+  for (const [index, expected] of ['先询问', 'check_point', '两行数表', '交还原题', '直接判分'].entries()) {
+    await browser.selectOption('#selector', String(index));
+    await browser.locator('#record').getByText(expected).first().waitFor();
+    if (index === 0) {
+      assert.equal(await browser.locator('.policy').count(), 3);
+      assert.match(await browser.innerText('.policy:last-child'), /继续等待/);
+      await check(browser, 'trace-variants');
+    }
+  }
+  assert.equal(await browser.locator('.model,.step').count(), 0);
+});
+
+test('E2E-34 教师导出后断网读取，重算统计，不上传，错误文件保留上一次记录，关闭后清除', async t => {
+  const { page, password, code } = await launch(t, fixture());
+  const teacher = await page();
+  await credentials(teacher, '教师', 'trace_owner', password, code);
+  await publish(teacher);
+  await press(teacher, '智能备课');
+  await press(teacher, '生成备课建议');
+  await teacher.locator('.proposed-question').waitFor();
+  await press(teacher, '智能体运行');
+  const download = teacher.waitForEvent('download');
+  await press(teacher, '导出运行记录');
+  const path = await (await download).path();
+  const data = JSON.parse(await readFile(path, 'utf8'));
+  const launched = teacher.waitForEvent('popup');
+  await teacher.getByRole('link', { name: '分析导出文件 ↗' }).click();
+  const viewer = await launched;
+  await viewer.locator('.step').first().waitFor();
+  await viewer.waitForLoadState('networkidle');
+  const sent = [];
+  viewer.on('request', request => sent.push(request.method()));
+  await viewer.context().setOffline(true);
+  await viewer.setInputFiles('#localFile', path);
+  await viewer.locator('#stats').waitFor();
+  assert.equal(await viewer.locator('.totals dd').last().textContent(), String(data.summary.tokens));
+  assert.equal(await viewer.locator('.model').count(), data.summary.calls);
+  assert.equal(await viewer.locator('.step').count(), data.rows[0].spans.length);
+  assert.doesNotMatch(await viewer.innerText('body'), /trace_owner/);
+  await check(viewer, 'trace-import');
+  for (const buffer of [Buffer.from('{}'), Buffer.alloc(1_048_577)]) {
+    await viewer.setInputFiles('#localFile', { name: 'item.json', mimeType: 'application/json', buffer });
+    await viewer.locator('#fileError').waitFor();
+    assert.equal(await viewer.locator('.model').count(), data.summary.calls);
+  }
+  await press(viewer, '关闭文件');
+  assert.equal(await viewer.isVisible('#stats'), false);
+  assert.equal(await viewer.locator('#stats').innerText(), '');
+  assert.equal(await viewer.locator('#queue .item').count(), 7);
+  assert.equal(await viewer.inputValue('#localFile'), '');
+  assert.deepEqual(sent, []);
+  await viewer.close();
+});

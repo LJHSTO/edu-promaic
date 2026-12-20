@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="沿知点的课堂事件追踪一次主动邀请、工具选择和后台备课。在浏览器里分析教师导出的运行记录。">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>智能体运行分析 · 知点 Edu ProMAIC</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./trace.css">
+  <script type="module" src="./trace-view.js"></script>
+</head>
+<body>
+  <header><div class="wrap mast">
+    <a class="brand" href="./"><img src="./mark.svg" width="33" height="33" alt="">知点 <span>Edu ProMAIC</span></a>
+    <nav aria-label="分析视图"><a href="#records" id="runTab">运行分析</a><a href="#architecture" id="systemTab">系统架构</a></nav>
+    <a class="home" href="./">进入课堂 ↗</a>
+  </div></header>
+  <main class="wrap">
+    <section id="tracePanel" aria-labelledby="heading">
+      <div class="heading">
+        <div><h1 id="heading">智能体运行分析</h1><p class="muted" id="scope"></p></div>
+        <div class="tools">
+          <button id="reset" hidden>关闭文件</button>
+          <button id="open" class="primary">打开本机记录</button>
+          <input type="file" accept=".json,application/json" id="localFile" hidden aria-label="教师导出的运行记录">
+        </div>
+      </div>
+      <p role="alert" id="fileError" hidden></p>
+      <p class="sr" role="status" id="announcement"></p>
+      <div id="stats" hidden></div>
+      <div class="split">
+        <aside aria-label="选择一条运行记录">
+          <label class="narrow">切换记录<select id="selector"></select></label>
+          <div class="wide" id="queue"></div>
+          <p class="asideHint">教师可从“智能体运行”导出 JSON。文件只在当前页面解析，关闭或刷新后清除。</p>
+        </aside>
+        <article id="record" aria-labelledby="eventTitle" tabindex="-1"></article>
+      </div>
+      <details class="terms"><summary>计时与用量怎么读？</summary>
+        <p>每条记录对应一次课堂操作或备课任务。时间轴从服务端开始处理算起。短线标出不足一个像素的步骤，具体时间以毫秒读数为准。空白包括节点之间的调度和其他处理。</p>
+        <p>推理耗时已经包含在相关节点内。模型请求只统计实际发出的调用。用量按服务商报告的输入和输出相加，缺失时保留缺口。P95 按执行耗时从低到高排列，取第 ⌈0.95 × 条数⌉ 条。浏览器、网络往返和人工审核时间另计。</p>
+      </details>
+    </section>
+    <section id="archPanel" aria-labelledby="structure" hidden>
+      <div class="heading"><div><h1 id="structure">智能体如何接入课堂</h1>
+        <p class="muted">模块化单体 · 一套课堂服务，两张 LangGraph 状态图</p></div>
+        <a href="#automatic" class="action">查看一次自动备课 →</a>
+      </div>
+      <div class="stack">
+        <div class="layer">
+          <div><small>01　浏览器</small><h2>教师和学生工作台</h2></div>
+          <p>学生在沙箱里操作 OpenMAIC 课件，工作台按顺序提交页码、参数和作答。教师手动备课时，浏览器随执行进度逐步显示节点结果。</p>
+          <code>ES Modules · iframe · Fetch / SSE</code>
+        </div>
+        <div class="layer">
+          <div><small>02　网关与中间件</small><h2>身份、输入与事件去重</h2></div>
+          <p>Caddy 分流视频与课堂请求。Node.js 检查请求来源和会话，Zod 核对格式。业务层校验班级归属、版本和事件编号，断网重试沿用原编号。</p>
+          <code>Caddy · Node.js 24 · Zod</code>
+        </div>
+        <div class="branch">
+          <section><small>03 A　学生端</small><h2>事件驱动的条件路由</h2>
+            <p>每次操作触发一次判断。先看独立作答限制、帮助偏好和冷却时间，再决定等待、邀请或检索材料。学生下一次操作带回已保存的进度。</p>
+            <div class="flow"><span>预测与练习</span> → <span>判断时机</span> → <span>邀请核对</span></div>
+            <a href="#accept">查看学生接受后的工具选择 →</a>
+          </section>
+          <section><small>03 B　教师端</small><h2>有上限的工具调用循环</h2>
+            <p>教师开启观察后，同类误选达到人数阈值就会触发备课。模型逐轮选择动作，可以先检索、再计算。最多四轮，提交建议后由教师审核。</p>
+            <div class="flow"><span>选择工具</span> ⇄ <span>执行并反馈</span> → <span>提交建议</span></div>
+            <a href="#manual">查看三轮备课的实际调用 →</a>
+          </section>
+        </div>
+        <div class="layer">
+          <div><small>04　工具与推理</small><h2>哪些动作交给模型</h2></div>
+          <p>LangChain Core 封装课内计算和检索。模型用 Function Calling 选择工具和参数。程序用 BM25 检索讲解、重算读数、核验引用。模型无发布权限。上游超时可退回课包。</p>
+          <code>DeepSeek · BM25 · JSON Schema</code>
+        </div>
+        <div class="layer">
+          <div><small>05　数据与恢复</small><h2>教师离线后继续备课</h2></div>
+          <p>作答和到期任务一起提交。后台领取 45 秒租约，进程中断后可以重新领取。写入时复查授权并按任务去重。教师确认只写草稿，发布另行操作。</p>
+          <code>SQLite WAL · Outbox · systemd</code>
+        </div>
+      </div>
+    </section>
+    <noscript>请启用 JavaScript 查看运行记录。系统架构也可以在下方的技术文档中阅读。</noscript>
+  </main>
+  <footer class="wrap">
+    <span>知点 Edu ProMAIC　·　微积分翻转课堂</span>
+    <div><a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/architecture.md" target="_blank" rel="noreferrer">技术文档 ↗</a>
+    <a href="https://github.com/LJHSTO/edu-promaic/blob/7e8d616c1d8fc63155ea63f9e626d19b437f5127/docs/software/media/engineering/runtime-85db29d.json" target="_blank" rel="noreferrer">联调原始记录 ↗</a></div>
+  </footer>
+</body>
+</html>
