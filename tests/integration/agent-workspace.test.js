@@ -25,10 +25,25 @@ const draftOf = (task, version, question = '手工草稿') => ({
   ...task, version, revision: 0, action: 'save', question, firstPage: 0, compare: false
 });
 
-function tmp(t) {
+function tmp(t, release = () => {}) {
   const path = mkdtempSync(join(tmpdir(), 'class-agent-'));
-  t.after(() => rmSync(path, { force: true, recursive: true }));
+  t.after(() => {
+    release();
+    rmSync(path, { force: true, recursive: true, maxRetries: 3 });
+  });
   return path;
+}
+
+function restartable(t) {
+  let current;
+  const file = join(tmp(t, () => current?.close()), 'store.sqlite');
+  const key = randomBytes(32);
+  return () => {
+    current?.close();
+    current = null;
+    current = createStore(file, key);
+    return current;
+  };
 }
 
 async function classroom(t, options = {}) {
@@ -203,18 +218,15 @@ test('IT-A04 备课中班情变化会提示重新生成，撤销使用许可后�
 });
 
 test('IT-A05 加密提案跨进程恢复，审批后不从运行记录返回模型正文，超过保留期不再展示运行数据', async t => {
-  const file = join(tmp(t), 'store.sqlite');
-  const master = randomBytes(32);
-  const store = createStore(file, master);
+  const open = restartable(t);
+  const store = open();
   const { teacher, task, login } = await classroom(t, { store });
   const input = dataOf(task);
   const { latest } = await teacher(generate, input);
   const payload = store.get('SELECT payload FROM lesson_plans').payload;
   assert.ok(!payload.includes(latest.plan.question));
   const token = await login();
-  store.close();
-  const reopened = createStore(file, master);
-  t.after(() => reopened.close());
+  const reopened = open();
   const api = createService({ store: reopened });
   assert.equal((await api(overview, task, token)).latest.job, input.job);
   await api(review, decision(input), token);
@@ -334,9 +346,8 @@ async function firstError(student, task, choice = 1) {
 }
 
 test('IT-A09 观察按人去重，只统计启用后的本课首轮误选，重启后两个消费者只能提交一份教案', async t => {
-  const file = join(tmp(t), 'watch.sqlite');
-  const key = randomBytes(32);
-  const store = createStore(file, key);
+  const open = restartable(t);
+  const store = open();
   const { teacher, task, student, code, register } = await classroom(t, { store });
   const second = await register('second_voice', code);
   const existing = await firstError(student, task);
@@ -352,9 +363,7 @@ test('IT-A09 观察按人去重，只统计启用后的本课首轮误选，重�
   await firstError(second, task);
   assert.equal((await teacher(watchState, task)).watch.status, 'queued');
   await teacher('/logout', { all: true });
-  store.close();
-  const reopened = createStore(file, key);
-  t.after(() => reopened.close());
+  const reopened = open();
   const infer = fixture();
   const a = createService({ store: reopened, infer });
   const b = createService({ store: reopened, infer });
