@@ -69,7 +69,13 @@ function conceptFor(unit, focus) {
   return focus === 'point' ? 0 : 2;
 }
 
+function movingPoint(text) {
+  return /(?:只|单独|仅|把)?(?:改|改变|移动|挪动|调整|换掉).{0,6}(?:点值|单点|实心点|函数值)|(?:点值|实心点).{0,6}(?:改|动|移)/u.test(text)
+    && !/左右.{0,5}不同|趋向不同|两侧.{0,5}不同|不相等|跳跃|取平均/u.test(text);
+}
+
 function askedConcept(input, text, follow, last, focus) {
+  if (input.unit.id === 'values' && movingPoint(text)) return 0;
   const topic = questionTopic(text.replace(/\s/gu, ''), input.unit.id);
   if (topic >= 0) return topic;
   if (last?.concept != null && (follow || measurement.test(text) || representation.test(text))) return last.concept;
@@ -82,7 +88,7 @@ export function dialogueTurn(input, focus) {
   const last = priorTurn(run);
   const follow = Boolean(last && (isFollowUp(text) || event.action === 'next'));
   const index = askedConcept(input, text, follow, last, focus);
-  const different = Boolean(event.replace || follow || representation.test(text));
+  const different = Boolean(input.alternate || follow || representation.test(text));
   const sample = event.step != null || measurement.test(text);
   const method = (event.action === 'ask' || (follow && event.action === 'next')) ? focusFor(unit.id, index) : focus;
   return { index, different, sample, follow, pointer: pointer.test(text), focus: method };

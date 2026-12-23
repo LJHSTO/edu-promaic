@@ -75,14 +75,27 @@ function currentReading(run, unit, text) {
   return null;
 }
 
-export function explainObservation({ run, event, unit }) {
+export function explainObservation({ run, event, unit, alternate }) {
   if (event.action !== 'ask' || event.step || !event.text) return;
   const text = event.text.normalize('NFKC').replace(/\s/gu, '');
   if (run.phase === 'predict') {
     const answer = currentReading(run, unit, text);
-    if (answer) return { ...answer, index: unit.id === 'values' ? 2 : null, calculation: '本轮操作对照' };
+    if (answer) return explainReading(answer, unit, alternate);
   }
-  if (unit.id === 'values' && run.kind !== 'review') return pointReading(run, text);
+  if (unit.id === 'values' && run.kind !== 'review') return pointReading(run, text, alternate);
+}
+
+function explainReading(answer, unit, alternate) {
+  const info = { ...answer, index: unit.id === 'values' ? 2 : null, calculation: '本轮操作对照' };
+  if (!alternate || !answer.table || !answer.text.includes('第 ')) return info;
+  const row = answer.text.includes('第 1 次') ? 0 : 1;
+  const { header, rows } = answer.table;
+  const readings = header.map((label, i) => asValue(label, rows[row][i])).join('，');
+  const other = header.filter((label, i) => rows[0][i] === rows[1][i]).join('、');
+  const check = other ? '核对两行，' + other + '保持不变。' : '逐列对照，找出哪些量一起发生了变化。';
+  const gap = answer.text.match(/相差 [0-9.]+/u)?.[0];
+  const detail = gap ? '把较大值减去较小值，两侧' + gap + '。' : check;
+  return { ...info, text: '先读表中第 ' + (row + 1) + ' 行。' + readings + '。' + detail };
 }
 
 function visiblePoint(run) {
@@ -90,17 +103,20 @@ function visiblePoint(run) {
   return run.task === 2 ? 5 : 4;
 }
 
-function pointReading(run, text) {
+function pointReading(run, text, alternate) {
   const number = pointChallenge(text);
   if (number !== null) {
     const point = visiblePoint(run);
+    if (alternate) return { index: 0, calculation: '本题条件核对', text: '先用手遮住实心点，只沿蓝线从左、右两边看它靠近的高度。再把手移开，读到 f(1) = ' + point + '。想一想，我们算极限时，有哪一步需要用到这个单独给出的值？' };
     const prompt = number === point ? number + ' 是图里实心点的高度，也就是 f(1)。' : '先把你提到的 ' + number + ' 和图上两侧的读数比较。';
     return { index: 0, calculation: '本题条件核对', text: prompt +
       '当 x 还没到 1，蓝线按 x + 1 计算。取 0.99 和 1.01，读到 1.99 和 2.01。把间隔再缩小十倍，它们在靠近哪个高度？' };
   }
   if (comparesReadings(text) && /读数|两列|右侧比左侧|右边比左边|样本/u.test(text)
     && !/分界点|跳跃|不同的函数|左极限|右极限|不连续/u.test(text) && !run.labObservation) {
-    return { index: 0, calculation: '两次取样', text: '读数有差距，极限仍可能相同。按 x + 1 取样，间隔从 0.01 缩小到 0.001，左右的差从 0.02 缩小到 0.002。继续缩小间隔，差也会跟着缩小。',
+    const explanation = alternate ? '从目标往左、往右各走相同的一小步，代入 x + 1。两个读数的差正好是步长的两倍。再把步长缩小十倍，看看两列分别靠近哪里。' :
+      '读数有差距，极限仍可能相同。按 x + 1 取样，间隔从 0.01 缩小到 0.001，左右的差从 0.02 缩小到 0.002。继续缩小间隔，差也会跟着缩小。';
+    return { index: 0, calculation: '两次取样', text: explanation,
       table: { header: ['间隔', '左边读数', '右边读数'], rows: [[0.01, 1.99, 2.01], [0.001, 1.999, 2.001]] } };
   }
 }

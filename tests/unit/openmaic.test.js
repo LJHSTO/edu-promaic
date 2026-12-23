@@ -219,3 +219,26 @@ test('UT-M11 九课的图形探索都用真实操作生成表格，同一值不�
     assert.doesNotMatch(run.messages.at(-1).text, /undefined|NaN/);
   }
 });
+
+test('UT-M12 编辑短问与重复讲解分开，学生的单点问题不会换成左右极限不等的例子', async () => {
+  const { act, run, context } = simulate('values');
+  context.material = courseContext(run);
+  const ask = async (text, replace = true) => {
+    await act('ask', { text, replace });
+    assert.equal(run.messages.length, 2);
+    return run.messages.at(-1);
+  };
+  const initial = await ask('为什么不是4?', false);
+  assert.match(initial.text, /1\.99/);
+  const other = await ask('为什么不是4?');
+  assert.match(other.text, /遮住实心点/);
+  assert.equal(other.source.id, initial.source.id);
+  assert.equal((await ask('为什么不是4?')).text, initial.text);
+  const question = '只改点值会改变两侧趋势吗？';
+  const first = await ask(question);
+  const second = await ask(question);
+  assert.equal(first.concept, 0);
+  assert.equal(second.concept, 0);
+  assert.notEqual(first.text, second.text);
+  assert.doesNotMatch(second.text, /另一条曲线|左侧.*6/);
+});
