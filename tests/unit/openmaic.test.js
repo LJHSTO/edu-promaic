@@ -139,6 +139,10 @@ test('UT-M07 三次调整只邀请一次，接受和追问都引用最后两次�
   assert.deepEqual(run.coach.lab.pair, [1, 1.5]);
   await act('accept');
   assert.deepEqual(run.coach.activity.table.rows, [[1, 3, 0], [1.5, 3.5, 0.5]]);
+  const source = run.messages.at(-1).source;
+  assert.equal(source.experiment, true);
+  assert.match(source.text, /跳跃间断.+1 和 1\.5.+a \+ 2.+a − 1/);
+  assert.equal(source.audio, undefined);
   await act('probe', { response: 1 });
   const ask = async text => {
     await act('ask', { text });
@@ -150,6 +154,7 @@ test('UT-M07 三次调整只邀请一次，接受和追问都引用最后两次�
   await act('scenario', { scene: 2, scenario: 3 });
   assert.match(await ask('第一次呢？'), /还没有两次/);
   assert.equal(run.messages.at(-1).table, undefined);
+  assert.equal(run.messages.at(-1).source, undefined);
 });
 
 test('UT-M08 等待确认时切换实验会撤下旧邀请。手动模式可追问和重算，不主动弹出', async () => {

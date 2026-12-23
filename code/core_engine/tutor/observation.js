@@ -1,5 +1,5 @@
 import { comparesReadings, pointChallenge, readingOrdinal } from '../learning_agent/guardrails.js';
-import { comparePage } from './course-probe.js';
+import { comparePage, sideRule } from './course-probe.js';
 import { compare } from './studio.js';
 
 // Numerical explanations use the same authored rules as the player and checks.
@@ -16,8 +16,7 @@ function sides(lab, table, index) {
   if (!Number.isFinite(left) || !Number.isFinite(right)) {
     return prefix + '左侧趋向 ' + left + '，右侧趋向 ' + right + '。两侧没有有限极限，不能把无穷当成两个数相减。';
   }
-  const rules = ['两边都按 2a 计算', '左侧用 a + 2，右侧用 a − 1', '', '两边都用 a + 1'];
-  return prefix + rules[lab.scenario] + '。左侧趋向 ' + left + '，右侧趋向 ' + right +
+  return prefix + sideRule(lab.scenario) + '。左侧趋向 ' + left + '，右侧趋向 ' + right +
     '，相差 ' + delta(left, right) + '。' + (left === right ? '两侧有共同的极限。' : '所以双侧极限不存在。');
 }
 
@@ -69,9 +68,9 @@ function currentReading(run, unit, text) {
   if (!readingInquiry(run, text, lab)) return null;
   const index = first.test(text) ? 0 : 1;
   if (run.coursePage === 'explore' && run.exploration?.length >= 2) return readInstrument(unit, run.exploration.slice(-2), index);
-  if (lab) return readLab(lab, text, index);
+  if (lab) return { ...readLab(lab, text, index), lab };
   if (readingOrdinal.test(text) || /刚才.{0,8}(?:调整|移到|拖动)|两次(?:操作|调整)|上一次|分界点.*(?:多少|移到)/u.test(text)) {
-    return { text: '当前情形还没有两次可比较的读数。请在同一页、同一情形里连续调整同一个参数两次，我会按课件规则重算。' };
+    return { missing: true, text: '当前情形还没有两次可比较的读数。请在同一页、同一情形里连续调整同一个参数两次，我会按课件规则重算。' };
   }
   return null;
 }
@@ -86,10 +85,15 @@ export function explainObservation({ run, event, unit }) {
   if (unit.id === 'values' && run.kind !== 'review') return pointReading(run, text);
 }
 
+function visiblePoint(run) {
+  if (run.phase === 'predict' && run.coursePage === 'explore') return run.exploration?.at(-1) ?? 4;
+  return run.task === 2 ? 5 : 4;
+}
+
 function pointReading(run, text) {
   const number = pointChallenge(text);
   if (number !== null) {
-    const point = run.task === 2 ? 5 : 4;
+    const point = visiblePoint(run);
     const prompt = number === point ? number + ' 是图里实心点的高度，也就是 f(1)。' : '先把你提到的 ' + number + ' 和图上两侧的读数比较。';
     return { index: 0, calculation: '本题条件核对', text: prompt +
       '当 x 还没到 1，蓝线按 x + 1 计算。取 0.99 和 1.01，读到 1.99 和 2.01。把间隔再缩小十倍，它们在靠近哪个高度？' };
@@ -107,7 +111,7 @@ export function compareSides(step = 1) {
   const firstTry = step === 1;
   return { id: firstTry ? 'opposite-sides' : 'shared-limit',
     title: firstTry ? '把两个方向分开看' : '换成两侧相同的情形',
-    setup: firstTry ? '换一条分段曲线，左侧趋向 6，右侧趋向 8。' : '现在两侧都趋向 6，单点的函数值仍是 7。',
+    setup: firstTry ? '换一条分段曲线，左侧趋向 6，右侧趋向 8，单点的函数值是 7。' : '现在两侧都趋向 6，单点的函数值仍是 7。',
     table: { header: ['方向', '左侧趋向', '右侧趋向'], rows: [['高度', 6, firstTry ? 8 : 6]] },
     prompt: '这条曲线在分界点有双侧极限吗？', choices: ['有', '没有'] };
 }

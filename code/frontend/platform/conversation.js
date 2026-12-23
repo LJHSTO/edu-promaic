@@ -138,7 +138,7 @@ export function composeQuestion(run, act, app, hint) {
     p('知点只讨论本课，不代答。请勿填写个人信息。Shift + Enter 换行。', 'muted'));
 }
 
-export function stopping(data) {
+export function stopping(data, online) {
   const { run, eventId, event } = data;
   if (!['ask', 'next', 'accept', 'redirect'].includes(event.action)) return () => {};
   const note = p('知点正在查阅课包…');
@@ -161,7 +161,9 @@ export function stopping(data) {
     }
   };
   const delay = setTimeout(() => document.body.append(waiting), 320);
-  const slow = setTimeout(() => { note.textContent = '在线讲解还在准备，你可以停止或等待课包接替。'; }, 5000);
+  const slow = setTimeout(() => {
+    note.textContent = online ? '在线讲解还在准备，你可以停止或等待课包接替。' : '还在等待课包回复。你可以停止，或检查网络后继续等待。';
+  }, 5000);
   return saved => {
     clearTimeout(delay);
     clearTimeout(slow);

@@ -58,7 +58,8 @@ export function idleInvitation(app, run) {
 }
 
 export async function submitEvent(app, data) {
-  const end = stopping(data);
+  const online = app.state.connected && app.state.user?.allowInference && !data.event.local;
+  const end = stopping(data, online);
   let saved;
   try {
     saved = await api('/study/submit', data);

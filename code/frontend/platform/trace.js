@@ -46,9 +46,10 @@ export function reason(receipt, patterns) {
 }
 
 function excerpt(source) {
-  const part = source.courseware ? '课件原声 · 第 ' + source.id.split('/').at(-1) + ' 段' : '课程讲义 · ' + source.label;
+  const kind = source.experiment ? 'OpenMAIC 实验' : '课程讲义';
+  const part = source.courseware ? '课件原声 · 第 ' + source.id.split('/').at(-1) + ' 段' : kind + ' · ' + source.label;
   return [p(source.text), h('small', {}, source.chapter + ' · ' + part),
-    details('查看材料编号', h('small', {}, (source.courseware ? 'OpenMAIC ' : '课程讲义 ') + source.id)),
+    details('查看材料编号', h('small', {}, (source.courseware ? 'OpenMAIC' : kind) + ' ' + source.id)),
     source.audio && citedVoice(source.audio)];
 }
 

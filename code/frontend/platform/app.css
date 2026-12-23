@@ -57,6 +57,7 @@ img {vertical-align:middle}
 .outline-light:hover {background:#384a72}
 .wide {width:100%}
 .skip {position:fixed;top:0;left:20px;transform:translateY(-120%);z-index:10;background:white;padding:10px}
+.skip:not(:focus) {clip-path:inset(50%)}
 .skip:focus {transform:none}
 .row,.apart,.section-heading,.header-inner,.footer-inner,.teacher-heading,.course-top,.brand,.lesson-actions,.switcher,.examples,.rate {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .apart,.section-heading,.header-inner,.footer-inner,.teacher-heading,.course-top {justify-content:space-between}

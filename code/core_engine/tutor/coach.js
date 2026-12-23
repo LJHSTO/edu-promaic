@@ -7,7 +7,7 @@ import { ActiveDecisionEngine } from '../decision_engine.js';
 import { adaptDecision, collectEvidence } from '../learning_agent/diagnosis.js';
 import { buildProbe, evaluateProbe } from '../learning_agent/probes.js';
 import { compareRationale, inspectReasoning, literalFocus } from './rationale.js';
-import { comparePage, courseActivity } from './course-probe.js';
+import { comparePage, courseActivity, labEvidence } from './course-probe.js';
 import { reflection, correctComparison, adjustSupport } from './studio.js';
 import { sampleTool, experimentAnswer, compareSamples } from './experiments.js';
 import { lessonById } from './curriculum.js';
@@ -210,11 +210,11 @@ function leaksResult(message, question) {
   return message.includes(solution) && /所以|应当选|结论|因此|本题|原题/.test(message);
 }
 
-function observedLessonTask(input, sources) {
+function observedLessonTask(input) {
   const { run, event } = input;
   if (event.action !== 'accept' || !run.coach?.lab) return null;
   const activity = courseActivity(run.coach.lab);
-  const source = sources.find(row => row.courseware) ?? sources[0];
+  const source = labEvidence(input.unit, input.material, run.coach.lab);
   return {
     response: { text: '先对照你刚才调过的参数，再回到课件核对。', tool: 'compare-lab', source, model: null },
     activity, steps: ['parameter-context']
@@ -299,9 +299,12 @@ function calculatedReply({ input, sources, turn }) {
   const { unit } = input;
   const calculation = explainObservation(input);
   if (!calculation) return;
+  if (calculation.missing) return { response: { text: calculation.text, tool: 'explain', model: null,
+    fallback: 'unsupported' }, steps: ['read-observations', 'insufficient'] };
   const index = calculation.index ?? turn.index;
   const primary = unit.version + '/' + index;
-  const source = sources.find(item => item.id === primary) ?? passages(unit, turn.focus, '', []).find(item => item.id === primary);
+  const source = calculation.lab ? labEvidence(unit, input.material, calculation.lab)
+    : sources.find(item => item.id === primary) ?? passages(unit, turn.focus, '', []).find(item => item.id === primary);
   return { response: { text: calculation.text, calculation: calculation.calculation, table: calculation.table,
     concept: index, source, tool: 'explain', model: null }, steps: ['read-observations', 'verify-calculation'] };
 }
@@ -317,7 +320,7 @@ function followSides({ input, turn, sources }) {
 
 async function plan(state) {
   const { input, decision, sources, turn } = state;
-  const grounded = observedLessonTask(input, sources) ?? calculatedReply(state) ?? followSides(state);
+  const grounded = observedLessonTask(input) ?? calculatedReply(state) ?? followSides(state);
   if (grounded) return grounded;
   const { event, unit } = input;
   const choices = event.action === 'ask' ? focusesForAsk(input, turn) : candidates(unit, { ...decision, focus: turn.focus }, event);

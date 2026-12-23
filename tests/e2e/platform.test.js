@@ -1165,3 +1165,34 @@ test('E2E-39 自主开启二次验证，跨设备登录，换一次性备用码�
   await student.reload();
   await student.locator('.signin').waitFor();
 });
+
+test('E2E-40 手机按段读讲稿并定位原声，笔记本第一屏可提交练习', async t => {
+  const { page, password } = await launch(t);
+  const p = await page(375);
+  await credentials(p, '学生', 'reader_mobile', password, '');
+  await loadPage(p, '进入学习');
+  await press(p, '阅读本页讲稿');
+  for (const width of [375, 320]) {
+    await p.setViewportSize({ width, height: 760 });
+    const metrics = await p.locator('.lecture-entry p').first().evaluate(text => {
+      const doc = text.ownerDocument;
+      return [parseFloat(doc.defaultView.getComputedStyle(text).fontSize), doc.documentElement.scrollWidth];
+    });
+    assert.deepEqual(metrics, [16, width]);
+  }
+  assert.equal(await p.locator('.lecture-entry').count(), 3);
+  await press(p, '听第 2 段');
+  await p.waitForFunction(() => document.querySelector('audio').currentTime > 0.05);
+  assert.match(await p.locator('.lecture-entry[aria-current=true]').innerText(), /两侧靠向同一个数/);
+  await press(p, '暂停');
+  assert.equal(await visibleCanvas(p), 'worked');
+  await p.locator('.maic-toolbar').scrollIntoViewIfNeeded();
+  await check(p, 'mobile-reading');
+  await press(p, '阅读本页讲稿');
+  await p.setViewportSize({ width: 1280, height: 720 });
+  await press(p, '开始图形探索');
+  await choose(p, 1);
+  const submit = await p.getByRole('button', { name: /提交作答/ }).boundingBox();
+  assert.ok(submit.y > 0 && submit.y + submit.height <= 720, JSON.stringify(submit));
+  await check(p, 'short-laptop');
+});
