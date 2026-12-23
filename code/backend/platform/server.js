@@ -8,19 +8,20 @@ import { sendMaterial } from './materials.js';
 import { createService, methodFor } from './service.js';
 import { createInference } from './inference.js';
 import { sessionLifetime, idleLimit, day } from './accounts.js';
-import { AppError, openPlatform, requireThat } from './store.js';
+import { AppError, requireThat } from './store.js';
+import { openConfigured } from './postgres.js';
 
 const ui = new URL('../../frontend/', import.meta.url);
 const scripts = ['app', 'ui', 'auth', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation',
   'symbols', 'workspace', 'player', 'preferences', 'editor', 'record', 'replay', 'guidance', 'return', 'teacher-return', 'library', 'drafts', 'discussion', 'planning', 'operations', 'agent-stream', 'spans', 'watch', 'agent-flow',
-  'trace-reader', 'trace-samples', 'trace-view'];
+  'trace-reader', 'trace-samples', 'trace-view', 'figure-question'];
 const assets = new Map([
   ['/', 'platform/index.html'], ['/trace.html', 'platform/trace.html'], ['/trace.css', 'platform/trace.css'],
   ['/app.css', 'platform/app.css'], ['/studio.css', 'platform/studio.css'], ['/agent.css', 'platform/agent.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],
   ...['html', 'css', 'js'].map(ext => ['/check.' + ext, '../../tests/cross-user/check.' + ext]),
   ...scripts.map(name => ['/' + name + '.js', 'platform/' + name + '.js']),
   ['/proactive.js', 'proactive.js'], ['/classroom-ui.js', 'classroom-ui.js'],
-  ['/guardrails.js', '../core_engine/learning_agent/guardrails.js']
+  ['/figure.js', '../core_engine/learning_agent/figure.js'], ['/guardrails.js', '../core_engine/learning_agent/guardrails.js']
 ]);
 const types = { webp: 'image/webp', css: 'text/css', html: 'text/html', js: 'text/javascript', svg: 'image/svg+xml' };
 const local = new Set(['127.0.0.1', '::ffff:127.0.0.1', '::1']);
@@ -123,9 +124,9 @@ async function api(req, res, route, options) {
   send(res, 200, result);
 }
 
-function readiness(res, store) {
+async function readiness(res, store) {
   try {
-    const key = store.get("SELECT value FROM settings WHERE id='check'");
+    const key = await store.get("SELECT value FROM settings WHERE id='check'");
     const ready = key?.value === store.digest('check', 'v1');
     send(res, ready ? 200 : 503, { ready });
   } catch {
@@ -156,13 +157,13 @@ async function dispatch(req, res, options) {
   return file(res, resource);
 }
 
-function clean(store, now) {
-  expireWatches(store, now);
-  store.run('DELETE FROM sessions WHERE expires<=? OR seen<=?', now, now - idleLimit);
-  store.run('DELETE FROM limits WHERE expires<=?', now);
-  store.run('DELETE FROM codes WHERE expires<=?', now);
-  store.run('DELETE FROM agent_traces WHERE created<=?', now - 30 * day);
-  store.run('DELETE FROM lesson_plans WHERE created<=?', now - 30 * day);
+async function clean(store, now) {
+  await expireWatches(store, now);
+  await store.run('DELETE FROM sessions WHERE expires<=? OR seen<=?', now, now - idleLimit);
+  await store.run('DELETE FROM limits WHERE expires<=?', now);
+  await store.run('DELETE FROM codes WHERE expires<=?', now);
+  await store.run('DELETE FROM agent_traces WHERE created<=?', now - 30 * day);
+  await store.run('DELETE FROM lesson_plans WHERE created<=?', now - 30 * day);
 }
 
 function verifyAddress(base, origin) {
@@ -191,7 +192,7 @@ export function createPlatformServer({ store, infer, clock = Date.now, base = ''
   });
   server.on('listening', () => {
     startWorker(server, invoke);
-    const interval = setInterval(() => clean(store, clock()), 300_000).unref();
+    const interval = setInterval(() => clean(store, clock()).catch(error => console.error('classroom-cleanup', error.name)), 300_000).unref();
     server.once('close', () => clearInterval(interval));
   });
   return server;
@@ -223,6 +224,12 @@ function validateConfig(env, origin, keyFile, port, daily) {
   if (!Number.isSafeInteger(daily) || daily < 0) throw new Error('推理上限无效。');
 }
 
+function pgSettings(file, master) {
+  if (file !== undefined && !file?.trim()) throw new Error('数据库配置文件路径为空。');
+  if (file && !master) throw new Error('PostgreSQL 需要显式提供主密钥文件。');
+  return file;
+}
+
 export function configuration(env) {
   const origin = env.PROMAIC_ORIGIN || '';
   const base = env.PROMAIC_PATH || '';
@@ -231,18 +238,19 @@ export function configuration(env) {
   const port = Number(env.PORT ?? 3000);
   const keyFile = env.PROMAIC_MASTER_FILE;
   validateConfig(env, origin, keyFile, port, daily);
-  return { directory, keyFile, base, origin, port, daily };
+  const pgFile = pgSettings(env.PROMAIC_PG_FILE, keyFile);
+  return { directory, keyFile, pgFile, base, origin, port, daily };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const config = configuration(process.env);
-  const store = openPlatform(config.directory, config.keyFile);
+  const store = await openConfigured(config);
   const infer = createInference(process.env.PROMAIC_MODEL_FILE);
   const server = createPlatformServer({ ...config, infer, store });
-  server.once('close', store.close);
+  server.once('close', () => { void store.close(); });
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());
   server.listen(config.port, '127.0.0.1', () => {
     const url = config.origin || 'http://127.0.0.1:' + config.port;
-    console.log('知点已启动 ' + url + config.base + '/');
+    console.log('知点已启动 ' + url + config.base + '/ · ' + store.kind);
   });
 }

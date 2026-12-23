@@ -1,3 +1,4 @@
+import { figureControls } from './figure-question.js';
 import { glyph } from './symbols.js';
 import { graph } from './graph.js';
 import { api, box, button, by, check, details, download, form, groupCode, h, input, label, p, showDialog, submit, title } from './ui.js';
@@ -75,7 +76,14 @@ export function landing(app) {
       button(names[key], () => tab(key), key === name ? 'active' : 'quiet', { 'aria-pressed': String(key === name) })));
     const heading = { login: '进入微积分课堂', student: '创建学生账号', teacher: '创建教师账号', recover: '重设密码' };
     const intro = { login: '知点对照你的预测和作答，发现疑点时先问你。', student: '加入老师的班级，或从自主学习开始。', teacher: '凭一次性开班码注册，创建和管理班级。', recover: '输入账号和注册时保存的恢复码。' };
-    surface.replaceChildren(title(heading[name], 1), p(intro[name], 'access-description'), tabs, accessForm(app, name, tab));
+    const jump = name === 'login' && button('先看看函数图 ↓', () => {
+      document.querySelector('.entry-lesson').scrollIntoView({ block: 'start' });
+      document.querySelector('.entry-lesson input').focus({ preventScroll: true });
+    }, 'plain jump-figure');
+    surface.replaceChildren(title(heading[name], 1), p(intro[name], 'access-description'),
+      h('p', { id: 'entry-connection', class: 'notice', role: 'status', hidden: navigator.onLine }, '网络已断开，图下提问仍可用。登录前请恢复网络。'),
+      tabs, accessForm(app, name, tab),
+      ...[jump].filter(Boolean));
   }
   tab('login');
   return box('landing', surface, introduction());
@@ -89,46 +97,13 @@ export function welcomeLinks() {
   return h('nav', { class: 'entry-links', 'aria-label': '了解知点' }, guide, film);
 }
 
-function exploreLimit(plot, readout, caption) {
-  const left = h('b', {}, '1.99'), right = h('b', {}, '2.01');
-  const l = h('small', {}, 'x = 0.99'), r = h('small', {}, 'x = 1.01');
-  const cell = (name, data) => box('reading-cell', name, data);
-  function closer() {
-    const fine = left.textContent === '1.99';
-    const places = fine ? 3 : 2;
-    const step = 10 ** -places;
-    l.textContent = 'x = ' + (1 - step).toFixed(places);
-    r.textContent = 'x = ' + (1 + step).toFixed(places);
-    left.textContent = (2 - step).toFixed(places);
-    right.textContent = (2 + step).toFixed(places);
-    zoom.textContent = fine ? '回到原来的间隔' : '再靠近一点呢？';
-    caption.textContent = '两侧按 x + 1 计算，得到 ' + left.textContent + ' 和 ' + right.textContent + '。中间的点值仍是 ' + readout.textContent + '。';
-  }
-  const zoom = button('再靠近一点呢？', closer, 'plain');
-  const why = button('为什么极限不变？', () => {
-    const value = plot.querySelector('input').value;
-    caption.textContent = 'f(1) 现在是 ' + value + '。只要 x 还没到 1，左右两边都用 x + 1。x 越接近 1，函数值就越接近 2。';
-  }, 'plain');
-  return [box('entry-readings', cell(l, left), cell(h('small', {}, 'x = 1'), readout), cell(r, right)),
-    box('row figure-actions', zoom, why)];
-}
-
 function introduction() {
-  const readout = h('b', {}, '4');
-  const caption = h('p', { class: 'live-caption', 'aria-live': 'polite' }, '试着上下拖动橙色点，留意它左右的读数。');
   const plot = graph('value', { brief: true, className: 'welcome-plot' });
-  const slider = plot.querySelector('input');
-  slider.addEventListener('input', () => {
-    readout.textContent = slider.value;
-    caption.textContent = slider.value === '2' ? '这个位置上，点值恰好和两侧趋近的高度相同。'
-      : '点值现在是 ' + slider.value + '。左右两列没有变，两侧仍趋近 2。';
-  });
   return h('section', { class: 'entry-lesson', 'aria-label': '函数值与极限互动图' },
     box('aside-heading', h('span', {}, '微积分'), h('i'), '函数值与极限'),
     title('只改一个点，极限会变吗？'),
     box('entry-demo', box('row apart', h('span', { class: 'equation' }, 'f(x) = x + 1　 (x ≠ 1)'), h('small', {}, '从两侧靠近 1')),
-      plot, exploreLimit(plot, readout, caption)),
-    box('row entry-caption', glyph('sparkle', 20), caption));
+      plot, figureControls(plot)));
 }
 
 function recoveryPanel(key, handle) {

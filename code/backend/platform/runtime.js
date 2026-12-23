@@ -41,11 +41,11 @@ export function circuitBreaker(clock, threshold = 3, recovery = 30_000) {
   return { enter };
 }
 
-function reserve(store, user, room, daily, now) {
-  store.tx(() => {
-    consume(store, 'model-per-minute/' + user.id, 6, 60_000, now);
-    consume(store, 'model/' + (room ? 'class/' : 'personal/') + user.id, room ? 36 : 6, day, now);
-    consume(store, 'all-inference', daily, day, now);
+async function reserve(store, user, room, daily, now) {
+  await store.tx(async () => {
+    await consume(store, 'model-per-minute/' + user.id, 6, 60_000, now);
+    await consume(store, 'model/' + (room ? 'class/' : 'personal/') + user.id, room ? 36 : 6, day, now);
+    await consume(store, 'all-inference', daily, day, now);
   });
 }
 
@@ -64,7 +64,7 @@ async function invokeModel(runtime, request, signal) {
     signal?.throwIfAborted();
     finish = gate.enter();
     if (infer.available && !infer.available()) throw new Error('capacity');
-    reserveCall();
+    await reserveCall();
     entry.attempted = true;
     const result = await infer(request, signal, info => Object.assign(entry, info));
     entry.model = result.model;

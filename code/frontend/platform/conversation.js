@@ -62,7 +62,7 @@ function controls(run, act, prompt, edit) {
   ], button('清空对话', () => eraseDialog(act, 'all'), 'quiet'));
 }
 
-function enterToSend(e) {
+export function enterToSend(e) {
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
   e.preventDefault();
   e.target.form.requestSubmit(e.target.form.querySelector('[type=submit]'));

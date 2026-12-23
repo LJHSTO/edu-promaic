@@ -78,8 +78,8 @@
         </div>
         <div class="layer">
           <div><small>05　数据与恢复</small><h2>教师离线后继续备课</h2></div>
-          <p>作答和到期任务一起提交。后台领取 45 秒租约，进程中断后可以重新领取。写入时复查授权并按任务去重。教师确认只写草稿，发布另行操作。</p>
-          <code>SQLite WAL · Outbox · systemd</code>
+          <p>公网课堂使用连接池。作答、唯一回执和到期任务在同一连接提交。后台跳过已锁行，领取 45 秒租约。保存前复查授权与租约。教师确认只写草稿，发布另行操作。</p>
+          <code>PostgreSQL 16 · pg · Outbox</code>
         </div>
       </div>
     </section>
@@ -87,7 +87,7 @@
   </main>
   <footer class="wrap">
     <span>知点 Edu ProMAIC　·　微积分翻转课堂</span>
-    <div><a href="https://github.com/LJHSTO/edu-promaic/blob/codex/flipped-classroom-mvp/docs/software/architecture.md" target="_blank" rel="noreferrer">技术文档 ↗</a>
+    <div><a href="https://github.com/LJHSTO/edu-promaic/blob/main/docs/software/architecture.md" target="_blank" rel="noreferrer">技术文档 ↗</a>
     <a href="https://github.com/LJHSTO/edu-promaic/blob/7e8d616c1d8fc63155ea63f9e626d19b437f5127/docs/software/media/engineering/runtime-85db29d.json" target="_blank" rel="noreferrer">联调原始记录 ↗</a></div>
   </footer>
 </body>

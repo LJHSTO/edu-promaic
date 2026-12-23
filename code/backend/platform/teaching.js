@@ -14,9 +14,9 @@ import { requireThat } from './store.js';
 
 export const commentInput = z.strictObject({ run: id, text: z.string().trim().min(1).max(240) });
 
-function roster(store, room, lesson) {
-  const members = store.all('SELECT a.id,a.profile FROM accounts a JOIN members m ON a.id=m.user WHERE m.room=? ORDER BY m.joined', room);
-  const runs = store.all('SELECT r.user,r.id,r.summary,r.updated,c.record FROM runs r LEFT JOIN return_checks c ON c.run=r.id WHERE r.room=? AND r.lesson=? ORDER BY r.round ASC', room, lesson);
+async function roster(store, room, lesson) {
+  const members = await store.all('SELECT a.id,a.profile FROM accounts a JOIN members m ON a.id=m."user" WHERE m.room=? ORDER BY m.joined', room);
+  const runs = await store.all('SELECT r."user",r.id,r.summary,r.updated,c.record FROM runs r LEFT JOIN return_checks c ON c.run=r.id WHERE r.room=? AND r.lesson=? ORDER BY r.round ASC', room, lesson);
   const groups = new Map();
   for (const row of runs) {
     if (!groups.has(row.user)) groups.set(row.user, []);
@@ -47,32 +47,32 @@ function counts(rows) {
   };
 }
 
-export function classOverview(store, teacher, { room, lesson }) {
-  ownedRoom(store, teacher, room);
-  const rows = roster(store, room, lesson);
+export async function classOverview(store, teacher, { room, lesson }) {
+  await ownedRoom(store, teacher, room);
+  const rows = await roster(store, room, lesson);
   const unit = lessonById(lesson);
   const { board, totals, basis } = planDiscussion(unit, rows);
   return { rows, aggregate: { ...counts(rows), returns: totals }, board, basis, patterns: unit.patterns, prompt: unit.discussion };
 }
 
-export function inviteToCheck(store, teacher, data, now) {
-  return store.tx(() => {
-    const { rows } = classOverview(store, teacher, data);
+export async function inviteToCheck(store, teacher, data, now) {
+  return store.tx(async () => {
+    const { rows } = await classOverview(store, teacher, data);
     if (data.preview) return releaseChecks(store, data, rows, now);
     return prepareRelease(store, data, rows, now);
-  });
+  }, ['lesson/' + data.room + '/' + data.lesson]);
 }
 
-function authorizedRecord(store, user, run) {
+async function authorizedRecord(store, user, run) {
   requireRole(user, 'teacher');
-  const row = store.get('SELECT r.detail,a.id,a.profile FROM runs r JOIN rooms s ON s.id=r.room JOIN accounts a ON a.id=r.user WHERE r.id=? AND s.owner=?',
+  const row = await store.get('SELECT r.detail,a.id,a.profile FROM runs r JOIN rooms s ON s.id=r.room JOIN accounts a ON a.id=r."user" WHERE r.id=? AND s.owner=?',
     run, user.id);
   requireThat(row, '找不到本班的学习记录。', 404);
   return { run: store.open('run:' + run, row.detail), handle: store.open('account:' + row.id, row.profile).handle };
 }
 
-export function reviewStudent(store, teacher, data, now) {
-  const { run, handle } = authorizedRecord(store, teacher, data.run);
+export async function reviewStudent(store, teacher, data, now) {
+  const { run, handle } = await authorizedRecord(store, teacher, data.run);
   const unit = courseFor(run);
   const log = timeline(run).map(event => {
     const question = unit.questions[event.task];
@@ -81,36 +81,36 @@ export function reviewStudent(store, teacher, data, now) {
     }
     return event;
   });
-  const note = store.get('SELECT content FROM annotations WHERE run=?', run.id);
+  const note = await store.get('SELECT content FROM annotations WHERE run=?', run.id);
   const comment = note ? store.open('comment:' + run.id, note.content).text : '';
-  store.audit('teacher-view', run.id, now);
-  const check = checkView(store, summaryOf(run));
+  await store.audit('teacher-view', run.id, now);
+  const check = await checkView(store, summaryOf(run));
   const followUp = check?.stage === 'done' ? check : undefined;
   return { handle, log, comment, followUp, lesson: unit.id, instrument: unit.instrument, pages: courseware(unit.id),
     title: unit.title, patterns: unit.patterns, revision: run.edition?.revision ?? 0 };
 }
 
-export function annotate(store, user, data, now) {
-  const { run } = authorizedRecord(store, user, data.run);
+export async function annotate(store, user, data, now) {
+  const { run } = await authorizedRecord(store, user, data.run);
   const text = maskContacts(data.text);
   requireThat(!/https?:\/\/|[<>]/iu.test(text), '请用普通文字给出反馈。');
   const value = store.seal('comment:' + run.id, { text });
-  store.run('INSERT OR REPLACE INTO annotations VALUES(?,?,?)', run.id, value, now);
-  store.audit('teacher-feedback', run.id, now);
+  await store.run('INSERT INTO annotations VALUES(?,?,?) ON CONFLICT(run) DO UPDATE SET content=excluded.content,updated=excluded.updated', run.id, value, now);
+  await store.audit('teacher-feedback', run.id, now);
   return { text, updated: now };
 }
 
 export async function discussion(ctx, data) {
   const { user, store, inference } = ctx;
-  const { aggregate, patterns } = classOverview(store, user, data);
+  const { aggregate, patterns } = await classOverview(store, user, data);
   const suggestion = await teacherSuggestion(lessonById(data.lesson), { ...aggregate, patterns }, inference(user, data.room));
-  store.audit('teacher-plan', data.room, ctx.now);
+  await store.audit('teacher-plan', data.room, ctx.now);
   return suggestion;
 }
 
-export function gradebook(store, user, data, now) {
-  const { rows } = classOverview(store, user, data);
-  store.audit('class-export', data.room, now);
+export async function gradebook(store, user, data, now) {
+  const { rows } = await classOverview(store, user, data);
+  await store.audit('class-export', data.room, now);
   const heading = ['账号', '已开始', '首轮练习误选', '首轮主动介入', '首轮使用帮助', '首轮独立题', '复习轮数', '最近一次独立题', '回访结论', '回访理由'];
   const check = (row, key) => row?.check?.result ? (row.check.result[key] ? '正确' : '需核对') : '未完成';
   const outcome = item => item?.result ? (item.result.firstPass ? '通过' : '未通过') : '未提交';

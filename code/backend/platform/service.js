@@ -17,34 +17,42 @@ import * as library from './library.js';
 const noArgs = z.strictObject({});
 const publicRoutes = new Set(['/register', '/login', '/recover', '/state']);
 
-function updateSettings({ store, user, now }, values) {
-  store.tx(() => {
-    accounts.saveProfile(store, { ...user, ...values });
+async function updateSettings({ store, user, now }, values) {
+  await store.tx(async () => {
+    await accounts.saveProfile(store, { ...user, ...values });
     if (!values.allowInference && user.role === 'teacher') {
-      store.run('DELETE FROM lesson_watches WHERE online=1 AND room IN (SELECT id FROM rooms WHERE owner=?)', user.id);
+      await store.run('DELETE FROM lesson_watches WHERE online=1 AND room IN (SELECT id FROM rooms WHERE owner=?)', user.id);
     }
-    store.audit('settings', user.id, now);
-  });
+    await store.audit('settings', user.id, now);
+  }, ['account/' + user.id]);
   return { saved: true };
 }
 
-function state({ store, user, now, connected }) {
+async function state({ store, user, now, connected }) {
   if (!user) return { user: null, connected };
-  const groups = rooms.myRooms(store, user);
-  const plan = user.role === 'student' ? study.studyDashboard(store, user, groups, now) : null;
+  const groups = await rooms.myRooms(store, user);
+  const plan = user.role === 'student' ? await study.studyDashboard(store, user, groups, now) : null;
   const { id, ...profile } = user;
-  const devices = store.get('SELECT count(*) n FROM sessions WHERE user=? AND seen>? AND expires>?', id, now - accounts.idleLimit, now).n;
+  const devices = (await store.get('SELECT count(*) n FROM sessions WHERE "user"=? AND seen>? AND expires>?', id, now - accounts.idleLimit, now)).n;
   return { user: profile, connected, catalog, rooms: groups, plan, devices, now };
 }
 
-function preview({ store, user, now }, data) {
+async function preview({ store, user, now }, data) {
   accounts.requireRole(user, 'teacher');
-  store.audit('teacher-preview', user.id, now);
+  await store.audit('teacher-preview', user.id, now);
   return previewStrategy(data);
 }
 
 function handler(fn) {
   return ({ store, user, now }, data) => fn(store, user, data, now);
+}
+
+function atomic(fn) {
+  return (ctx, data) => {
+    const keys = ['account/' + ctx.user.id];
+    if (data.room && data.lesson) keys.push('lesson/' + data.room + '/' + data.lesson);
+    return ctx.store.tx(() => fn(ctx, data), keys);
+  };
 }
 
 const routes = new Map([
@@ -54,12 +62,12 @@ const routes = new Map([
   ['/login', [accounts.login, (ctx, data) => accounts.signIn(ctx.store, data, ctx.now)]],
   ['/password', [accounts.change, handler(accounts.changePassword)]],
   ['/logout', [z.strictObject({ all: z.boolean().default(false) }),
-    (ctx, data) => accounts.signOut(ctx.store, ctx.user, ctx.token, data.all, ctx.now)]],
+    atomic((ctx, data) => accounts.signOut(ctx.store, ctx.user, ctx.token, data.all, ctx.now))]],
   ['/settings', [accounts.preferences, updateSettings]],
-  ['/rooms/create', [rooms.newRoom, handler(rooms.createRoom)]],
+  ['/rooms/create', [rooms.newRoom, atomic(handler(rooms.createRoom))]],
   ['/rooms/join', [rooms.enrollment, handler(rooms.joinRoom)]],
-  ['/rooms/invite', [rooms.roomInvite, handler(rooms.changeInvite)]],
-  ['/rooms/assign', [rooms.assignment, handler(rooms.setAssignment)]],
+  ['/rooms/invite', [rooms.roomInvite, atomic(handler(rooms.changeInvite))]],
+  ['/rooms/assign', [rooms.assignment, atomic(handler(rooms.setAssignment))]],
   ['/library', [library.collection, handler(library.listLibrary)]],
   ['/library/pin', [library.bookmark, handler(library.updatePin)]],
   ['/study/return', [checks.studentCheck, handler(checks.submitCheck)]],
@@ -83,7 +91,7 @@ const routes = new Map([
   ['/teacher/overview', [rooms.selectTask, handler(planning.overview)]],
   ['/teacher/preview', [inputSchema, preview]],
   ['/teacher/review', [study.byRun, handler(teaching.reviewStudent)]],
-  ['/teacher/comment', [teaching.commentInput, handler(teaching.annotate)]],
+  ['/teacher/comment', [teaching.commentInput, atomic(handler(teaching.annotate))]],
   ['/teacher/discussion', [rooms.selectTask, teaching.discussion]],
   ['/teacher/export', [rooms.selectTask, handler(teaching.gradebook)]]
 ]);
@@ -114,12 +122,12 @@ function parse(path, data) {
   return { run, input: parsed.data };
 }
 
-function limit(ctx, path) {
+async function limit(ctx, path) {
   const { store, now, user } = ctx;
-  if (path === '/register') consume(store, 'registrations', 100, 10 * 60_000, now);
+  if (path === '/register') await consume(store, 'registrations', 100, 10 * 60_000, now);
   if (path === '/state' && !user) return;
   const scope = user ? 'user/' + user.id : 'signin-all';
-  consume(store, scope, user ? 180 : 300, 60_000, now);
+  await consume(store, scope, user ? 180 : 300, 60_000, now);
 }
 
 function cancel({ locks, user }, { run, eventId }) {
@@ -149,10 +157,10 @@ export function createService({ store, infer, clock = Date.now, daily = 600 }) {
   const locks = new Map();
   async function invoke(path, data, token, signal, { requestId, progress } = {}) {
     const current = () => accounts.sessionAccount(store, token, clock());
-    const user = current();
+    const user = await current();
     requireThat(user || publicRoutes.has(path), '登录已过期，请重新登录。', 401);
     const ctx = { requestId, progress, locks, user, current, inference, store, token, clock, now: clock(), signal, connected: Boolean(infer) };
-    limit(ctx, path);
+    await limit(ctx, path);
     const { run, input } = parse(path, data);
     if (path !== '/study/submit') return run(ctx, input);
     return locked(run, ctx, input);

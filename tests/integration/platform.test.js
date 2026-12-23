@@ -33,7 +33,7 @@ function setup(t, options = {}) {
     const request = (action, body = {}) => send('/' + action, body, result.token);
     return Object.assign(request, result);
   };
-  const instructor = (name = 'tutor01') => add(name, 'teacher', issueCodes(store, 1, now)[0]);
+  const instructor = async (name = 'tutor01') => add(name, 'teacher', (await issueCodes(store, 1, now))[0]);
   return { store, send, add, instructor, advance: dt => { now += dt; } };
 }
 
@@ -58,7 +58,7 @@ async function course(t, options) {
 
 test('IT-P01 教师码失效、一次性使用和注册回滚，班级码轮换，学生可后加入且不会重复入班', async t => {
   const { store, send, add, advance } = setup(t);
-  const [first, second, expired] = issueCodes(store, 3, clockStart);
+  const [first, second, expired] = await issueCodes(store, 3, clockStart);
   const teacher = await add('teacher', 'teacher', first);
   await denied(add('newer', 'teacher', first), 403);
   await denied(add('teacher', 'teacher', second), 409);
@@ -79,7 +79,7 @@ test('IT-P01 教师码失效、一次性使用和注册回滚，班级码轮换�
   advance(day * 30);
   await denied(add('test-expiry', 'teacher', expired), 403);
   assert.equal((await send('/state', {}, teacher.token)).user, null);
-  assert.equal(store.verify(), true);
+  assert.equal(await store.verify(), true);
 });
 
 test('IT-P02 恢复码一次有效，改密、全端退出和空闲失效，错误登录有上限', async t => {
@@ -91,12 +91,12 @@ test('IT-P02 恢复码一次有效，改密、全端退出和空闲失效，错�
   await denied(student('password', { current: 'wrong', password }), 403);
   const next = await student('password', { current: password, password: randomUUID() });
   await denied(student('study/read', { run: randomUUID() }), 401);
-  assert.equal(sessionAccount(store, second.token, clockStart), null);
+  assert.equal(await sessionAccount(store, second.token, clockStart), null);
   await denied(send('/recover', { ...credentials, recovery: student.recovery }), 401);
   const fresh = await send('/recover', { ...credentials, recovery: next.recovery });
   await denied(send('/recover', { ...credentials, recovery: next.recovery }), 401);
   await send('/logout', { all: true }, fresh.token);
-  assert.equal(sessionAccount(store, fresh.token, clockStart), null);
+  assert.equal(await sessionAccount(store, fresh.token, clockStart), null);
   const last = await send('/login', credentials);
   advance(idleLimit);
   assert.equal((await send('/state', {}, last.token)).user, null);
@@ -119,7 +119,7 @@ test('IT-P03 班级、个人任务和角色分离，禁止查看其他班级学�
   await denied(teacher('teacher/review', { run: personal.summary.id }), 404);
   await denied(student('teacher/preview', { prediction: 'point', choices: ['a'] }), 403);
   assert.equal((await teacher('teacher/preview', { prediction: 'point', choices: ['a'] })).attempts[0].outcome, 'invited');
-  assert.equal(store.get('SELECT count(*) n FROM runs').n, 2);
+  assert.equal((await store.get('SELECT count(*) n FROM runs')).n, 2);
 });
 
 test('IT-P04 幂等提交、陈旧版本、禁止提前看答案、独立题禁用求助、首轮复习分账', async t => {
@@ -221,9 +221,9 @@ test('IT-P07 重启时恢复加密账号、学生会话和笔记，错误密钥�
   const reopened = openPlatform(dir);
   const result = await createService({ store: reopened })('/study/read', { run: summary.id }, token);
   assert.equal(result.note, secret);
-  assert.equal(reopened.verify(), true);
-  reopened.run("UPDATE audit SET action='change' WHERE seq=1");
-  assert.equal(reopened.verify(), false);
+  assert.equal(await reopened.verify(), true);
+  await reopened.run("UPDATE audit SET action='change' WHERE seq=1");
+  assert.equal(await reopened.verify(), false);
   reopened.close();
 });
 
@@ -554,7 +554,7 @@ test('IT-R01 预览与布置核对教师、名单和进度，回访各步可接�
   await denied(student('study/start', { ...data, reviewOf: run }), 409);
   await denied(student('study/return', { ...start, action: 'later' }), 409);
   await denied(student('study/return', returnStep(run, 'why', 2, 0)), 409);
-  const secret = store.open('check:' + run, store.get('SELECT record FROM return_checks WHERE run=?', run).record);
+  const secret = store.open('check:' + run, (await store.get('SELECT record FROM return_checks WHERE run=?', run)).record);
   const step = returnStep(run, 'answer', 2, secret.task.answer.key);
   const second = await student('study/return', step);
   assert.deepEqual(await student('study/return', step), second);
@@ -576,7 +576,7 @@ test('IT-R01 预览与布置核对教师、名单和进度，回访各步可接�
   assert.deepEqual((await teacher('teacher/export', data)).rows[0].slice(-2), ['正确', '需核对']);
   assert.deepEqual((await teacher('teacher/review', { run })).followUp, done);
   await denied(outsider('teacher/review', { run }), 404);
-  assert.equal(store.verify(), true);
+  assert.equal(await store.verify(), true);
 });
 
 test('IT-R02 暂缓、自学删除、旧轮次和任务截止不会产生额外布置或越权访问', async t => {
@@ -606,9 +606,9 @@ test('IT-R02 暂缓、自学删除、旧轮次和任务截止不会产生额外�
     summary = (await again('study/submit', request)).summary;
   }
   await again('study/return', returnStep(summary.id, 'start', 0));
-  assert.equal(store.get('SELECT COUNT(*) n FROM return_checks').n, 2);
+  assert.equal((await store.get('SELECT COUNT(*) n FROM return_checks')).n, 2);
   await again('study/personal/delete', { lesson: 'values', latest: summary.id });
-  assert.equal(store.get('SELECT COUNT(*) n FROM return_checks').n, 1);
+  assert.equal((await store.get('SELECT COUNT(*) n FROM return_checks')).n, 1);
 });
 
 async function nextDayLogin(store, handle = 'learner') {
@@ -675,4 +675,16 @@ test('IT-P20 站点额度为零时，首次提问直接使用课包，指定取�
   for (const choice of [1, 1, 0]) await answer(choice);
   await denied(act('ask', { text }), 403);
   assert.equal(calls, 0);
+});
+
+test('IT-P21 八人同时注册和登录，各自取回自己的账号与会话', async t => {
+  const { send } = setup(t);
+  const users = Array.from({ length: 8 }, (_, i) => ({ handle: 'arrival_' + i, password: randomUUID() }));
+  const joined = await Promise.all(users.map(person => send('/register', { ...person, code: '', role: 'student' })));
+  const signedIn = await Promise.all(users.map(person => send('/login', person)));
+  const tokens = [...joined, ...signedIn].map(item => item.token);
+  assert.equal(new Set(tokens).size, 16);
+  const results = await Promise.all(tokens.map(token => send('/state', {}, token)));
+  assert.deepEqual(results.map(r => r.user.handle), [...users, ...users].map(r => r.handle));
+  assert.ok(results.every(r => r.devices === 2));
 });

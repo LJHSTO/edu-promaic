@@ -55,7 +55,7 @@ async function classroom(t, options = {}) {
   const password = randomUUID();
   async function register(handle, studentCode) {
     const role = studentCode ? 'student' : 'teacher';
-    const code = studentCode ?? issueCodes(store, 1, clock())[0];
+    const code = studentCode ?? (await issueCodes(store, 1, clock()))[0];
     const { token } = await invoke('/register', { handle, role, password, code, allowInference: true });
     const api = (path, input = {}) => invoke(path, input, token);
     return Object.assign(api, { token });
@@ -113,7 +113,7 @@ test('IT-A01 三轮原生工具调用逐次读取上轮结果，提案不发给�
   assert.equal(approved.draft.question, latest.plan.question);
   assert.equal(approved.published.revision, 0);
   assert.equal((await teacher(review, decision(input))).latest.status, 'approved');
-  assert.equal(store.get("SELECT COUNT(*) n FROM audit WHERE action='lesson-save'").n, 1);
+  assert.equal((await store.get("SELECT COUNT(*) n FROM audit WHERE action='lesson-save'")).n, 1);
   await denied(teacher(review, decision(input, 'discard')), 409);
   await denied(teacher(review, decision(input, 'publish')), 400);
   const { version } = await teacher('/teacher/editor', task);
@@ -122,7 +122,7 @@ test('IT-A01 三轮原生工具调用逐次读取上轮结果，提案不发给�
   assert.equal((await student('/study/read', { run })).edition.revision, 0);
   const next = await register('new_student', code);
   assert.equal((await next('/study/start', task)).edition.question, question);
-  assert.ok(store.verify());
+  assert.ok(await store.verify());
 });
 
 test('IT-A02 只允许本班教师备课、看记录和决定，过期提案与跨窗口改动不能覆盖手工草稿', async t => {
@@ -223,7 +223,7 @@ test('IT-A05 加密提案跨进程恢复，审批后不从运行记录返回模�
   const { teacher, task, login } = await classroom(t, { store });
   const input = dataOf(task);
   const { latest } = await teacher(generate, input);
-  const payload = store.get('SELECT payload FROM lesson_plans').payload;
+  const payload = (await store.get('SELECT payload FROM lesson_plans')).payload;
   assert.ok(!payload.includes(latest.plan.question));
   const token = await login();
   const reopened = open();
@@ -233,7 +233,7 @@ test('IT-A05 加密提案跨进程恢复，审批后不从运行记录返回模�
   const result = await api(operations, task, token);
   assert.equal(result.rows[0].status, 'approved');
   assert.equal(JSON.stringify(result).includes(latest.plan.question), false);
-  reopened.run('UPDATE lesson_plans SET created=?', Date.now() - 31 * day);
+  await reopened.run('UPDATE lesson_plans SET created=?', Date.now() - 31 * day);
   assert.equal((await api(operations, task, token)).summary.total, 0);
 });
 
@@ -253,7 +253,7 @@ test('IT-A06 服务商短时中断触发熔断，课程活动可用，恢复窗�
   const { act } = await study(student, { room: null, lesson: task.lesson });
   const turn = await act('ask', { text: '帮我列张数表' });
   assert.equal(turn.messages.at(-1).fallback, 'circuit');
-  assert.equal(store.get('SELECT count(*) n FROM agent_traces').n, 0);
+  assert.equal((await store.get('SELECT count(*) n FROM agent_traces')).n, 0);
   online = true;
   advance(31_000);
   assert.equal((await teacher(generate, dataOf(task))).latest.plan.model, 'fixture');
@@ -301,7 +301,7 @@ test('IT-A07 SSE 在首轮推理结束前传出节点事件，只有本人的同
   assert.equal((await stopped.json()).cancelled, true);
   assert.equal(events[0].name, 'read_class');
   assert.equal((await teacher(overview, task)).latest, null);
-  assert.equal(store.get("SELECT count(*) n FROM audit WHERE action='plan-proposed'").n, 0);
+  assert.equal((await store.get("SELECT count(*) n FROM audit WHERE action='plan-proposed'")).n, 0);
 });
 
 test('IT-A08 原生工具 HTTP 契约固定可用操作，校验调用编号与参数，未授权的工具、并发多调均被拒绝', async t => {
@@ -359,7 +359,7 @@ test('IT-A09 观察按人去重，只统计启用后的本课首轮误选，重�
   await existing.choose(1);
   await existing.choose(1);
   assert.equal((await teacher(watchState, task)).watch.count, 1);
-  assert.equal(store.get('SELECT count(*) n FROM plan_outbox').n, 0);
+  assert.equal((await store.get('SELECT count(*) n FROM plan_outbox')).n, 0);
   await firstError(second, task);
   assert.equal((await teacher(watchState, task)).watch.status, 'queued');
   await teacher('/logout', { all: true });
@@ -370,16 +370,16 @@ test('IT-A09 观察按人去重，只统计启用后的本课首轮误选，重�
   assert.deepEqual(await Promise.all([a.drain(), b.drain()]), [true, false]);
   assert.equal(infer.seen.length, 0);
   assert.equal(await a.drain(), false);
-  assert.equal(reopened.get('SELECT count(*) n FROM lesson_plans').n, 1);
-  assert.equal(reopened.get('SELECT count(*) n FROM watch_evidence').n, 0);
-  assert.equal(reopened.get('SELECT count(*) n FROM lesson_watches').n, 0);
-  const record = reopened.get('SELECT * FROM lesson_plans');
+  assert.equal((await reopened.get('SELECT count(*) n FROM lesson_plans')).n, 1);
+  assert.equal((await reopened.get('SELECT count(*) n FROM watch_evidence')).n, 0);
+  assert.equal((await reopened.get('SELECT count(*) n FROM lesson_watches')).n, 0);
+  const record = await reopened.get('SELECT * FROM lesson_plans');
   const data = reopened.open('plan:' + record.id, record.payload);
   assert.equal(data.trigger.count, 2);
   assert.equal(data.trigger.focus, 'point');
   assert.equal(data.status, 'pending');
   assert.equal(data.plan.focus, 'point');
-  assert.ok(reopened.verify());
+  assert.ok(await reopened.verify());
 });
 
 test('IT-A10 已领取的备课工作遇到撤销授权时停止，不消耗下一轮推理，也不保存过期结果', async t => {
@@ -401,7 +401,7 @@ test('IT-A10 已领取的备课工作遇到撤销授权时停止，不消耗下�
   await running;
   assert.equal(infer.seen.length, 1);
   assert.equal((await teacher(overview, task)).latest, null);
-  assert.equal(store.get('SELECT count(*) n FROM plan_outbox').n, 0);
+  assert.equal((await store.get('SELECT count(*) n FROM plan_outbox')).n, 0);
 });
 
 test('IT-A11 提交作答与通知同一事务，模拟队列写失败后重试；任务关闭、禁用在线服务和观察过期都会撤销授权', async t => {
@@ -412,8 +412,8 @@ test('IT-A11 提交作答与通知同一事务，模拟队列写失败后重试�
   await teacher(watch, arm(task, 1, true));
   store.db.exec("CREATE TRIGGER stop_queue BEFORE INSERT ON plan_outbox BEGIN SELECT RAISE(ABORT,'test-rollback'); END");
   await assert.rejects(choose(1), /test-rollback/);
-  assert.equal(store.get('SELECT count(*) n FROM watch_evidence').n, 0);
-  assert.equal(store.get('SELECT count(*) n FROM agent_traces').n, 0);
+  assert.equal((await store.get('SELECT count(*) n FROM watch_evidence')).n, 0);
+  assert.equal((await store.get('SELECT count(*) n FROM agent_traces')).n, 0);
   store.db.exec('DROP TRIGGER stop_queue');
   await choose(1);
   await teacher('/settings', { mode: 'ask', allowInference: false, memory: false, pace: 'normal', goal: 'course' });
@@ -429,8 +429,8 @@ test('IT-A11 提交作答与通知同一事务，模拟队列写失败后重试�
   await choose(1);
   advance(7 * day + 1);
   await invoke.drain();
-  assert.equal(store.get('SELECT count(*) n FROM lesson_watches').n, 0);
-  assert.equal(store.get('SELECT count(*) n FROM lesson_plans').n, 0);
+  assert.equal((await store.get('SELECT count(*) n FROM lesson_watches')).n, 0);
+  assert.equal((await store.get('SELECT count(*) n FROM lesson_plans')).n, 0);
 });
 
 test('IT-A12 租约到期可重领；观察只允许检索触发的疑点，模型不能改成另一个主题', async t => {
@@ -438,7 +438,7 @@ test('IT-A12 租约到期可重领；观察只允许检索触发的疑点，模�
   const { teacher, student, task, store, invoke, advance } = await classroom(t, { infer });
   await teacher(watch, arm(task, 1, true));
   await firstError(student, task, 2);
-  store.run('UPDATE plan_outbox SET lease=?,available=?,attempts=1', randomUUID(), Date.now() + 44_000);
+  await store.run('UPDATE plan_outbox SET lease=?,available=?,attempts=1', randomUUID(), Date.now() + 44_000);
   assert.equal(await invoke.drain(), false);
   advance(46_000);
   assert.equal(await invoke.drain(), true);
@@ -449,7 +449,7 @@ test('IT-A12 租约到期可重领；观察只允许检索触发的疑点，模�
   assert.equal(record.plan.focus, 'gap');
   assert.equal(record.plan.model, null);
   await denied(teacher(watch, arm(task)), 409);
-  assert.equal(store.get('SELECT count(*) n FROM plan_outbox').n, 0);
+  assert.equal((await store.get('SELECT count(*) n FROM plan_outbox')).n, 0);
 });
 test('IT-A13 数据库不可用时就绪探针返回 503，存活检查和静态前端不依赖外部推理', async t => {
   const store = createStore();
@@ -459,7 +459,7 @@ test('IT-A13 数据库不可用时就绪探针返回 503，存活检查和静态
   t.after(() => { server.closeAllConnections(); server.close(); store.close(); });
   const get = route => fetch('http://127.0.0.1:' + server.address().port + '/promaic/' + route);
   assert.deepEqual(await (await get('api/ready')).json(), { ready: true });
-  store.run("DELETE FROM settings WHERE id='check'");
+  await store.run("DELETE FROM settings WHERE id='check'");
   const failed = await get('api/ready');
   assert.equal(failed.status, 503);
   assert.deepEqual(await failed.json(), { ready: false });

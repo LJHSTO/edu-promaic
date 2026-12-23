@@ -17,9 +17,9 @@ export const editCourse = selectTask.extend({
 const standard = { revision: 0, compare: false, question: '', firstPage: 0 };
 const record = (room, lesson) => 'edit:' + room + ':' + lesson;
 
-export function publication(store, room, lesson) {
+export async function publication(store, room, lesson) {
   if (!room) return standard;
-  const row = store.get('SELECT content FROM studio WHERE room=? AND lesson=?', room, lesson);
+  const row = await store.get('SELECT content FROM studio WHERE room=? AND lesson=?', room, lesson);
   return row ? store.open(record(room, lesson), row.content).published : standard;
 }
 
@@ -27,10 +27,10 @@ function version(store, room, lesson, editions) {
   return store.digest('studio-revision', JSON.stringify([room, lesson, editions]));
 }
 
-export function courseEditor(store, teacher, data) {
+export async function courseEditor(store, teacher, data) {
   const { room, lesson } = data;
-  ownedRoom(store, teacher, room);
-  const row = store.get('SELECT content FROM studio WHERE room=? AND lesson=?', room, lesson);
+  await ownedRoom(store, teacher, room);
+  const row = await store.get('SELECT content FROM studio WHERE room=? AND lesson=?', room, lesson);
   const editions = row ? store.open(record(room, lesson), row.content) : { published: standard, draft: null };
   const unit = lessonById(lesson);
   return { ...editions, version: version(store, room, lesson, editions), pages: courseware(lesson), contrast: reflection(unit), solution: correctComparison(unit, 0) ? 0 : 1 };
@@ -46,9 +46,9 @@ function checkDraft(current, data) {
 }
 
 // Call inside the same transaction as a proposal decision.
-export function writeCourse(store, teacher, data, now) {
+export async function writeCourse(store, teacher, data, now) {
   const { room, lesson, compare, firstPage, question, action, revision } = data;
-  const current = courseEditor(store, teacher, data);
+  const current = await courseEditor(store, teacher, data);
   checkDraft(current, data);
   requireThat(firstPage < current.pages.length, '请选择可用的起始课件。');
   requireThat(!/[<>]|https?:/iu.test(question.normalize('NFKC')), '请用普通文字输入讨论问题。');
@@ -57,13 +57,13 @@ export function writeCourse(store, teacher, data, now) {
   const next = { compare, firstPage, question: text, revision: revision + 1, updated: now };
   const value = action === 'save' ? { published: current.published, draft: next } : { published: next, draft: null };
   if (action === 'publish') {
-    store.run('INSERT OR IGNORE INTO assignments VALUES(?,?,?,NULL,NULL)', room, lesson, now);
+    await store.run('INSERT INTO assignments VALUES(?,?,?,NULL,NULL) ON CONFLICT DO NOTHING', room, lesson, now);
   }
-  store.run('INSERT OR REPLACE INTO studio VALUES(?,?,?)', room, lesson, store.seal(record(room, lesson), value));
-  store.audit('lesson-' + action, room, now);
+  await store.run('INSERT INTO studio VALUES(?,?,?) ON CONFLICT(room,lesson) DO UPDATE SET content=excluded.content', room, lesson, store.seal(record(room, lesson), value));
+  await store.audit('lesson-' + action, room, now);
   return { ...value, version: version(store, room, lesson, value) };
 }
 
-export function saveCourse(store, teacher, data, now) {
-  return store.tx(() => writeCourse(store, teacher, data, now));
+export async function saveCourse(store, teacher, data, now) {
+  return store.tx(() => writeCourse(store, teacher, data, now), ['lesson/' + data.room + '/' + data.lesson]);
 }

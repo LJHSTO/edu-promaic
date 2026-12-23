@@ -1,0 +1,6 @@
+{
+  "host": "/run/edu-promaic-db",
+  "port": 5432,
+  "database": "promaic",
+  "user": "edu-promaic-platform"
+}

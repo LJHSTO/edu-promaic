@@ -1,0 +1,39 @@
+[Unit]
+Description=PostgreSQL 16 for Edu ProMAIC
+After=local-fs.target
+Before=edu-promaic-platform.service
+
+[Service]
+Type=notify
+User=edu-promaic-db
+DynamicUser=yes
+StateDirectory=edu-promaic-db
+StateDirectoryMode=0700
+RuntimeDirectory=edu-promaic-db
+RuntimeDirectoryMode=0755
+WorkingDirectory=/var/lib/edu-promaic-db
+Environment=LD_LIBRARY_PATH=/opt/edu-promaic-platform/database-16/usr/lib/x86_64-linux-gnu
+ExecStart=/opt/edu-promaic-platform/database-16/usr/lib/postgresql/16/bin/postgres -D /var/lib/edu-promaic-db/data -k /run/edu-promaic-db -c listen_addresses= -c max_connections=40 -c shared_buffers=64MB -c log_statement=none -c log_min_error_statement=panic -c log_parameter_max_length_on_error=0
+KillSignal=SIGINT
+KillMode=mixed
+TimeoutStopSec=90s
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

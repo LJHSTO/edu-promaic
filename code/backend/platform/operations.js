@@ -36,7 +36,7 @@ function outcome(metrics, receipt, action) {
   return { status, reason };
 }
 
-export function recordTutor(store, run, event, trace, now) {
+export async function recordTutor(store, run, event, trace, now) {
   if (!run.room) return;
   const metrics = trace.snapshot();
   if (!event.receipt && !metrics.status && !dispositions[event.action]) return;
@@ -49,7 +49,7 @@ export function recordTutor(store, run, event, trace, now) {
   };
   const id = metrics.requestId;
   const sealed = store.seal('agent-trace:' + id, value);
-  store.run('INSERT INTO agent_traces VALUES (?,?,?,?,?,?)', id, run.id, run.room, run.lesson, now, sealed);
+  await store.run('INSERT INTO agent_traces(id,run,room,lesson,created,payload) VALUES (?,?,?,?,?,?)', id, run.id, run.room, run.lesson, now, sealed);
 }
 
 function planTrace(store, item) {
@@ -78,13 +78,13 @@ function summarize(rows) {
   };
 }
 
-export function operations(store, teacher, { room, lesson }, now) {
-  ownedRoom(store, teacher, room);
+export async function operations(store, teacher, { room, lesson }, now) {
+  await ownedRoom(store, teacher, room);
   const args = [room, lesson, now - period, limit];
   const sql = ' WHERE room=? AND lesson=? AND created>? ORDER BY created DESC,rowid DESC LIMIT ?';
-  const tutor = store.all('SELECT id,payload FROM agent_traces' + sql, ...args)
+  const tutor = (await store.all('SELECT id,payload FROM agent_traces' + sql, ...args))
     .map(item => store.open('agent-trace:' + item.id, item.payload));
-  const plans = store.all('SELECT id,payload FROM lesson_plans' + sql, ...args).map(item => planTrace(store, item));
+  const plans = (await store.all('SELECT id,payload FROM lesson_plans' + sql, ...args)).map(item => planTrace(store, item));
   const rows = [...tutor, ...plans].sort((a, b) => b.at - a.at).slice(0, limit)
     .map(row => ({ ...row, route: route(row) }));
   return { rows, graphs, patterns: lessonById(lesson).patterns, summary: summarize(rows), limit, days: period / day };

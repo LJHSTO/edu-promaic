@@ -18,16 +18,16 @@ function openCheck(store, run, record) {
   return record ? store.open('check:' + run, record) : null;
 }
 
-function lookup(store, run) {
-  const row = store.get('SELECT record FROM return_checks WHERE run=?', run);
+async function lookup(store, run) {
+  const row = await store.get('SELECT record FROM return_checks WHERE run=?', run);
   return openCheck(store, run, row?.record);
 }
 
-function save(store, run, record, now, action) {
+async function save(store, run, record, now, action) {
   const sealed = store.seal('check:' + run, record);
-  store.run('INSERT INTO return_checks VALUES (?,?,?) ON CONFLICT(run) DO UPDATE SET record=excluded.record,updated=excluded.updated',
+  await store.run('INSERT INTO return_checks VALUES (?,?,?) ON CONFLICT(run) DO UPDATE SET record=excluded.record,updated=excluded.updated',
     run, sealed, now);
-  store.audit('return-check-' + action, run, now);
+  await store.audit('return-check-' + action, run, now);
 }
 
 function prepare(store, row) {
@@ -67,14 +67,14 @@ function view(row, record) {
   return record?.result ? { ...status, report: completion(record) } : status;
 }
 
-export function checkView(store, row) {
+export async function checkView(store, row) {
   if (!row.result) return null;
-  return view(row, lookup(store, row.id));
+  return view(row, await lookup(store, row.id));
 }
 
-function activeVersion(store, row, user, check, now) {
-  checkAssignment(store, user.id, row.room, row.lesson, now);
-  const latest = store.get('SELECT id FROM runs WHERE room IS ? AND lesson=? AND user=? ORDER BY round DESC LIMIT 1',
+async function activeVersion(store, row, user, check, now) {
+  await checkAssignment(store, user.id, row.room, row.lesson, now);
+  const latest = await store.get('SELECT id FROM runs WHERE room IS NOT DISTINCT FROM ? AND lesson=? AND "user"=? ORDER BY round DESC LIMIT 1',
     row.room, row.lesson, user.id);
   requireThat(latest.id === row.id || checkRunning(check) || check.assigned != null,
     '已有更新的复习记录，请从最近一轮开始。', 409);
@@ -105,14 +105,15 @@ function applyStep(record, data, now) {
   record.revision++;
 }
 
-export function submitCheck(store, user, data, now) {
+export async function submitCheck(store, user, data, now) {
   requireRole(user, 'student');
-  return store.tx(() => {
-    const entry = store.get('SELECT summary FROM runs WHERE user=? AND id=?', user.id, data.run);
+  return store.tx(async () => {
+    const entry = await store.get('SELECT summary FROM runs WHERE "user"=? AND id=?', user.id, data.run);
     requireThat(entry, '没有找到这轮学习。', 404);
     const row = store.open('summary:' + data.run, entry.summary);
     requireThat(row.result, '完成独立题后才能回访。', 409);
-    const record = lookup(store, data.run) ?? prepare(store, row);
+    if (row.room) await store.lock('lesson/' + row.room + '/' + row.lesson, true);
+    const record = await lookup(store, data.run) ?? prepare(store, row);
     const prior = record.events.find(item => item.eventId === data.eventId);
     if (prior) {
       requireThat(prior.action === data.action && prior.choice === data.choice && prior.revision === data.revision,
@@ -120,15 +121,15 @@ export function submitCheck(store, user, data, now) {
       return view(row, record);
     }
     requireThat(data.revision === record.revision, '另一台设备已经更新了回访。', 409);
-    activeVersion(store, row, user, record, now);
+    await activeVersion(store, row, user, record, now);
     applyStep(record, data, now);
-    save(store, row.id, record, now, data.action);
+    await save(store, row.id, record, now, data.action);
     return view(row, record);
-  });
+  }, ['account/' + user.id]);
 }
 
-export function checkInProgress(store, id) {
-  return checkRunning(lookup(store, id));
+export async function checkInProgress(store, id) {
+  return checkRunning(await lookup(store, id));
 }
 
 function interested(check, audience) {
@@ -139,9 +140,9 @@ function interested(check, audience) {
 }
 
 // The teacher sees the exact recipients before confirming. Never expand the audience on submission.
-function selection(store, data, rows, now) {
+async function selection(store, data, rows, now) {
   const { room, lesson, audience } = data;
-  const task = store.get('SELECT opened,closed,due FROM assignments WHERE room=? AND lesson=?', room, lesson);
+  const task = await store.get('SELECT opened,closed,due FROM assignments WHERE room=? AND lesson=?', room, lesson);
   requireThat(task && task.closed === null && (!task.due || task.due > now), '请先开放当前任务。', 409);
   const targets = rows.filter(row => interested(row.latest?.check, audience));
   const ids = targets.map(row => row.latest.id).sort();
@@ -149,21 +150,21 @@ function selection(store, data, rows, now) {
   return { targets, preview };
 }
 
-export function prepareRelease(store, data, rows, now) {
-  const { preview, targets } = selection(store, data, rows, now);
+export async function prepareRelease(store, data, rows, now) {
+  const { preview, targets } = await selection(store, data, rows, now);
   const sample = targets.length ? prepare(store, targets[0].latest).task : null;
   const example = sample && { text: sample.text, options: sample.answer.options, explanation: sample.explanation };
   return { preview, example, targets: targets.map(({ handle, latest }) => ({ handle, topic: latest.check.topic })) };
 }
 
-export function releaseChecks(store, data, rows, now) {
-  const { preview, targets } = selection(store, data, rows, now);
+export async function releaseChecks(store, data, rows, now) {
+  const { preview, targets } = await selection(store, data, rows, now);
   requireThat(preview === data.preview && targets.length > 0, '学生进度或名单有变化，请重新预览。', 409);
   for (const { latest } of targets) {
     const check = prepare(store, latest);
     check.assigned = now;
     check.revision++;
-    save(store, latest.id, check, now, 'assigned');
+    await save(store, latest.id, check, now, 'assigned');
   }
   return { count: targets.length };
 }

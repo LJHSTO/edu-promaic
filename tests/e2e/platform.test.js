@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
+import { isolatedPostgres } from '../fixtures/postgres.js';
 import { createStore } from '../../code/backend/platform/store.js';
 import { issueCodes } from '../../code/backend/platform/accounts.js';
 import { createPlatformServer } from '../../code/backend/platform/server.js';
@@ -12,7 +13,8 @@ import { checkPage } from './browser.js';
 import { credentials, publish, press, startStudent, intervention, finishLesson, teacherReport, choose, settle } from './platform-driver.js';
 
 async function launch(t, infer, clock) {
-  const store = createStore();
+  const instance = process.env.PROMAIC_PG_TEST_FILE ? await isolatedPostgres() : null;
+  const store = instance?.store ?? createStore();
   const server = createPlatformServer({ store, infer, clock, base: '/promaic' });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -21,7 +23,8 @@ async function launch(t, infer, clock) {
   t.after(async () => {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
-    store.close();
+    await store.close();
+    await instance?.dispose();
     assert.deepEqual(failures, []);
   });
   async function page(width = 1440) {
@@ -32,7 +35,7 @@ async function launch(t, infer, clock) {
     await p.locator('.signin').waitFor();
     return p;
   }
-  return { page, code: issueCodes(store, 1)[0], password: randomUUID() };
+  return { page, code: (await issueCodes(store, 1))[0], password: randomUUID() };
 }
 
 const check = (page, name) => checkPage(page, 'platform-' + name);
@@ -96,7 +99,15 @@ test('E2E-15 鉴权入口、隐私拦截、风险分级、键盘提问、编辑�
   const student = await page(375);
   const bodies = [];
   student.on('request', req => { if (req.method() === 'POST') bodies.push(req.postData() ?? ''); });
-  assert.equal(await student.locator('textarea').count(), 0);
+  assert.equal(await student.locator('textarea:not(#figure-input),.ask').count(), 0);
+  assert.equal(await student.locator('#figure-input').count(), 1);
+  await student.locator('#figure-input').fill('空心点是什么意思？');
+  await student.locator('#figure-input').press('Enter');
+  assert.match(await student.innerText('.live-caption'), /蓝线/);
+  assert.equal(bodies.length, 0);
+  const loginOnly = await student.request.post(new URL('api/study/submit', student.url()).href,
+    { headers: { origin: new URL(student.url()).origin }, data: {} });
+  assert.equal(loginOnly.status(), 401);
   await credentials(student, '学生', 'privacy01', password, '');
   await press(student, '进入学习');
   await press(student, '开始图形探索');
@@ -599,6 +610,8 @@ test('E2E-26 首页到提问、展开依据、设置、清空全程可用键盘�
   assert.equal(await p.innerText('.reading-cell:nth-child(1) b'), '1.999');
   await p.keyboard.press('Tab');
   await p.keyboard.press('Enter');
+  assert.equal(await p.inputValue('#figure-input'), '为什么极限不变？');
+  await p.keyboard.press('Enter');
   assert.match(await p.innerText('.live-caption'), /现在是 5.*越接近 2/);
   assert.deepEqual(sent, []);
   await credentials(p, '学生', 'keyboard_a', password, '');
@@ -932,4 +945,112 @@ test('E2E-34 教师导出后断网读取，重算统计，不上传，错误文�
   assert.equal(await viewer.inputValue('#localFile'), '');
   assert.deepEqual(sent, []);
   await viewer.close();
+});
+
+test('E2E-35 首屏图下提问在断网下读取当前数值，键盘、移除隐私和刷新不留问答', async t => {
+  const { page } = await launch(t);
+  const viewer = await page(375);
+  await viewer.waitForLoadState('networkidle');
+  const calls = [];
+  viewer.on('request', request => calls.push(request.method()));
+  const storage = () => viewer.evaluate(() => JSON.stringify([document.defaultView.localStorage, document.defaultView.sessionStorage, document.cookie, document.location.href]));
+  const before = await storage();
+  await viewer.context().setOffline(true);
+  await press(viewer, '先看看函数图 ↓');
+  const field = viewer.locator('#figure-input');
+  await press(viewer, '这里连续吗？');
+  assert.equal(await field.inputValue(), '这里连续吗？');
+  await field.press('Shift+Enter');
+  assert.match(await field.inputValue(), /\n/);
+  assert.equal(await viewer.locator('.figure-answer:visible').count(), 0);
+  await field.press('Enter');
+  assert.match(await viewer.innerText('.live-caption'), /可去间断点/);
+  await viewer.locator('.entry-lesson input').focus();
+  await viewer.keyboard.press('ArrowLeft');
+  await viewer.keyboard.press('ArrowLeft');
+  assert.match(await viewer.innerText('.live-caption'), /相等.*连续/);
+  await press(viewer, '两侧读数怎么算？');
+  await press(viewer, '发送本图问题');
+  await press(viewer, '再靠近一点呢？');
+  assert.match(await viewer.innerText('.live-caption'), /1.999.*2.001/);
+  await field.fill('电话 00000000000。极限是什么？');
+  await field.press('Enter');
+  await press(viewer, '移除个人信息');
+  assert.doesNotMatch(await field.inputValue(), /000000/);
+  await field.press('Enter');
+  assert.equal(await storage(), before);
+  await check(viewer, 'local-figure');
+  await press(viewer, '清空');
+  assert.equal(await field.inputValue(), '');
+  await field.fill('两边的极限一样吗？');
+  await field.press('Enter');
+  assert.deepEqual(calls, []);
+  await viewer.context().setOffline(false);
+  await viewer.reload();
+  await field.waitFor();
+  assert.equal(await field.inputValue(), '');
+  assert.equal(await viewer.locator('.live-caption').count(), 0);
+  await field.fill('这张图怎么看？');
+  await field.press('Enter');
+  await credentials(viewer, '学生', 'figure_student', randomUUID(), '');
+  assert.equal(await field.count(), 0);
+  await press(viewer, '展开导航');
+  await press(viewer, '退出');
+  assert.equal(await field.inputValue(), '');
+  assert.equal(await viewer.locator('.live-caption').count(), 0);
+});
+
+test('E2E-36 测其他组时独立暂存，导入须确认，报告有 33 行、十种场景、证据与统计', async t => {
+  const { page } = await launch(t);
+  const p = await page(375);
+  await p.goto(new URL('check.html#peer', p.url()).href);
+  await p.getByRole('heading', { name: '测试其他组的作品' }).waitFor();
+  await p.waitForLoadState('networkidle');
+  const calls = [];
+  p.on('request', req => { if (req.method() !== 'GET') calls.push(req.method()); });
+  assert.equal(await p.locator('.entry').count(), 33);
+  assert.equal(await p.locator('#scenarios input').count(), 10);
+  assert.doesNotMatch(await p.locator('#groups').textContent(), /知点|课件|课堂/);
+  assert.equal(await p.inputValue('[name=project]'), '');
+  await check(p, 'peer-blank');
+  const file = async label => {
+    const down = p.waitForEvent('download');
+    await press(p, label);
+    return down;
+  };
+  await press(p, '下一处待填');
+  assert.equal(await p.locator('select:focus').getAttribute('name'), 'P1');
+  await p.evaluate(() => {
+    for (const el of document.querySelectorAll('main [name]')) {
+      if (el.tagName === 'SELECT') el.value = el.name === 'H9' ? '未覆盖' : '部分通过';
+      else el.value = ({
+        day: '2026-12-24', slug: 'SampleAgent', project: '合成作品', rating: '6',
+        observations: 'S01 | 10点 | 进入首页 | 测试占位 | S01.png | 一次', critical: 'H7 | 现象 | 影响 | 修改'
+      })[el.name] ?? '格式测试';
+    }
+    document.querySelector('[name=project]').dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const saved = await file('保存可续填草稿');
+  await p.fill('[name=project]', '另一作品');
+  await p.setInputFiles('#restore', await saved.path());
+  await press(p, '取消', p.locator('#askLoad'));
+  assert.equal(await p.inputValue('[name=project]'), '另一作品');
+  await p.setInputFiles('#restore', await saved.path());
+  await press(p, '读取并替换');
+  assert.equal(await p.inputValue('[name=project]'), '合成作品');
+  const md = await file('导出 Markdown');
+  assert.equal(md.suggestedFilename(), 'Sampleagent_demo_user_test.md');
+  const content = await readFile(await md.path(), 'utf8');
+  assert.equal(content.split('\n').filter(row => /^\| [PIVHA]\d+ \|/.test(row)).length, 33);
+  assert.match(content, /合计 \| 33 \| 0 \| 32 \| 0 \| 1 \| 0/);
+  assert.match(content, /S01.png/);
+  assert.match(content, /现象 \| 影响 \| 修改 \| H7/);
+  assert.doesNotMatch(content, /知点|ProMAIC/);
+  await p.getByRole('link', { name: '改测知点课堂' }).click();
+  await p.getByRole('heading', { name: '知点 ProMAIC' }).waitFor();
+  assert.equal(await p.inputValue('[name=P1]'), '');
+  await p.setInputFiles('#restore', await saved.path());
+  await p.locator('#feedback').getByText(/文件无效/).waitFor();
+  assert.equal(await p.inputValue('[name=project]'), '知点 Edu ProMAIC');
+  assert.deepEqual(calls, []);
 });

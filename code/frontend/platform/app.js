@@ -178,6 +178,12 @@ async function refresh() {
   await render();
 }
 
+function connectionChanged(online) {
+  const note = by('entry-connection');
+  if (note) note.hidden = online;
+  else notify(online ? '网络已恢复，可以继续提交。' : '网络已断开。请恢复连接后再提交。', !online);
+}
+
 function setup() {
   listenDrafts(app);
   window.addEventListener('keydown', event => {
@@ -186,8 +192,15 @@ function setup() {
   window.addEventListener('session-ended', signedOut);
   window.addEventListener('popstate', () => perform(refresh));
   window.addEventListener('pageshow', e => { if (e.persisted) void perform(refresh); });
-  window.addEventListener('offline', () => notify('网络已断开。请恢复连接后再提交。', true));
-  window.addEventListener('online', () => notify('网络已恢复，可以继续提交。'));
+  window.addEventListener('pagehide', () => {
+    const local = by('figure-input');
+    if (local) {
+      local.value = '';
+      local.dispatchEvent(new Event('input'));
+    }
+  });
+  window.addEventListener('offline', () => connectionChanged(false));
+  window.addEventListener('online', () => connectionChanged(true));
   for (const dialog of document.querySelectorAll('dialog')) {
     dialog.addEventListener('close', () => {
       // Native close events are queued. A fast reopen can already own the same dialog.

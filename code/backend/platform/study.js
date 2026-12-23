@@ -1,3 +1,4 @@
+import { eventKey } from './schema.js';
 import { enqueueIfDue } from './watch.js';
 import { createTrace } from './runtime.js';
 import { recordTutor } from './operations.js';
@@ -47,39 +48,39 @@ function feedbackOf(store, row) {
   return row.content ? { ...store.open('comment:' + row.id, row.content), updated: row.stamp } : null;
 }
 
-const withNotes = 'SELECT r.id,r.summary,r.updated,n.content,n.updated stamp,c.record FROM runs r LEFT JOIN annotations n ON n.run=r.id LEFT JOIN return_checks c ON c.run=r.id WHERE r.user=? ORDER BY r.updated DESC,r.round DESC';
+const withNotes = 'SELECT r.id,r.summary,r.updated,n.content,n.updated stamp,c.record FROM runs r LEFT JOIN annotations n ON n.run=r.id LEFT JOIN return_checks c ON c.run=r.id WHERE r."user"=? ORDER BY r.updated DESC,r.round DESC';
 
-export function studyDashboard(store, user, rooms, now) {
-  const runs = store.all(withNotes, user.id).map(row => ({ ...readSummary(store, row), teacher: feedbackOf(store, row) }));
+export async function studyDashboard(store, user, rooms, now) {
+  const runs = (await store.all(withNotes, user.id)).map(row => ({ ...readSummary(store, row), teacher: feedbackOf(store, row) }));
   return { ...studyPlan(runs, rooms, user, now), runs };
 }
 
-function readRun(store, user, run) {
+async function readRun(store, user, run) {
   requireRole(user, 'student');
-  const row = store.get('SELECT detail FROM runs WHERE id=? AND user=?', run, user.id);
+  const row = await store.get('SELECT detail FROM runs WHERE id=? AND "user"=?', run, user.id);
   requireThat(row, '找不到你的学习记录。', 404);
   return store.open('run:' + run, row.detail);
 }
 
-function writeRun(store, user, run, now) {
+async function writeRun(store, user, run, now) {
   const detail = store.seal('run:' + run.id, run);
   const summary = store.seal('summary:' + run.id, summaryOf(run));
   if (run.revision === 0) {
-    store.run('INSERT INTO runs VALUES(?,?,?,?,?,?,?,?,?)',
+    await store.run('INSERT INTO runs VALUES(?,?,?,?,?,?,?,?,?)',
       run.id, user.id, run.room, run.lesson, run.round, 0, now, summary, detail);
-    store.audit('study-start', run.id, now);
+    await store.audit('study-start', run.id, now);
   } else {
-    const updated = store.run('UPDATE runs SET revision=?,updated=?,summary=?,detail=? WHERE id=? AND user=? AND revision=?',
+    const updated = await store.run('UPDATE runs SET revision=?,updated=?,summary=?,detail=? WHERE id=? AND "user"=? AND revision=?',
       run.revision, now, summary, detail, run.id, user.id, run.revision - 1);
     requireThat(updated.changes, stale, 409);
     const event = run.events.at(-1);
-    store.audit('study-' + event.action + '-' + (event.receipt?.status ?? 'saved'), run.id, now);
+    await store.audit('study-' + event.action + '-' + (event.receipt?.status ?? 'saved'), run.id, now);
   }
 }
 
-function loadHistory(store, user, run) {
+async function loadHistory(store, user, run) {
   if (!user.memory) return null;
-  const rows = store.all('SELECT r.id,r.summary,r.updated,c.record FROM runs r LEFT JOIN return_checks c ON c.run=r.id WHERE r.user=? ORDER BY r.updated DESC,r.round DESC', user.id);
+  const rows = await store.all('SELECT r.id,r.summary,r.updated,c.record FROM runs r LEFT JOIN return_checks c ON c.run=r.id WHERE r."user"=? ORDER BY r.updated DESC,r.round DESC', user.id);
   return historyFor(user, run, rows.map(row => readSummary(store, row)));
 }
 
@@ -101,39 +102,44 @@ function studioView(run) {
   };
 }
 
-function show(store, user, run) {
-  const row = store.get('SELECT run id,content,updated stamp FROM annotations WHERE run=?', run.id);
+async function show(store, user, run) {
+  const row = await store.get('SELECT run id,content,updated stamp FROM annotations WHERE run=?', run.id);
   const projected = present(run, user);
-  const followUp = checkView(store, projected.summary);
+  const followUp = await checkView(store, projected.summary);
   if (checkRunning(followUp)) {
     const { title, summary } = projected;
     return { title, summary, followUp, edition: { revision: summary.lessonRevision } };
   }
   const recommendation = suggestMaterial(run, followUp, courseware(run.lesson), user);
-  return { ...projected, ...studioView(run), followUp, recommendation, teacher: row ? feedbackOf(store, row) : null, history: loadHistory(store, user, run) };
+  return { ...projected, ...studioView(run), followUp, recommendation, teacher: row ? feedbackOf(store, row) : null, history: await loadHistory(store, user, run) };
 }
 
-export function resume(store, user, data) {
-  return show(store, user, readRun(store, user, data.run));
+export async function resume(store, user, data) {
+  return show(store, user, await readRun(store, user, data.run));
 }
 
-export function begin(store, user, { room, lesson, reviewOf }, now) {
+export function begin(store, user, data, now) {
   requireRole(user, 'student');
-  const row = store.get('SELECT id,round,detail FROM runs WHERE user=? AND room IS ? AND lesson=? ORDER BY round DESC LIMIT 1',
+  return store.tx(() => beginCourse(store, user, data, now), ['account/' + user.id]);
+}
+
+async function beginCourse(store, user, { room, lesson, reviewOf }, now) {
+  if (room) await store.lock('lesson/' + room + '/' + lesson, true);
+  const row = await store.get('SELECT id,round,detail FROM runs WHERE "user"=? AND room IS NOT DISTINCT FROM ? AND lesson=? ORDER BY round DESC LIMIT 1',
     user.id, room, lesson);
   if (row && !reviewOf) return show(store, user, store.open('run:' + row.id, row.detail));
-  checkAssignment(store, user.id, room, lesson, now);
+  await checkAssignment(store, user.id, room, lesson, now);
   if (reviewOf) {
     requireThat(row?.id === reviewOf && store.open('run:' + row.id, row.detail).result, stale, 409);
-    requireThat(!checkInProgress(store, reviewOf), '请先完成正在进行的独立回访。', 409);
+    requireThat(!await checkInProgress(store, reviewOf), '请先完成正在进行的独立回访。', 409);
     requireThat(row.round < 100, '本课已达到复习次数上限。');
   }
   const seed = randomInt(100_000_000);
   const run = initialRun({ id: randomUUID(), lesson, room, round: row ? row.round + 1 : 0, seed }, now);
-  run.edition = publication(store, room, lesson);
+  run.edition = await publication(store, room, lesson);
   run.scene = run.edition.firstPage;
   run.coursePage = 'lecture';
-  writeRun(store, user, run, now);
+  await writeRun(store, user, run, now);
   return show(store, user, run);
 }
 
@@ -199,12 +205,12 @@ function validateEvent(user, run, event) {
   return event.action === 'ask' ? questionText(run, event) : event;
 }
 
-function contextFor(context, run, data) {
+async function contextFor(context, run, data) {
   const { store, user, now, inference, signal } = context;
   const event = studioActions.has(data.event.action)
     ? validateStudioEvent(user, run, data.event, now)
     : validateEvent(user, run, data.event);
-  const history = loadHistory(store, user, run);
+  const history = await loadHistory(store, user, run);
   const preference = user.goal === 'independent' ? 'more-time' : user.pace;
   const trace = createTrace(context);
   const infer = event.local ? null : inference(user, run.room, trace);
@@ -212,28 +218,41 @@ function contextFor(context, run, data) {
   return { context: { run, now, trace, preference, profile: studioPreset(user), material, mode: user.mode, history, infer, signal }, event };
 }
 
-function commitEvent(ctx, run, event, trace) {
+async function recordOnce(store, run, event) {
+  const key = eventKey(store, run.id, event.eventId);
+  const sql = 'INSERT INTO study_receipts(run,event_key,fingerprint,revision) VALUES (?,?,?,?) ON CONFLICT DO NOTHING';
+  const result = await store.run(sql, run.id, key, event.fingerprint, run.revision);
+  if (result.changes) return true;
+  const prior = await store.get('SELECT fingerprint FROM study_receipts WHERE run=? AND event_key=?', run.id, key);
+  requireThat(prior != null, stale, 409);
+  requireThat(prior.fingerprint === event.fingerprint, '同一请求编号不能用于另一项操作。', 409);
+  return false;
+}
+
+async function commitEvent(ctx, run, event, trace) {
   const { store, user, current, clock } = ctx;
   requireThat(!ctx.signal?.aborted, '已停止，未保存这次回复。', 409);
   const now = clock();
-  const fresh = current();
+  if (run.room) await store.lock('lesson/' + run.room + '/' + run.lesson, true);
+  const fresh = await current();
   requireThat(fresh?.id === user.id, '登录状态已更改，请重新登录。', 401);
   requireThat(JSON.stringify(fresh) === JSON.stringify(user), stale, 409);
-  if (!['note', 'erase', 'challenge'].includes(event.action)) checkAssignment(store, user.id, run.room, run.lesson, now);
+  if (!['note', 'erase', 'challenge'].includes(event.action)) await checkAssignment(store, user.id, run.room, run.lesson, now);
+  if (!await recordOnce(store, run, event)) return resume(store, user, { run: run.id });
   if (event.action === 'feedback' && event.value === 'early') {
     user.pace = 'more-time';
-    saveProfile(store, user);
+    await saveProfile(store, user);
   }
-  writeRun(store, user, run, now);
-  recordTutor(store, run, event, trace, now);
-  enqueueIfDue(store, user, run, event, now);
+  await writeRun(store, user, run, now);
+  await recordTutor(store, run, event, trace, now);
+  await enqueueIfDue(store, user, run, event, now);
   return show(store, user, run);
 }
 
 export async function applyEvent(ctx, data) {
   const { store, user, now } = ctx;
-  const run = readRun(store, user, data.run);
-  if (run.result && data.event.action !== 'erase') requireThat(!checkInProgress(store, run.id), '独立回访中暂停讲解、笔记和其他练习。', 409);
+  const run = await readRun(store, user, data.run);
+  if (run.result && data.event.action !== 'erase') requireThat(!await checkInProgress(store, run.id), '独立回访中暂停讲解、笔记和其他练习。', 409);
   const fingerprint = store.digest('event', JSON.stringify(data.event));
   const prior = run.events.find(item => item.eventId === data.eventId);
   if (prior) {
@@ -241,30 +260,30 @@ export async function applyEvent(ctx, data) {
     return show(store, user, run);
   }
   requireThat(run.revision === data.revision, stale, 409);
-  if (!['note', 'erase', 'challenge'].includes(data.event.action)) checkAssignment(store, user.id, run.room, run.lesson, now);
-  const { context, event } = contextFor(ctx, run, data);
+  if (!['note', 'erase', 'challenge'].includes(data.event.action)) await checkAssignment(store, user.id, run.room, run.lesson, now);
+  const { context, event } = await contextFor(ctx, run, data);
   const saved = await transition(context, event);
   saved.eventId = data.eventId;
   saved.fingerprint = fingerprint;
-  return store.tx(() => commitEvent(ctx, run, saved, context.trace));
+  return store.tx(() => commitEvent(ctx, run, saved, context.trace), ['account/' + user.id]);
 }
-export function removePersonalLesson(store, user, { lesson, latest }, now) {
+export async function removePersonalLesson(store, user, { lesson, latest }, now) {
   requireRole(user, 'student');
-  return store.tx(() => {
-    const row = store.get('SELECT id FROM runs WHERE user=? AND room IS NULL AND lesson=? ORDER BY round DESC LIMIT 1',
+  return store.tx(async () => {
+    const row = await store.get('SELECT id FROM runs WHERE "user"=? AND room IS NULL AND lesson=? ORDER BY round DESC LIMIT 1',
       user.id, lesson);
     requireThat(row?.id === latest, stale, 409);
-    const result = store.run('DELETE FROM runs WHERE user=? AND room IS NULL AND lesson=?', user.id, lesson);
-    store.audit('personal-history-deleted', user.id, now);
+    const result = await store.run('DELETE FROM runs WHERE "user"=? AND room IS NULL AND lesson=?', user.id, lesson);
+    await store.audit('personal-history-deleted', user.id, now);
     return { removed: result.changes };
-  });
+  }, ['account/' + user.id]);
 }
-export function notebook(store, user) {
+export async function notebook(store, user) {
   requireRole(user, 'student');
-  const rows = store.all('SELECT id,lesson,room,detail,updated FROM runs WHERE user=? ORDER BY updated DESC', user.id);
-  return { notes: rows.flatMap(({ detail, ...row }) => {
+  const rows = await store.all('SELECT r.id,r.lesson,r.room,r.detail,r.updated,c.record FROM runs r LEFT JOIN return_checks c ON c.run=r.id WHERE r."user"=? ORDER BY r.updated DESC', user.id);
+  return { notes: rows.flatMap(({ detail, record, ...row }) => {
     const run = store.open('run:' + row.id, detail);
-    if (!run.note || run.phase === 'verification' || checkInProgress(store, run.id)) return [];
+    if (!run.note || run.phase === 'verification' || checkRunning(record && store.open('check:' + run.id, record))) return [];
     const updated = run.events.findLast(event => event.action === 'note')?.at ?? row.updated;
     return [{ ...row, text: run.note, updated }];
   }).sort((a, b) => b.updated - a.updated) };

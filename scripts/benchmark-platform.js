@@ -1,4 +1,5 @@
-// Run on an ephemeral loopback port and an isolated SQLite database. No external model.
+// Ephemeral loopback port and isolated database. External inference stays disabled.
+import { isolatedPostgres } from '../tests/fixtures/postgres.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -17,16 +18,18 @@ const interval = process.argv.includes('--quick') ? 0 : 5000;
 const base = '/promaic';
 
 async function serve() {
-  const store = openPlatform(workerData);
+  const pg = process.env.PROMAIC_PG_TEST_FILE ? await isolatedPostgres() : null;
+  const store = pg?.store ?? openPlatform(workerData);
   const server = createPlatformServer({ store, base });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  parentPort.postMessage({ origin: 'http://127.0.0.1:' + server.address().port, code: issueCodes(store, 1)[0] });
+  parentPort.postMessage({ origin: 'http://127.0.0.1:' + server.address().port, code: (await issueCodes(store, 1))[0] });
   await once(parentPort, 'message');
   server.close();
   await once(server, 'close');
-  const valid = store.verify() && store.get('PRAGMA quick_check').quick_check === 'ok';
-  store.close();
+  const valid = await store.verify() && (!store.db || (await store.get('PRAGMA quick_check')).quick_check === 'ok');
+  await store.close();
+  await pg?.dispose();
   parentPort.postMessage(valid);
 }
 
@@ -75,6 +78,7 @@ function summary(values) {
 function schedule(students) {
   const samples = new Map();
   const totals = [];
+  const measurements = process.argv.includes('--samples') ? [] : undefined;
   const start = performance.now();
   let ticks = 0;
   async function batch(operation) {
@@ -88,6 +92,7 @@ function schedule(students) {
       if (!samples.has(key)) samples.set(key, []);
       samples.get(key).push(elapsed);
       totals.push(elapsed);
+      measurements?.push([ticks, key, +(before - start).toFixed(3), +elapsed.toFixed(3)]);
       if (student.last.summary) student.run = student.last.summary;
     }));
   }
@@ -96,7 +101,8 @@ function schedule(students) {
     assert.equal(totals.length, size * ticks);
     await delay(Math.max(0, start + ticks * interval - performance.now()));
     return { intervalMs: interval, batches: ticks, seconds: +((performance.now() - start) / 1000).toFixed(3),
-      allMs: summary(totals), byActionMs: Object.fromEntries([...samples].map(([action, times]) => [action, summary(times)])) };
+      allMs: summary(totals), byActionMs: Object.fromEntries([...samples].map(([action, times]) => [action, summary(times)])),
+      http200: totals.length, fields: measurements && ['batch', 'operation', 'startMs', 'durationMs'], measurements };
   }
   return { batch, finish };
 }
@@ -175,7 +181,7 @@ async function benchmark() {
     server.postMessage('end');
     const [integrity] = await once(server, 'message');
     assert.equal(integrity, true);
-    const host = { os: platform(), arch: arch(), node: process.version, logicalCores: cpus().length, memoryGiB: totalmem() / 2 ** 30 };
+    const host = { database: process.env.PROMAIC_PG_TEST_FILE ? 'postgres' : 'sqlite', os: platform(), arch: arch(), node: process.version, logicalCores: cpus().length, memoryGiB: totalmem() / 2 ** 30 };
     console.log(JSON.stringify({ host, ...result, integrity }, null, 2));
   } finally {
     await server.terminate();
