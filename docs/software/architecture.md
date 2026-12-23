@@ -1,222 +1,144 @@
-# Edu ProMAIC 技术架构
+# 知点的工程架构
 
-版本 1.1 · 2026-11-04
+知点服务于微积分翻转课堂。学生在 OpenMAIC 课件里操作，遇到疑点时可以接受或纠正知点的判断。教师提前指定值得留意的误选人数，学生预习期间出现相应信号，系统会准备一份带出处的教案。教师可以检查建议、修改草稿，再决定是否发布。
 
-Edu ProMAIC 把课程讲解、交互探索、主动帮助和独立检查放进同一学习工作台。当前用“函数值与极限”说明产品，后续通过学科包扩展物理、编程和语言学习。学生可以决定帮助出现的时机、位置、起点及继续方式；教师根据过程记录改进课程。
+[交互架构](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [节点时间轴](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept) · [公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [运行记录样本](media/engineering/runtime-85db29d.json) · [接口说明](接口说明.md) · [OpenAPI 3.1](openapi.json) · [测试报告](code_quality.md)
 
-[产品设计](产品设计.md) · [体验视频](media/原型完整体验.mp4) · [交互原型](walkthrough/index.html) · [技术入门](技术入门.md)
-
-本方案采用 React、NestJS、LangGraph JS 和 PostgreSQL + pgvector，按工作台、学习服务、课程知识与学科包逐步实施。仓库提供交互原型和规则服务作为开发起点。
-
-## 1. 产品目标与功能
-
-| 优先级 | 功能 | 用户得到什么 |
-|---|---|---|
-| P0 | 课程与活动工作台 | 讲解、图形、题目在同一任务上下文中切换 |
-| P0 | 学生可调节的主动帮助 | 从判断依据、介入时机、支持起点、显示位置、控制方式、帮助后继续方式六方面选择 |
-| P0 | 课程 RAG 与工具支持 | 提示带课程出处，可跳回原段落，数值由工具计算 |
-| P0 | 独立检查与学习回顾 | 区分帮助后完成和新题独立完成，回看下一步学习安排 |
-| P1 | 教师课程与过程工作台 | 看学习过程、调整活动、审核并发布课程版本 |
-| P1 | 学科包 | 替换知识、活动、题目和工具，复用通用学习流程 |
-
-首个版本聚焦教师整理的课程内容；正式考试的成绩裁定由教师负责。课堂内容生成和课程发布在教师确认后生效。
-
-质量目标：帮助请求首次状态反馈 ≤1 秒；课程检索 P95≤1 秒，首条有用提示 P95≤8 秒；30 名学生并发练习；所有课程引用能定位版本与段落；独立检查期间不显示解题提示。验证方法见第 10 节。
-
-## 2. 开发与运行环境
-
-目标使用 TypeScript 5、Node.js 24 LTS；前端 React 19 + Vite，API NestJS 11，Agent 使用 LangGraph JS 1.x。数据为 PostgreSQL 17 + pgvector 0.8.x。目标版本在实施时固定到补丁号、npm lockfile、容器摘要与模型版本，现有 package.json 继续描述可运行规则演示。
-
-开发工具：VS Code、Git、GitHub、浏览器开发工具、OpenAPI/Swagger；AI 辅助生成后执行代码审查与测试。Windows 或 Linux 开发，Linux 部署；课程演示服务器以 4 vCPU / 8 GB 内存为起步预算，向量编码服务独立部署或按需调用，硬件需求由压测确认。
-
-外部服务只包括模型 API 和代码托管。`DATABASE_URL`、`LLM_API_KEY`、`EMBEDDING_BASE_URL` 通过服务端环境或部署密钥注入；浏览器只接收当前用户的会话数据。开发配置在不入库的 `.env` 中，仓库仅存字段说明。
-
-## 3. 总体架构：六层怎样连起来
+## 一次课堂事件如何走完两条路径
 
 ```mermaid
 flowchart TB
-  U[学生 / 教师浏览器] --> FE[前端交互层：React + TypeScript + Vite]
-  FE -->|HTTPS / JSON / SSE| API[API 层：NestJS · 会话、授权、课程与评价]
-  API --> AG[Agent 层：LangGraph JS · 主动策略 + RAG + 工具循环]
-  AG --> MODEL[模型层：统一适配器 · DeepSeek + BGE-M3]
-  AG --> DATA[数据层：PostgreSQL + pgvector · 业务表、知识片段、检查点]
-  API --> DATA
-  AG --> TOOLS[工具：课程检索 / 读活动 / 算数值 / 选变式题]
-  INFRA[基础设施：Docker Compose + Nginx + GitHub Actions + Sentry] -.运行与监测.-> FE
-  INFRA -.运行与监测.-> API
-  INFRA -.运行与监测.-> AG
-  INFRA -.备份与恢复.-> DATA
+  H[首屏本图问题] -->|仅此页面| J[浏览器数值计算]
+  A[学生工作台 · ES Modules] -->|同源请求| C[HTTPS 入口与 Caddy]
+  B[教师工作台 · Fetch 读取 SSE] --> C
+  M[OpenMAIC 沙箱] -->|页面、控件与读数| A
+  C --> N[Node.js HTTP · 来源、会话、限流与 Zod 校验]
+  N --> S[学习服务 · 版本与事件去重]
+  S --> L[主动学伴 · LangGraph 条件路由]
+  L -->|获准的活动| T[课包检索与数值工具]
+  L -->|提交本轮结果| D[(PostgreSQL 16)]
+  T --> D
+  D -->|同一事务登记到期工作| O[备课队列 · 租约领取]
+  O --> P[备课智能体 · LangGraph 工具循环]
+  N -->|教师手动发起| P
+  L --> I[模型适配器 · 配额、超时与熔断]
+  P --> I
+  I --> F[DeepSeek]
+  P -->|提案与来源| D
+  D --> R[教师审核]
+  R -->|确认后写入草稿| E[课程编辑器]
+  E -->|单独发布| D
 ```
 
-| 层 | 选型与理由 | 输入 → 输出 | 依赖 |
-|---|---|---|---|
-| 前端交互层 | React + TypeScript + Vite；拆分可复用课件、帮助和教师组件，类型约束活动事件 | 点击、作答、图形状态 → 请求与界面反馈 | API；KaTeX、SVG/Canvas、Three.js |
-| API 层 | NestJS；课程、会话、评价按模块组织，统一参数校验与授权 | 身份、课程、事件 → 会话状态、Agent 流、结果 | Agent、PostgreSQL |
-| Agent 层 | LangGraph JS；显式节点、条件分支、检查点与暂停恢复适合学习过程 | 学习上下文、偏好 → 带出处的下一步行动 | 模型适配器、检索和专业工具 |
-| 模型层 | DeepSeek API 生成解释，BGE-M3 编码知识与查询；统一接口便于替换 | 任务与证据 → 结构化提示；文本 → 1024 维向量 | 托管生成 API、独立编码服务 |
-| 数据层 | PostgreSQL + pgvector；关系事务、JSONB 活动状态、向量检索在一个数据库管理 | 事件、来源、向量 → 会话恢复、课程证据、教师汇总 | 持久卷与备份 |
-| 基础设施层 | Docker Compose + Nginx；适合课程规模，部署路径短；Actions + Sentry 做检查与错误定位 | 镜像、配置、运行事件 → HTTPS 服务、构建结果与告警 | Linux 主机、数据库备份目录 |
+采用模块化单体。HTTP 服务与备课处理器在同一个 Node.js 进程中运行，课程、学习状态、审核结果共用一套事务。学生的请求完成后，备课可以独立继续。模型等待期间释放数据库写事务。单机课堂的优先事项是作答与待办一致、部署可恢复、教师能追溯一次判断。
 
-采用模块化单体：API 和 Agent 在同一 Node.js 应用中，向量编码作为独立服务。暂不需要 Kubernetes、独立向量数据库或多 Agent 团队。
+## 前后端与中间件
+
+| 层次 | 实际模块 | 解决的具体问题 |
+|---|---|---|
+| 浏览器 | [工作台](../../code/frontend/platform/workspace.js)、[提交队列](../../code/frontend/platform/record.js)、[草稿](../../code/frontend/platform/drafts.js) | 原生 ES Modules 与 DOM 维护课节状态，按序提交事件。页面切换、断网重试与跨设备续学分别处理 |
+| 课件 | [播放器](../../code/frontend/platform/player.js)、[课件消息核对](../../code/backend/platform/studio-events.js) | 沙箱 iframe 隔离课件脚本。父页按当前窗口接收消息，服务端再按课件清单检查参数、步骤和页码 |
+| 接入 | [网关示例](../../deployment/linux/caddy-platform.example.conf)、[HTTP 服务](../../code/backend/platform/server.js) | HTTPS 入口转发到 Caddy，Caddy 在子路径分流视频与课堂请求。Node 只监听回环，检查来源、正文大小和会话 Cookie |
+| 服务中间件 | [范围与路由](../../code/backend/platform/service.js)、[模型网关](../../code/backend/platform/runtime.js) | Zod 校验输入，业务服务复核身份与班级归属。每轮模型请求检查配额和并发，计时并记录服务商报告的用量 |
+| 编排 | [学习图](../../code/core_engine/tutor/coach.js)、[备课图](../../code/core_engine/tutor/lesson-agent.js) | LangGraph JS 1.7.5 管理条件分支与循环。LangChain Core 1.5.1 封装课内检索和计算工具，原生函数调用共用 Zod 定义 |
+| 存储与任务 | [PostgreSQL 16 与 pg](../../code/backend/platform/postgres.js)、[事务](../../code/backend/platform/store.js)、[观察与待办](../../code/backend/platform/watch.js) | 连接池、事件唯一键、事务发件箱、带租约的任务领取。学习详情、提案和运行记录等字段加密 |
+| 交付 | [systemd 单元](../../deployment/linux/edu-promaic-platform.service)、[管理脚本](../../deployment/linux/platform-admin.sh) | 受限进程、独立凭据、在线备份、审计校验。版本目录与数据目录分离 |
+
+[锁文件](../../package-lock.json)固定依赖版本。公网运行 Node.js 24。模型配置只在服务端读取，浏览器只接触当前账号能看到的课件与业务结果。
+
+### 三个入口的计算边界
+
+- [问问这张图](../../code/frontend/platform/figure-question.js)调用[本地图形计算](../../code/core_engine/learning_agent/figure.js)，读取实心点和当前采样精度。问题、答案不上传、不写历史。移动点后计算会随当前状态更新。
+- 登录后，浏览器把课件事件、题目选择和用户偏好交给学习图。服务端确认任务、课节版本和独立作答阶段。判断是否邀请不依赖模型可用性。
+- 教师离线期间，已授权的观察仍能触发工作。12 月 23 日的[公网合成班](media/engineering/pg-model-17aaf95.json)中，模型先查原声，再调用条件预演，最后提案。实际走了三轮。其他任务可提前结束，次数由可用证据和预算共同决定。
+
+### 作答如何触发后台工作
+
+[提交事件](../../code/backend/platform/study.js)先读状态并运行决策。提交前重新核对账号、版本与课程，在同一 PostgreSQL 事务写入事件回执、学习记录、运行轨迹、观察证据及到期待办。重复事件只记一次，收尾失败会回滚整个事务。处理器以 `FOR UPDATE SKIP LOCKED` 领取待办，提交后才请求模型。租约过期可重领，写提案前要重新确认授权。用 [PG-03 至 PG-07](../../tests/postgres/classroom.test.js)复现重传、抢占、并行编辑与回滚。详见[数据库设计和恢复](PostgreSQL.md)。
+
+## 学习端采用事件驱动的状态图
+
+学生每次提交后先判断这一步能否提供帮助。独立题直接进入判分与复习安排。练习阶段检查学生偏好、同类误选、近期帮助和跨轮摘要。线索不足时结束本次判断，学生可以继续试。预习时同一题最多发起两次主动提醒，常规冷却 60 秒。主动求助与主动邀请分别计数。
+
+![学生接受邀请后的实际节点与可用分支](media/engineering/live-tutor-graph.png)
+
+一次联调的前后四条记录通过同一次帮助的编号关联。蓝色路径来自实际执行的节点，灰色路径来自编译后的状态图。每次学生动作重新进入服务，等待学生期间不占用推理连接。
+
+| 事件 | 这次执行的决定 | 记录耗时 | 模型请求 |
+|---|---|---:|---:|
+| 图形预测选 5，算式练习选 4 | 两次选择指向点值，先询问 | 7.96 ms | 0 |
+| 学生接受 | 检索课包，选择 `check_point` 和观察提示，生成移点活动 | 2,066.18 ms | 1 |
+| 小检查仍选跟着移动 | 换成两行数表 | 5.51 ms | 0 |
+| 指出只有中间一列变化 | 收起引导，回到原题 | 4.73 ms | 0 |
+
+这四步的计时是服务端的单次样本。学生可以暂缓、纠正判断或暂停本题。教师在“智能体运行”里切换同一次帮助的步骤，还可以对照三种介入时机。对照复用原观察值，调用同一个决策函数，保留原有授权和冷却条件。
+
+[原始邀请](media/engineering/live-invite.png) · [两节点邀请路径](media/engineering/live-invite-graph.png) · [时机对照](media/engineering/live-policy.png) · [介入策略实现](../../code/core_engine/learning_agent/diagnosis.js)
+
+## 教师端采用有上限的工具调用循环
+
+教师可以手动备课，也可以预先授权观察一次。观察按课节统计授权之后的首轮练习。同一个人在同一类疑点上只计一次。教师可选本地课包或另行允许后台推理，授权最长七天，触发一次后结束。
 
 ```mermaid
 sequenceDiagram
-  participant S as 学生界面
-  participant A as API 与会话
-  participant G as 主动 RAG Agent
-  participant D as PostgreSQL / pgvector
-  participant M as 模型与工具
-  S->>A: 作答或操作事件 + 会话版本
-  A->>D: 保存事件与当前状态
-  A->>G: 课程、状态、偏好
-  G-->>S: 邀请帮助；学生可接受或暂缓
-  S->>A: 接受帮助
-  A->>G: 恢复当前学习循环
-  G->>D: 按课程版本检索并过滤证据
-  G->>M: 计算并检查数值，生成有出处的线索
-  G-->>S: 提示 + 来源 + 操作建议
-  S->>A: 新操作或独立检查结果
-  A->>D: 更新会话，等待下一步
+  participant S as 学生
+  participant D as PostgreSQL
+  participant W as 备课处理器
+  participant A as 工具循环
+  participant T as 教师
+  T->>D: 选择课节、人数和在线权限
+  S->>D: 同一事务写入作答、运行记录和达到阈值的待办
+  D-->>S: 返回练习结果
+  W->>D: 按条件更新领取租约
+  W->>A: 复查权限，提供汇总和本课目标
+  loop 最多四轮
+    A->>A: 选择工具，校验参数，执行并读取结果
+  end
+  A->>D: 再查授权，保存提案并结束本次观察
+  T->>D: 比对草稿与班情版本，决定采纳或放弃
+  T->>D: 在课程编辑器单独确认发布
 ```
 
-架构决策：React 保留现有课件，通过活动适配器逐步接入；NestJS 复用现有纯规则模块；PostgreSQL 直接作为目标存储；LangGraph 把检索和等待学生这两类循环明确建模。代价分别是组件迁移、服务模块整理、数据库运维和状态图学习成本。
+**待办如何恢复。** 学生的作答和 `plan_outbox` 记录使用同一事务，任何一项写入失败都回滚。处理器每 1.5 秒检查一次，按可领取时间更新行并生成 45 秒租约。进程中断后可重新领取。提案与观察用相同的任务编号关联，提交前重验租约，成功后同一事务删除观察及关联计数。正常处理失败会退避重试。租约过期时可能再次请求模型，系统对提案落库去重。
 
-<details>
-<summary>展开六层详细设计、数据模型与测试方案</summary>
+**模型怎样使用工具。** 采用 [DeepSeek 原生 Function Calling](https://api-docs.deepseek.com/guides/tool_calls/)。可调用动作随状态变化。每轮只接受一个调用，参数按同一份 Zod 定义核验。执行后用原 `tool_call_id` 回传工具结果。模型根据已查到的材料决定下一步。教师侧的发布接口不属于工具集。
 
-## 4. 前端：把现有课件接进 React 工作台
-
-页面划分为课程首页、学生工作台、学习回顾和教师工作台。公共组件为 `CourseShell`、`ActivityViewport`、`PreferencePanel`、`AssistantPanel`、`CitationDrawer`、`IndependentCheck` 和 `SessionTimeline`。
-
-本地开关和折叠使用 React 状态；课程、会话等服务器状态用 TanStack Query；用 React Router 管理页面。统一 CSS 变量定义蓝色主色、语义色、字号、间距与焦点。公式用 KaTeX；二维课件沿用 SVG/Canvas，三维活动保留 Three.js。
-
-已有 HTML 课件先放在 iframe 活动容器，由固定的 `postMessage` 契约传递 `activityId / revision / event / state`，校验 origin 和来源窗口。后续把常用图形控件迁为 React 组件，无需一次重写所有课程。
-
-请求用 fetch + JSON，帮助输出用 SSE 事件 `status / hint / citation / done / error`。浏览器显示“查找本节材料”“整理线索”等任务状态，不展示模型内部思维。失联保留作答与图形，提供重试；取消会终止本次请求。
-
-原型三层对应：界面层稳定保留课程导航、活动和助手；视觉层用统一组件与变量；体验层明确加载、成功、暂缓、失败和恢复。按钮支持键盘，引用可展开，移动端导航折叠，结果使用文字和图标共同表达。
-
-实施顺序：工作台壳与路由 → 活动适配器 → 偏好和帮助组件 → 学习回顾 → 教师课程管理。每步先复用当前规则 API，再连接目标服务。
-
-## 5. API：课程、会话与学习事件
-
-NestJS 模块分为 Auth、Course、Session、Assistant、Assessment 和 Teacher。由 DTO 校验输入，Guard 校验角色及课程权限，Service 执行业务，Repository 访问数据库。REST 契约用 OpenAPI 描述。
-
-| 目标接口 | 输入 | 输出 |
+| 工具 | 服务端执行 | 下一步可以做什么 |
 |---|---|---|
-| POST /api/sessions | courseVersion、activityId | sessionId、phase、revision |
-| POST /api/sessions/:id/events | eventId、revision、操作或作答 | 新 revision、活动状态 |
-| PATCH /api/sessions/:id/preferences | 六维偏好及版本 | 保存后的偏好 |
-| POST /api/assistant/runs | sessionId、query、接受帮助动作 | runId |
-| GET /api/assistant/runs/:id/events | 已授权 runId | SSE 状态、提示、引用与结束 |
-| POST /api/sessions/:id/check | itemId、answer、eventId | 结果、下一活动 |
-| GET /api/teacher/courses/:id/sessions | 班级与筛选 | 已授权过程汇总 |
+| `search_openmaic` | 在本课讲解中按中文双字词组和 BM25 分数取前三段。自动任务锁定实际触发的疑点 | 选择引用，从对应课件页或同一知识点的实验、关系图开讲 |
+| `preview_conditions` | 用教学控件的计算规则返回前后两行读数，标出变化项或不变量 | 根据真实结果决定如何提问。“动手比较”要求先执行这一步 |
+| `propose_lesson` | 只允许引用已返回的片段。校验起始页、问题格式、观察主题和活动开关 | 合格后进入待审核。问题偏题或格式不合要求时，在剩余轮次内重提 |
 
-事件结构包含 `eventId, sessionId, activityId, type, payload, revision`。服务端拥有阶段和标准答案；客户端上报当前操作。重复 eventId 返回原结果，旧 revision 返回 409 并重新拉取状态。400 提示输入问题；403 说明无访问权限；429 提示稍后重试；503 保留当前进度并提供审核过的基础线索。
+两次公网联调走了不同的路径。一次自动观察选中第 7 段原声，直接提交开场问题。教师手动选择“动手比较”时多做了一次计算，起始页换成拖动实验。教师可听原声、检查表格、放弃建议或写入草稿。
 
-## 6. Agent：在 RAG 基础上接住学习过程
+![自动备课的两轮工具调用](media/engineering/live-plan-graph.png)
 
-### 6.1 从老师的 RAG 模式扩展
+[两轮备课界面](media/engineering/live-plan.png) · [三轮备课对照](media/engineering/campus-loop.png) · [手动建议与引用](media/engineering/campus-proposal.png)
 
-基础 RAG 负责理解问题、检索、重排、补查、生成和引用校验。Edu ProMAIC 在入口加“学习状态与偏好”，在出口加“可执行的学习行动与学生反馈”。这样引用材料服务于当前活动，回答之后还有下一步。
+## 记忆、权限和恢复
 
-```mermaid
-flowchart TD
-  E[提问 / 作答 / 活动事件] --> C[组装课程、学习状态、六维偏好]
-  C --> P{现在需要帮助吗}
-  P -->|继续探索 / 暂缓 / 独立检查| W[保存状态，等待新事件]
-  P -->|需要| I[按偏好邀请或响应主动求助]
-  I -->|接受| Q[理解问题，判断知识需求]
-  Q -->|需要课程知识| R[查询改写：当前概念 + 误解 + 活动条件]
-  R --> H[向量与关键词召回]
-  H --> F[权限、版本、题目用途过滤 + RRF 重排]
-  F --> S{证据是否足够}
-  S -->|不足，最多补查 2 次| R
-  S -->|仍不足| CL[说明缺哪条信息，回到课件或请学生澄清]
-  S -->|足够| T[按需调用读图、数值计算或选题工具]
-  Q -->|界面操作等无知识需求| T
-  T --> G[生成一条线索与可执行操作]
-  G --> V[校验引用、计算与提示级别]
-  V --> O[显示提示 / 来源 / 操作入口]
-  O --> W
-  CL --> W
-  W --> E
-```
+- **本轮上下文**保存在加密学习记录中，包括当前题、操作、帮助次数和小检查。问答最多带入本题最近四条对话。模型分类只保留判断结果，教师端不显示原话。
+- **跨轮记忆**来自独立作答、回访结果和先修课摘要。学生可以关闭跨课记忆，也可以按课节删除自己的自学记录。教师备课只使用汇总、课程材料与教学目标。
+- **课程版本**独立保存已发布内容和草稿。提交编辑时比较发布修订号与草稿版本。审核还核对班情摘要。重复审核不重复写入，旧页面冲突返回 409，已经开始的学习保留原版。
+- **短期运行记录**只保留本班指定课节的追踪字段。页面显示近 30 天最新 100 条。运行记录与提案由周期清理任务移除，长期学习记录和审计记录分开管理。
+- **流式与故障处理**用带请求体的 Fetch 读取 SSE 节点事件。单次推理超时 12 秒，备课整轮推理预算 18 秒。连续三次上游传输故障或超时后，单进程熔断 30 秒，恢复时放行一个探测请求。失败时仍可用课内材料。学生或教师主动停止时不提交迟到结果。
 
-**内层检索与工具循环**完成本次帮助：召回不够才补查，工具结果再送回生成节点。**外层学习循环**在学生回答、拖动或完成新题后继续；等待时保存检查点并结束本次执行，不空转调用模型。
+教师查看“智能体运行”可导出当前窗口内的决策、工具、候选材料编号和模型用量。服务端记录请求编号和耗时，保留模型选择的动作，排查时无需调取学生私聊或模型思维过程。
 
-### 6.2 模块、工具与记忆
+## 教师如何独立核对一次调用
 
-LangGraph 节点包括 `context → policy → retrieve → rerank → act → verify → respond → wait`。状态保存 `sessionId、courseVersion、phase、preferences、activityState、evidenceIds、lastAction、runId`。短期记忆保留当前任务与最近对话摘要；长期存学习事件、偏好和回顾结果。课程知识放在独立知识库，不把聊天历史当教材。
+从首屏“智能体工作原理”进入[运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#invite)。页面自带的七条样本取自两个测试班。[样本构建脚本](../../scripts/trace-samples.js)只读取仓库里的去标识联调文件。公开页面不会向教师端请求班级记录。
 
-| 工具 | 输入 | 输出与用途 |
-|---|---|---|
-| search_course | 课程版本、概念、查询 | 带页码、片段 ID 的材料；支持引用 |
-| read_activity | 当前会话与活动 | 图形参数与最近有效操作 |
-| evaluate_values | 已登记函数与合法采样点 | 数值表；交给学生比较趋势 |
-| choose_transfer_item | 概念、难度、排除题目 | 同概念新题；答案仅交评价服务 |
+教师在“智能体运行”导出本班数据后，点“分析导出文件”即可在本机打开。每份文件限 1 MB，最多 100 条记录。[解析器](../../code/frontend/platform/trace-reader.js)只保留节点、时机、调用和来源等必要字段，按照节点开始时间和时长绘制[时间轴](../../code/frontend/platform/trace-view.js)，按实际发起的推理请求求和。缺失的用量标为未报告或部分。关闭文件、离开页面或刷新都会清除已解析内容。
 
-例如学生把 f(1)=4 当成极限：策略先按偏好询问；RAG 找到本节对“附近趋势”的解释；工具给出 x=0.99/1.01 时的 1.99/2.01；助手请学生把点值移到 5，再比较两侧。学生作答后进入 g(x)=2x+1 的新题，自己判断极限为 3。
+分析页以 `connect-src 'none'` 禁止脚本连接数据服务。教师端导出仍然要核对任课权限。对统计值有疑问时，可先用[公开记录](media/engineering/runtime-85db29d.json)比对。原始九条记录重算后，P95 为 2,447.62 ms，五次推理共 4,652 tokens。七条精选记录还包含另一班的手动备课，统计范围不同。
 
-提示词由角色、学习目标、课程片段、活动状态、学生偏好和输出 Schema 组成。输出字段为 `hint、action、citationIds`，来源必须是此次检索结果。程序决定阶段、权限和提示上限；模型负责语言解释与候选行动。工具只调用登记函数，不执行任意 SQL 或用户代码。一次 run 上限 4 次工具调用、2 次补查、20 秒；失败回到当前活动并给出可恢复操作。
+## 选型与适用范围
 
-## 7. 模型层：生成与编码分开
+学生端采用[条件工作流](https://docs.langchain.com/oss/javascript/langgraph/workflows-agents)，把是否允许介入、判分和冷却交给可测试的规则。教师端有多个有效教学方案，允许模型根据观察结果选择是否追加工具。教师在业务层审批写入，审批期间状态留在数据库里。两张图共享推理网关、工具校验和事件记录。
 
-生成选择 DeepSeek API 的 `deepseek-flash` 作为生成服务，由统一 `generateHint(context, evidence)` 适配器调用；模型标识、超时和预算配置化。每次评测记录实际模型版本。向量编码选择 BAAI/BGE-M3，统一 `embed(texts)` 输出 1024 维向量；部署为服务后由 Node.js 调用。
+九个课节对应 35 份不同的 OpenMAIC 资源和 72 段讲解。学生侧优先结合当前页、概念标签与一跳先修课做词项检索。教师侧按原声音轨切分，BM25 的文档集合只取本课。现有工具都在应用内部，直接用函数声明和 JSON Schema 传递参数。对外课堂服务使用 [OpenAPI 契约](openapi.json)。
 
-选择理由：托管生成降低部署负担，中文课程解释通过本项目题目集评估；BGE-M3 支持多语言编码，适合中文教材与符号周边文本。离线切片和在线查询使用同一编码版本；换模型需要重建索引。
+[HCI r43](https://github.com/LJHSTO/calculus-quest-experiment/tree/0dee278d62fcbfce9ee3480558e91ffa36d33b54)提供了课件、介入时机与学习者控制的设计参考。本项目独立管理师生账号、班级权限、课程发布、任务队列、模型额度和审计。共享范围限于授权推理服务，研究分组、受试者记录和量表不进入课堂服务。
 
-30 人 × 每课 10 次帮助约 300 次请求。若平均输入 1500、输出 250 token，总量约 45 万输入、7.5 万输出；费用为 `0.45 × 输入每百万单价 + 0.075 × 输出每百万单价`，另计编码。按课程版本缓存公共材料、限制补查与上下文长度，不跨学生缓存个性化答案。此处是容量预算，价格以调用时供应商计费为准。
-
-## 8. 数据层：PostgreSQL + pgvector
-
-PostgreSQL 作为业务与知识主存储；pgvector 保存向量并进行余弦距离检索，JSONB 存活动快照。课程音画文件存对象存储或受控资源目录，数据库保存地址、哈希和版本。
-
-| 表 | 关键字段 | 关系与作用 |
-|---|---|---|
-| users / enrollments | user_id、role、course_id | 学生和教师的课程访问关系 |
-| courses / course_versions | course_id、version、status | 发布版本固定课程内容 |
-| learning_sessions | session_id、user_id、phase、revision、preferences | 当前学习进度 |
-| learning_events | event_id UNIQUE、session_id、type、payload、created_at | 过程回放与幂等写入 |
-| attempts | session_id、item_id、answer、assistance、first_attempt | 分开辅助完成与独立表现 |
-| knowledge_chunks | chunk_id、course_version、source、page、purpose、text、embedding vector(1024) | RAG 材料与可核对出处 |
-| agent_runs / checkpoints | run_id、session_id、state、step、status | 暂停与恢复 |
-
-一次操作在事务内更新会话 revision 并写事件，冲突时回滚；连接池访问 PostgreSQL。小语料先做精确向量检索，增长后用 HNSW 并评估过滤后的召回。关键词检索用预先分词的中文字段 + PostgreSQL 全文检索，不能把默认英文词典直接用于中文；两路结果用 RRF 合并，按课程版本、概念邻近与用途过滤并重排。
-
-入库流程：教师课程材料 → 按定义/条件/例题切片 → 保留页码与章节 → 审核发布 → 编码 → 写表与索引。题目答案和独立检查答案不进入学生检索集合。返回引用包含 sourceId、版本、页码或段落，前端可以展开原文。
-
-学生只访问本人会话，教师按课程授权。模型输入使用会话代号和必要的任务状态；演示样机不采集姓名或上传文件。记录保存期按课程管理要求配置，支持导出和删除。
-
-## 9. 基础设施、部署与协作
-
-Linux 主机使用 Docker Compose 运行 Nginx、Node.js 应用、PostgreSQL 与编码服务；Nginx 负责 HTTPS 和同源入口，数据库使用持久卷。每日备份，版本发布前验证恢复；模型供应商故障时显示可重试状态。初期不引入 Redis，确有跨实例缓存需求后再加入。
-
-GitHub Actions 执行语法、单元、接口及文档检查；前端迁移后补 Vitest 与 Playwright 端到端流程。Sentry 收集脱敏错误，结构化日志记录 requestId、runId、检索耗时与 token 用量，避免记录密钥和完整学生对话。
-
-Scrum 使用现有 [Projects](https://github.com/users/LJHSTO/projects/1)、[Milestones](https://github.com/LJHSTO/edu-promaic/milestones) 和 Issues。五列流转、负责人、缺陷表单与 Fixes 关联见[协作流程](../mgmt/协作流程.md)。实施变更通过 PR，并把验收结果放回对应任务。
-
-## 10. 测试与验收
-
-| 层次 | 检查方式 | 验收样例 |
-|---|---|---|
-| 交互 | Playwright 桌面/320px/键盘 | 接受、暂缓、关闭、引用展开、失败重试、取消重置 |
-| API 与数据库 | 合成会话集成测试 | 重传三次只保存一条；越权拒绝；重启恢复 |
-| RAG | 教师标注 30 条课程查询 | Recall@5、引用正确率、错误版本与答案过滤 |
-| Agent | 固定事件序列与故障工具 | 不足补查、上限结束、等待不空转、偏好生效 |
-| 性能 | 30 并发预热后统计 P50/P95 | 分开测 API、检索、模型和完整提示延迟 |
-| 教学内容 | 教师走查提示与新题 | 内容、难度、来源与独立检查目标一致 |
-
-当前可运行规则演示已有 20 项测试；目标架构的集成验收随实施逐步补齐。
-
-## 11. 主要风险与处理
-
-检索不到材料时澄清问题或返回课件；引用不匹配时拒绝该提示并回退审核内容；生成慢时先显示状态并允许取消；状态过期时重新读取服务端 revision。新增学科先完成内容与工具适配，再扩大覆盖范围。
-
-</details>
-
-## 12. 实施安排
-
-目录规划：`web/` 放 React 界面，`server/` 放 NestJS 模块，`agent/` 放状态图和工具，`content/` 放学科包与入库脚本，`tests/` 放分层验收。现有目录暂保留，迁移时逐模块替换。
-
-顺序：工作台组件化 → PostgreSQL 会话与事件 → 课程 RAG → 主动策略与检查点 → 教师流程和学科包。自学任务沿用 [#8](https://github.com/LJHSTO/edu-promaic/issues/8)、[#9](https://github.com/LJHSTO/edu-promaic/issues/9)，详见[学习计划](../mgmt/week3_learning_plan.md)。
+公网部署在一台主机上，Node.js 应用进程和 PostgreSQL 服务独立运行。配额与任务状态持久化，活动请求、并发计数与熔断状态保存在应用进程内。扩展到多实例时，还需协调跨进程取消和流量控制，并验证故障接管。教师可在[安全与部署文档](security.md)中核对当前措施与教育网正式验收条件。

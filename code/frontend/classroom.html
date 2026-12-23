@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#113f39">
+  <title>知点 · 主动学习助手 | 微积分翻转课堂</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/classroom/classroom.css">
+  <script type="module" src="/classroom/classroom.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到课堂内容</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" id="brand" href="#student">
+        <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+          <path d="M8 33 20 21m5-5 10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="22.5" cy="18.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="22.5" cy="31" r="4" fill="#d4f677"/>
+        </svg>
+        <span><strong>知点</strong><small>Edu ProMAIC</small></span>
+      </a>
+      <nav class="view-nav" aria-label="课堂入口">
+        <a id="studentLink" href="#student" aria-current="page">学生预习</a>
+        <a id="teacherLink" href="#teacher">教师备课</a>
+      </nav>
+      <button id="privacy" class="quiet" type="button" aria-haspopup="dialog">隐私与记录</button>
+    </div>
+  </header>
+
+  <main class="shell" id="main" tabindex="-1">
+    <div class="request-message" id="requestError" hidden>
+      <p id="requestErrorText" role="alert"></p>
+      <button class="secondary" id="retryButton" type="button" hidden>重试</button>
+    </div>
+    <div class="loading" id="loadingMessage" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="loadingText">正在加载课堂…</span>
+      <button id="cancelWait" class="quiet" type="button" hidden>停止等待</button>
+    </div>
+    <p id="notice" role="status" hidden></p>
+    <div id="studentView" hidden>
+      <section class="hero" aria-labelledby="studentTitle">
+        <div>
+          <p class="eyebrow">微积分翻转课堂 <span aria-hidden="true">/</span> 第 01 课</p>
+          <h1 id="studentTitle" tabindex="-1"></h1>
+          <p id="studentObjective"></p>
+        </div>
+        <p class="role-pill" id="studentRole"></p>
+      </section>
+
+      <section class="card waiting-card" id="unpublished" aria-labelledby="waitingTitle" hidden>
+        <div>
+          <p class="eyebrow" id="waitingBadge">课前任务</p>
+          <h2 id="waitingTitle">等待教师发布</h2>
+          <p id="waitingIntro">任务发布后，可以在这里阅读材料、练习和独立验证。</p>
+          <div class="actions">
+            <button id="quickStart" type="button" hidden>体验示例课</button>
+            <button class="secondary" id="reloadClassroom" type="button">检查发布状态</button>
+          </div>
+          <p class="muted" id="demoNote" hidden>体验会发布本节示例课。想自己发布，可切换到教师备课。</p>
+        </div>
+        <div id="previewSlot"></div>
+      </section>
+
+      <div class="learning-layout" id="published" hidden>
+        <aside class="card progress" aria-label="预习进度与设置">
+          <h2>本节进度</h2>
+          <ol id="progressSteps">
+            <li data-phase="reading"><span aria-hidden="true">1</span>图像预测</li>
+            <li data-phase="practice"><span aria-hidden="true">2</span>概念练习</li>
+            <li data-phase="verification"><span aria-hidden="true">3</span>独立验证</li>
+            <li data-phase="complete"><span aria-hidden="true">4</span>预习结果</li>
+          </ol>
+          <section class="preferences" id="preferences" hidden>
+            <label for="helpMode">何时给我线索</label>
+            <select id="helpMode" aria-describedby="modeDescription">
+              <option value="auto">根据作答主动引导</option>
+              <option value="ask">先问我</option>
+              <option value="manual">只在我求助时显示</option>
+            </select>
+            <p id="modeDescription" class="muted"></p>
+            <button class="quiet" id="toggleHelp" type="button">暂停提示</button>
+            <button class="quiet" id="resetMode" type="button" hidden>恢复默认</button>
+          </section>
+          <p class="privacy-note" id="sessionNumber" hidden></p>
+        </aside>
+        <div class="student-content">
+          <section class="card reading-card" id="reading" aria-labelledby="readingTitle" hidden>
+            <div class="section-heading">
+              <h2 id="readingTitle" tabindex="-1">只改一个点，极限会变吗？</h2>
+              <a class="source-link" id="lessonSource" hidden></a>
+            </div>
+            <p class="lead" id="prework"></p>
+            <div id="readingSlot">
+              <figure id="explorer" class="explorer">
+                <svg viewBox="0 0 360 220" role="img" aria-labelledby="plotLabel">
+                  <title id="plotLabel">直线在 x 等于 1 时挖去一点。实心点表示单独规定的函数值。</title>
+                  <defs>
+                    <pattern id="grid" x="18" y="12" width="32" height="32" patternUnits="userSpaceOnUse">
+                      <path d="M32 0H0V32" fill="none" stroke="#ccded8" stroke-width="1"/>
+                    </pattern>
+                  </defs>
+                  <rect x="18" y="12" width="324" height="180" rx="6" fill="url(#grid)"/>
+                  <path d="M18 192H342M90 16V192" fill="none" stroke="#829e98" stroke-width="1.2"/>
+                  <path d="M90 96H178V192" fill="none" stroke="#637e78" stroke-dasharray="4 4"/>
+                  <path d="M24 152 332 40" stroke="#087668" stroke-width="3.5" stroke-linecap="round"/>
+                  <circle cx="178" cy="96" r="6" stroke="#087668" stroke-width="3" fill="white"/>
+                  <circle cx="178" cy="32" r="6" id="plotPoint" stroke="#fff" stroke-width="1.5" fill="#ad4d1b"/>
+                  <g fill="#345751" font-size="13">
+                    <text x="70" y="101">3</text><text x="174" y="209">1</text>
+                    <text x="73" y="208">0</text><text x="337" y="209">x</text>
+                    <text x="52" y="23">h(x)</text>
+                    <text x="238" y="49" fill="#066457">y = x + 2</text>
+                    <text id="pointLabel" x="191" y="37" fill="#963e14">h(1) = 5</text>
+                  </g>
+                </svg>
+                <figcaption>
+                  <div class="plot-legend"><span>两侧趋近 <strong>3</strong></span><span>点值 <strong id="pointValue">5</strong></span></div>
+                  <label for="pointSlider">拖动实心点的高度</label>
+                  <input id="pointSlider" type="range" min="1" max="5" value="5" step="1">
+                  <p id="plotNote" class="muted" aria-live="polite"></p>
+                </figcaption>
+              </figure>
+            </div>
+            <fieldset class="prediction" id="prediction">
+              <legend>如果把 h(1) 从 5 改成 2，极限会怎样？</legend>
+              <p>先留一个判断。知点会结合下一题的作答，决定何时询问你。</p>
+              <div class="prediction-choices">
+                <label><input type="radio" name="prediction" value="point">跟着变成 2</label>
+                <label><input type="radio" name="prediction" value="stable">仍然是 3</label>
+                <label><input type="radio" name="prediction" value="gap">极限不存在</label>
+              </div>
+            </fieldset>
+            <div class="actions">
+              <button id="startSession" type="button">开始概念练习</button>
+              <small>预测可跳过，独立验证时知点会退出。</small>
+            </div>
+          </section>
+          <div class="exercise-grid" id="exercise" hidden>
+            <section class="card exercise-card" aria-labelledby="questionTitle">
+              <div class="section-heading">
+                <h2 id="questionTitle" tabindex="-1"></h2><span id="attempts" class="muted"></span>
+              </div>
+              <p class="verification-note" id="verificationNote" hidden>独立验证 · 本题只反馈对错。答错后可以重试，首次结果会保留。</p>
+              <form id="answerForm">
+                <fieldset id="answerGroup">
+                  <legend class="question" id="questionPrompt"></legend>
+                  <div class="options" id="answerOptions"></div>
+                </fieldset>
+                <button id="submitAnswer" type="submit" disabled>提交答案</button>
+              </form>
+              <p class="feedback" id="answerFeedback" role="status" aria-live="polite" hidden></p>
+            </section>
+            <section class="card help-panel" id="practiceHelp" aria-labelledby="helpTitle" hidden>
+              <div class="section-heading agent-heading">
+                <h2 id="helpTitle"><span class="agent-spark" aria-hidden="true">✦</span> 知点学伴</h2>
+                <span id="agentState" role="status"></span>
+              </div>
+              <p class="muted" id="hintStatus"></p>
+              <div id="invitation" hidden>
+                <p class="eyebrow">知点主动提醒</p>
+                <h3 id="inviteTitle">想一起核对一步吗？</h3>
+                <p id="inviteReason" role="status"></p>
+                <div class="actions">
+                  <button id="acceptHint" type="button">一起试试</button>
+                  <button class="secondary" id="deferHint" type="button">先自己试</button>
+                </div>
+                <button class="quiet" id="redirectHint" type="button">我卡在别处</button>
+              </div>
+              <div id="probePanel" hidden>
+                <p class="eyebrow" id="probeStage"></p>
+                <h3 id="probeTitle" tabindex="-1"></h3>
+                <p id="probeSetup"></p>
+                <div id="probeGraphic" hidden>
+                  <svg viewBox="0 0 300 146" role="img" aria-labelledby="probePlotLabel">
+                    <title id="probePlotLabel">实心点可以上下移动，左右两段直线保持不动。</title>
+                    <path d="M12 132H290M75 8V138" stroke="#9bb6ac" fill="none"/>
+                    <path d="M75 69H150V132" stroke="#73918a" stroke-dasharray="3 4" fill="none"/>
+                    <path d="M14 107L144 70.7M156 67.3L286 31" stroke="#0b7366" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <circle cx="150" cy="69" r="5.5" fill="white" stroke="#0b7366" stroke-width="2"/>
+                    <g id="movedDot">
+                      <circle cx="150" cy="27" r="5.5" fill="#b24a18"/>
+                      <text id="movedText" x="162" y="31" fill="#923711" font-size="13">h(1) = 5</text>
+                    </g>
+                    <text x="14" y="18" id="probePlotLegend" font-size="12" fill="#225f53">两侧趋势</text>
+                  </svg>
+                  <button id="probeMove" class="secondary" type="button">把实心点移到 2</button>
+                </div>
+                <div id="probeNumbers"></div>
+                <p id="probePrompt"></p>
+                <div id="probeChoices"></div>
+                <div class="actions"><button type="button" class="quiet" id="dismissProbe">回原题自己试</button></div>
+                <details class="hint-evidence"><summary>这个活动从哪里来？</summary><ul class="hint-citations" id="probeSource"></ul></details>
+              </div>
+              <div id="agentExit" role="status" hidden></div>
+              <div id="hintContent" hidden>
+                <span id="hintLevel"></span>
+                <p class="hint-text" id="hintText" hidden></p>
+                <div class="hint-example" id="hintExample" hidden>
+                  <h3>比较另一组数值</h3>
+                  <p id="hintExampleText"></p>
+                </div>
+                <details class="hint-evidence" id="hintEvidence" hidden>
+                  <summary>线索依据</summary>
+                  <p class="muted" id="hintOutcome" hidden></p>
+                  <p class="muted" id="hintMemory" hidden></p>
+                  <ul class="hint-citations" id="hintCitations" hidden></ul>
+                  <ol class="hint-steps" id="hintSteps" hidden></ol>
+                </details>
+              </div>
+              <div class="actions">
+                <button class="secondary" id="requestHint" type="button">获取线索</button>
+                <button class="quiet" id="collapseHint" type="button" hidden>收起线索</button>
+              </div>
+              <div id="consultPanel">
+                <h3>问问这节课</h3>
+                <p class="muted">查课包里的概念和例子，不代答。查到内容计为使用线索。</p>
+                <div id="examples" class="examples">
+                  <button data-topic="value" type="button">点值与极限</button>
+                  <button data-topic="sides" type="button">左右极限</button>
+                  <button data-topic="table" type="button">看数值表</button>
+                </div>
+                <form id="askForm">
+                  <label for="askInput" class="sr-only">输入课内问题</label>
+                  <textarea id="askInput" rows="2" placeholder="例如，约分时要注意什么？" aria-describedby="questionPrivacy inputCount" autocomplete="off"></textarea>
+                  <div class="ask-controls">
+                    <small id="inputCount">0 / 160</small>
+                    <button type="submit" id="askSubmit" class="secondary" disabled>查课包</button>
+                  </div>
+                </form>
+                <p class="muted" id="questionPrivacy">原句留在本页，只提交匹配到的主题。按 Enter 查询，Shift + Enter 换行。</p>
+                <div id="questionBlock" hidden>
+                  <p role="status" id="blockReason"></p>
+                  <button id="redact" type="button" class="secondary" hidden>移除个人信息</button>
+                </div>
+                <article id="courseAnswer" hidden>
+                  <h3 id="consultTitle"></h3>
+                  <p id="consultText" aria-live="polite"></p>
+                  <div id="consultExample"></div>
+                  <details id="consultSources" class="hint-evidence">
+                    <summary>核对课包出处</summary>
+                    <ul id="consultCitations" class="hint-citations"></ul>
+                  </details>
+                  <div class="actions">
+                    <button id="editQuestion" class="quiet" type="button">修改问题</button>
+                    <button id="followQuestion" class="quiet" type="button">换个角度</button>
+                    <button id="clearQuestion" class="quiet" type="button">清空问答</button>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+          <section class="card result-card" id="result" aria-labelledby="resultTitle" hidden>
+            <p class="eyebrow">本轮回顾</p>
+            <h2 id="resultTitle" tabindex="-1">预习已完成</h2>
+            <dl class="result-items">
+              <div><dt>概念练习</dt><dd id="practiceResult"></dd></div>
+              <div><dt>独立验证</dt><dd id="verificationResult"></dd></div>
+            </dl>
+            <p id="nextStep"></p>
+            <details class="review-example"><summary>回看图示</summary><div id="reviewSlot"></div></details>
+            <p class="muted">教师可在备课时查看本轮作答与提示记录。</p>
+            <div class="actions">
+              <button class="secondary" id="newSession" type="button">开始新一轮预习</button>
+              <a class="button" id="backToTeacher" href="#teacher" hidden>回看本轮记录</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="teacherView" hidden>
+      <section class="hero" aria-labelledby="teacherTitle">
+        <div>
+          <p class="eyebrow">微积分翻转课堂 <span aria-hidden="true">/</span> 教师备课</p>
+          <h1 id="teacherTitle" tabindex="-1">课堂准备工作台</h1>
+          <p>从练习到独立验证，哪些记录里仍然选了点上的函数值？</p>
+        </div>
+        <p class="role-pill" id="teacherRole"></p>
+      </section>
+      <section class="card publish-card" aria-labelledby="publishTitle">
+        <div>
+          <p class="eyebrow">预习任务 <span aria-hidden="true">/</span> <span id="publishStatus"></span></p>
+          <h2 id="publishTitle"></h2>
+          <p class="muted" id="teacherObjective"></p>
+        </div>
+        <div class="actions">
+          <button class="secondary" type="button" id="openPreview" aria-haspopup="dialog">预演知点的判断</button>
+          <button id="publishLesson" type="button" hidden>发布课前任务</button>
+          <a class="button secondary" id="openStudent" href="#student" hidden>打开学生端</a>
+        </div>
+      </section>
+      <section class="overview" aria-labelledby="overviewTitle">
+        <div class="section-heading">
+          <h2 id="overviewTitle">预习概况</h2>
+          <div class="actions">
+            <label for="resultFilter" class="sr-only">按验证结果筛选</label>
+            <select id="resultFilter">
+              <option value="all">全部验证结果</option>
+              <option value="first_pass">首次通过</option>
+              <option value="retry_pass">重试后通过</option>
+              <option value="attempted_not_passed">已提交未通过</option>
+              <option value="not_submitted">尚未提交验证</option>
+            </select>
+            <button class="secondary" id="refreshTeacher" type="button">刷新数据</button>
+            <button class="secondary" id="exportTeacher" type="button" aria-label="下载 CSV（当前筛选范围）">下载 CSV</button>
+          </div>
+        </div>
+        <dl class="metrics">
+          <div><dt>已开始</dt><dd data-metric="sessions">—</dd></div>
+          <div><dt>练习完成</dt><dd data-metric="practiceCompleted">—</dd></div>
+          <div><dt>用过线索</dt><dd data-metric="usedHint">—</dd></div>
+          <div><dt>已尝试验证</dt><dd data-metric="verificationStarted">—</dd></div>
+          <div><dt>验证首次通过</dt><dd data-metric="firstPass">—</dd></div>
+          <div><dt>预习完成</dt><dd data-metric="completed">—</dd></div>
+        </dl>
+        <section class="agent-review" aria-labelledby="reviewHeading">
+          <h3 id="reviewHeading">知点何时介入，何时退出？</h3>
+          <ol id="agentFunnel"></ol>
+          <p class="muted" id="agentSummary"></p>
+        </section>
+        <div class="teaching-note">
+          <h3 id="discussionTitle">课堂讨论建议</h3>
+          <p id="discussion"></p>
+          <p class="muted metrics-note" id="verificationMetrics" role="status"></p>
+        </div>
+      </section>
+      <div class="teacher-grid">
+        <section class="card" aria-labelledby="sessionsTitle">
+          <div class="section-heading">
+            <h2 id="sessionsTitle">预习记录</h2>
+            <span id="filterCount" class="muted"></span>
+          </div>
+          <p class="muted" id="sessionsEmpty">学生开始练习后，这里会出现预习记录。</p>
+          <ul class="session-list" id="recentSessions"></ul>
+          <nav id="pagination" aria-label="预习记录翻页" hidden>
+            <button type="button" id="prevPage" class="secondary">上一页</button>
+            <span id="currentPage"></span>
+            <button type="button" id="nextPage" class="secondary">下一页</button>
+          </nav>
+        </section>
+        <section class="card replay-card" id="replayPanel" aria-labelledby="replayTitle">
+          <h2 id="replayTitle" tabindex="-1">学习过程回放</h2>
+          <p class="muted" id="replayEmpty">选择一条预习记录，查看每次作答和提示。</p>
+          <div id="replayContent" hidden>
+            <p class="replay-summary" id="replaySummary"></p>
+            <p class="muted" id="timelineEmpty" hidden>这条记录还没有作答或提示。</p>
+            <section id="decisionReview" aria-label="干预过程与计错规则对照" hidden></section>
+            <details id="rawTimeline"><summary>逐步回放与课程出处</summary>
+              <ol class="timeline" id="timeline"></ol>
+            </details>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <dialog id="previewDialog" aria-labelledby="previewTitle">
+      <div class="section-heading">
+        <p class="eyebrow">教师预演 · 仅用模拟作答</p>
+        <button type="button" id="closePreview" class="quiet" autofocus>关闭</button>
+      </div>
+      <h2 id="previewTitle">换一个判断，知点还会提醒吗？</h2>
+      <p>选一条练习路径，比较同一组输入下的两种决定。预演不写入班级记录。</p>
+      <div id="previewPresets" class="examples">
+        <button type="button" data-example="early">一次错答就询问</button>
+        <button type="button" data-example="wait">错两次，先等一等</button>
+        <button type="button" data-example="different">换到约分检查</button>
+      </div>
+      <div class="simulation-input">
+        <label>图像预测
+          <select id="prior">
+            <option value="point">极限跟着点值变</option>
+            <option value="stable">极限仍然是 3</option>
+            <option value="gap">极限不存在</option>
+            <option value="none">跳过预测</option>
+          </select>
+        </label>
+        <label>算式第一次
+          <select id="firstChoice"><option value="a">选点值</option><option value="c">选不存在</option></select>
+        </label>
+        <label>第二次
+          <select id="secondChoice"><option value="">未再答</option><option value="a">选点值</option><option value="c">选不存在</option></select>
+        </label>
+        <label>第三次
+          <select id="thirdChoice" disabled><option value="">未再答</option><option value="a">选点值</option><option value="c">选不存在</option></select>
+        </label>
+      </div>
+      <div class="simulation-head" aria-hidden="true"><span>练习误选</span><span>连续错两次就提醒</span><span>知点的决定</span></div>
+      <div id="previewResult" aria-live="polite"></div>
+      <p class="muted">每次作答间隔 15 秒，学生继续尝试。两种策略各自遵守 60 秒的提醒间隔。</p>
+      <button type="button" class="secondary" id="retryPreview" hidden>重试</button>
+    </dialog>
+    <dialog id="privacyDialog" aria-labelledby="privacyTitle">
+      <h2 id="privacyTitle">隐私与记录</h2>
+      <p id="retentionNote"></p>
+      <p>浏览器在本页匹配提问主题。提问原句不会提交，刷新或离开本轮后清除。请勿输入真实姓名、证件号或联系方式。</p>
+      <p>课堂记录包括作答选项、时间、提示设置、求助主题和线索出处。教师按预习记录备课，下载表只含编号、次数、是否使用线索和验证结果。</p>
+      <p id="modelNote" hidden></p>
+      <div class="actions">
+        <button type="button" id="closePrivacy" autofocus>知道了</button>
+        <button type="button" class="secondary" id="forgetRound" hidden>删除本轮记录</button>
+        <button type="button" class="secondary" id="forgetTrial" hidden>清除本次试用</button>
+      </div>
+    </dialog>
+    <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmBody"></p>
+      <div class="actions">
+        <button type="button" id="keepRound" class="secondary" autofocus>取消</button>
+        <button type="button" id="confirmAction">确认</button>
+      </div>
+    </dialog>
+    <noscript><p class="request-message">请启用 JavaScript 后使用课堂工作台。</p></noscript>
+  </main>
+  <footer class="shell footer">
+    <span>知点 · 主动学习助手 | 微积分翻转课堂</span>
+    <span>示例课包 v1 · 待教师审阅</span>
+  </footer>
+</body>
+</html>

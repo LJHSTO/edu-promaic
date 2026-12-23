@@ -1,0 +1,43 @@
+[Unit]
+Description=ProMAIC proactive calculus classroom
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+DynamicUser=yes
+StateDirectory=edu-promaic-platform
+StateDirectoryMode=0700
+WorkingDirectory=/opt/edu-promaic-platform/current
+Environment=NODE_ENV=production
+Environment=PORT=3101
+Environment=PROMAIC_DATA=/var/lib/edu-promaic-platform
+Environment=PROMAIC_MASTER_FILE=%d/master
+EnvironmentFile=/etc/edu-promaic-platform/site.env
+LoadCredential=master:/etc/edu-promaic-platform/master
+ExecStart=/usr/bin/node code/backend/platform/server.js
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+MemoryMax=1G
+TasksMax=64
+LimitCORE=0
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

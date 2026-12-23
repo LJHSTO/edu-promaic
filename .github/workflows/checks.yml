@@ -17,12 +17,87 @@ jobs:
         node: [22, 24]
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: 设置 Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
+          cache: npm
+      - name: 安装检查工具
+        run: npm ci --ignore-scripts
       - name: 语法检查
         run: npm run check
-      - name: 单元与接口测试
-        run: npm test
+      - name: 静态检查
+        run: npm run lint
+      - name: 单元与接口测试及覆盖率
+        run: npm run test:coverage
+      - name: 课内问答与主动介入时机评测
+        run: npm run test:eval
+      - name: 在隔离数据库上验证 30 个学生同步完成 9 节课
+        run: node scripts/benchmark-platform.js --quick
+      - name: 浏览器交叉测试预演与可访问性检查
+        if: runner.os == 'Linux' && matrix.node == 22
+        run: npm run test:e2e
+      - name: 受保护入口 HTTPS 测试
+        if: runner.os == 'Linux'
+        run: npm run test:protected
+      - name: 重复检查
+        run: npm run quality:duplicates -- --threshold 0
+      - name: 依赖审计
+        run: npm audit --audit-level=high
+      - name: 检查 Linux 服务单元
+        if: runner.os == 'Linux'
+        run: |
+          unit_dir="$RUNNER_TEMP/edu-promaic-unit"
+          mkdir -p "$unit_dir"
+          sed "s|^ExecStart=/usr/bin/node |ExecStart=$(command -v node) |" deployment/linux/edu-promaic.service > "$unit_dir/edu-promaic.service"
+          sed "s|^ExecStart=/usr/bin/node |ExecStart=$(command -v node) |" deployment/linux/edu-promaic-trial.service > "$unit_dir/edu-promaic-trial.service"
+          sed "s|^ExecStart=/usr/bin/node |ExecStart=$(command -v node) |" deployment/linux/edu-promaic-platform.service > "$unit_dir/edu-promaic-platform.service"
+          systemd-analyze --man=no --recursive-errors=no verify "$unit_dir/edu-promaic.service" "$unit_dir/edu-promaic-trial.service" "$unit_dir/edu-promaic-platform.service"
+      - name: 核对账号库备份可恢复
+        if: runner.os == 'Linux'
+        run: |
+          export PROMAIC_DATA="$RUNNER_TEMP/promaic-a"
+          mkdir -m 700 "$RUNNER_TEMP/promaic-b"
+          node code/backend/platform/manage.js codes 1 > /dev/null
+          node code/backend/platform/manage.js backup "$RUNNER_TEMP/promaic-b/campus.sqlite"
+          cp "$PROMAIC_DATA/storage.key" "$RUNNER_TEMP/promaic-b/storage.key"
+          PROMAIC_DATA="$RUNNER_TEMP/promaic-b" node code/backend/platform/manage.js verify
+      - name: 启动安装后的 Linux 课堂服务
+        if: runner.os == 'Linux' && matrix.node == 22
+        run: bash tests/system/linux-service.sh
+      - name: 验证 Nginx 双段 HTTPS 与审计关联
+        if: runner.os == 'Linux' && matrix.node == 22
+        run: |
+          if ! command -v nginx >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends nginx
+          fi
+          nginx -v
+          node --test tests/system/nginx-gateway.js
+
+  postgres:
+    name: PostgreSQL 16 / 并发、浏览器与恢复
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 设置 Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: 安装锁定依赖，检查数据库程序
+        run: |
+          npm ci --ignore-scripts
+          if ! test -x /usr/lib/postgresql/16/bin/initdb; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends postgresql-16
+          fi
+      - name: 启动临时库，验证并发、幂等、迁移、师生流程和备份恢复
+        run: bash tests/system/postgres.sh

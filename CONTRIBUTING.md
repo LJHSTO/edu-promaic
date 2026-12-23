@@ -1,5 +1,7 @@
 # 贡献指南
 
+课堂改动从 `main` 拉取。先用 [双向互测指南](tests/交叉测试操作指南.md)复现现象。改动涉及课节、事件、配额或后台任务时，按[独立 PostgreSQL 测试](docs/software/PostgreSQL.md)检查并发、回滚和恢复。测试凭据、模型配置、未脱敏截图与草稿仅保存在本机。
+
 ## 任务与分支
 
 先在 [Issues](https://github.com/LJHSTO/edu-promaic/issues)说明问题、验收条件和关联需求，再在[项目看板](https://github.com/users/LJHSTO/projects/1/views/3)认领。缺陷使用仓库的中文表单，维护者确认优先级后添加 `priority:P0/P1/P2` 标签。
@@ -17,8 +19,12 @@
 ## 提交前检查
 
 ```powershell
+npm ci --ignore-scripts
 npm run check
-npm test
+npm run lint
+npm run test:coverage
+npm run test:eval
+npm run test:e2e
 ```
 
 还应按改动范围检查文档链接、中文显示和实际浏览器流程。涉及提示时机或保护阶段时，必须检查关闭、冷却、预算、主动求助和独立验证的组合。
