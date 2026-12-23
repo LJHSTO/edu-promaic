@@ -1,5 +1,45 @@
 # 知点质量与性能记录
 
+## 2026 年 12 月 23 日　PostgreSQL 与交叉测试
+
+[课堂版本 17aaf95](https://github.com/LJHSTO/edu-promaic/commit/17aaf9538cac61f9ada42ab0b410b410d36afebe) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51360404013) · [八个并发与恢复用例](../../tests/postgres/classroom.test.js) · [复现与回退](PostgreSQL.md) · [入口的原始缺陷 #34](https://github.com/LJHSTO/edu-promaic/issues/34)
+
+| 检查 | 本轮结果 | 取证范围 |
+|---|---|---|
+| 单元与集成 | 198 / 198 | `npm run test:coverage`。后端与核心引擎行 95.94%，分支 93.05%，函数 96.65%。分母包含新驱动与迁移模块，未合并 PostgreSQL 独立进程的覆盖率。 |
+| 问答与策略 | 73 / 73 | `npm run test:eval`，包括课内工具、拒答与策略输入。[问答复核](../../tests/eval/问答复核.md) |
+| 浏览器 | 36 / 36 | `npm run test:e2e`。新增未登录断网读图、通用表续填与导出。在 PostgreSQL 上另跑同一套中的 24 项账号课堂用例，全部通过。 |
+| PostgreSQL 16 | 8 / 8 | 迁入迁出、同码注册、重复事件、双处理器、草稿冲突、并发配额、写失败回滚、异常快照。CI 另验备份读回。 |
+| 系统测试 | 2 + 2 | 机构令牌入口和 Nginx 网关。当前课堂为项目账号与 Caddy，独立核对公网。 |
+| 静态检查 | 语法、ESLint、契约均通过 | jscpd 指定目录重复块 0，根锁文件 npm audit 报告 0，课程静态扫描器对 `code` 命中 0。 |
+
+### 三段独立测量
+
+**入场。** [入场脚本](../../scripts/benchmark-entry.js)在空的临时 PostgreSQL 中并行注册 30 名合成学生，再同时登录。每段 30 次均返回 200，注册 P50 / P95 为 781.572 / 1,356.435 ms，登录为 591.339 / 1,165.675 ms。审计通过。[汇总数据](media/engineering/pg-entry-17aaf95.json)
+
+**课堂操作。** [测量脚本](../../scripts/benchmark-platform.js)使用 macOS arm64、10 个逻辑核心、16 GiB、Node.js 26.13.0、PostgreSQL 16.16。本机 HTTP 回环，模型关闭。注册完成后，30 人每 5 秒同步发一批，共 120 批、9 节课、600.001 秒。计时包含 HTTP 和业务处理。观察阈值为 10 人，生成 1 份自动备课。按最近秩复算 [3,600 条原始记录](media/engineering/pg-classroom-17aaf95.json)与各动作分位数。
+
+| 请求 | 样本 | P50 / ms | P95 / ms | P99 / ms | 最大 / ms | 非 200 |
+|---|---:|---:|---:|---:|---:|---:|
+| 全部课堂动作 | 3,600 | 25.768 | 53.288 | 99.262 | 248.771 | 0 |
+| 其中的选择作答 | 1,350 | 30.061 | 62.806 | 86.721 | 105.415 | 0 |
+
+**公网模型。** [去标识节点与用量](media/engineering/pg-model-17aaf95.json)来自单独的合成班。教师授权观察 1 人并退出，学生做出预测及误选。学生邀请 28.01 ms、0 次调用。接受后 670.25 ms、1 次调用、730 tokens。切换方式 6.47 ms、撤去帮助 5.23 ms，均在本地完成。后台检索原声、预演条件、提交提案共 3 次模型调用，3,169 tokens，待审结果耗时 2,019.43 ms。时长取自服务内单次追踪，独立于上表的 HTTP 分位数。
+
+### 早期决策接口的固定规格复跑
+
+[GitHub Actions](https://github.com/LJHSTO/edu-promaic/actions/runs/51360389454)使用 4 核、8 GiB。预热 100 次，纯规则和串行 HTTP 各测 1,000 次。并发为 30 人每 5 秒一批，持续 600 秒。仅测 `/api/decision/evaluate` 与规则函数，不含登录、课堂库及推理。[环境、阈值和逐次耗时](media/engineering/decision-benchmark-17aaf95.json)
+
+| 路径 | P50 / ms | P95 / ms | P99 / ms | 失败率 |
+|---|---:|---:|---:|---:|
+| 规则函数 | 0.000962 | 0.002084 | 0.002575 | 函数计时 |
+| 串行 HTTP | 0.560 | 0.904 | 1.045 | 0 / 1,000 |
+| 并发 HTTP | 12.733 | 21.039 | 24.342 | 0 / 3,600 |
+
+### 公网复验
+
+48 个公开资源逐字节一致，产品视频摘要一致，分段请求 206。复核迁移前的教师和四名合成学生，保留待审建议、可播放音轨、未完成邀请、已完成和未开始状态。首屏加载后断网可回答本图问题，320 至 1,440px 八种宽度检查输入及布局。通用测试表可在断网后填写、保存草稿、重新读入和导出。12 月 24 日由其他组独立填写[用户报告](../../tests/给测试组的说明.md)，首次使用耗时与主观判断待收回。
+
 ## 2026 年 12 月 20 日回归
 
 [课堂运行版本 1c3d488](https://github.com/LJHSTO/edu-promaic/commit/1c3d4884230cd1e149dcd4bda92bf9bca6ebf734) · [Windows 临时目录清理修复](https://github.com/LJHSTO/edu-promaic/commit/7b9be1bacc66b3dccce45f2efc66ba9a425ca9fe) · [四组 CI 复验](https://github.com/LJHSTO/edu-promaic/actions/runs/50647951666) · [缺陷复验](code_review.md)
@@ -40,7 +80,7 @@
 
 第二轮 9 份均能回查，两个指定问题都提到了要区分的概念。第一轮共 27 次响应、25,956 tokens，第二轮 23 次、22,371 tokens。两轮样本不足以推断稳定的节省比例，概念词匹配仍需教师核对数学含义。复测命令为 `node scripts/verify-planning.js --online`，需事先设置已获授权的 `PROMAIC_MODEL_FILE`。该命令只发课内材料和构造的统计，最多调用 36 次。
 
-## 已登录课堂的并发测量
+## 12 月 20 日已登录课堂的并发测量（SQLite）
 
 在 macOS arm64、10 个逻辑核心、16 GiB、Node.js 26.13.0 上，独立工作线程启动课堂服务，每次运行新建临时 SQLite，关闭外部模型。完成教师开班与 30 个学生账号的注册后开始计时。每 5 秒一次，同时发出 30 个学生操作，持续 600 秒。记录发送到解析响应的本机 HTTP 用时，按最近秩计算分位数。
 

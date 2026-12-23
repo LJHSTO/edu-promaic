@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-23",
+  "database": "PostgreSQL 16.16",
+  "scenario": "isolated synthetic class",
+  "lesson": "values",
+  "teacherLoggedOut": true,
+  "triggerThreshold": 1,
+  "rows": [
+    {
+      "origin": "teacher",
+      "action": "prepare",
+      "status": "pending",
+      "route": "online",
+      "ms": 2019.43,
+      "nodes": [
+        "read_class",
+        "choose_tool",
+        "search_openmaic",
+        "choose_tool",
+        "preview_conditions",
+        "choose_tool",
+        "propose_lesson"
+      ],
+      "calls": [
+        {
+          "model": "deepseek-flash",
+          "protocol": "tools",
+          "ms": 423.31,
+          "usage": {
+            "input": 662,
+            "output": 34
+          },
+          "result": "ok"
+        },
+        {
+          "model": "deepseek-flash",
+          "protocol": "tools",
+          "ms": 863.15,
+          "usage": {
+            "input": 1142,
+            "output": 34
+          },
+          "result": "ok"
+        },
+        {
+          "model": "deepseek-flash",
+          "protocol": "tools",
+          "ms": 712.57,
+          "usage": {
+            "input": 1193,
+            "output": 104
+          },
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "origin": "feedback",
+      "action": "probe",
+      "status": "withdraw",
+      "route": "local",
+      "ms": 5.23,
+      "nodes": [
+        "understand",
+        "observe",
+        "probe"
+      ],
+      "calls": []
+    },
+    {
+      "origin": "feedback",
+      "action": "probe",
+      "status": "switch",
+      "route": "local",
+      "ms": 6.47,
+      "nodes": [
+        "understand",
+        "observe",
+        "probe"
+      ],
+      "calls": []
+    },
+    {
+      "origin": "accepted",
+      "action": "accept",
+      "status": "deliver",
+      "route": "online",
+      "ms": 670.25,
+      "nodes": [
+        "understand",
+        "observe",
+        "retrieve",
+        "plan",
+        "execute"
+      ],
+      "calls": [
+        {
+          "model": "deepseek-flash",
+          "protocol": "tools",
+          "ms": 652.37,
+          "usage": {
+            "input": 677,
+            "output": 53
+          },
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "origin": "observe",
+      "action": "answer",
+      "status": "invite",
+      "route": "local",
+      "ms": 28.01,
+      "nodes": [
+        "understand",
+        "observe"
+      ],
+      "calls": []
+    }
+  ]
+}

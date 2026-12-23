@@ -2,7 +2,9 @@
 
 12 月 24 日互测时，测试组用代号填写[交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html)，按实际操作导出。被测组汇总原始观察，保留未覆盖和失败项，按影响范围排定复测次序。12 月 31 日前复核公网入口、回放和恢复记录。
 
-普通缺陷按[模板](../../.github/ISSUE_TEMPLATE/bug_report.yml)记录版本、环境、步骤、预期、实测、修复和复验。公开截图遮盖个人信息、入班凭据与恢复码。涉及访问权限或真实数据的问题通过受控渠道处理。[当前 PR](https://github.com/LJHSTO/edu-promaic/pull/21)汇总可公开的检查结果。
+本组测其他组时使用[通用表](https://edu-foundation.ecnu.edu.cn/promaic/check.html#peer)，列出被测作品、自己实际用的设备和版本。发给测知点的同学[简短说明](../../tests/给测试组的说明.md)，登录资料单独交接。双方核对原报告与复测记录的对应题号。
+
+普通缺陷按[模板](../../.github/ISSUE_TEMPLATE/bug_report.yml)记录版本、环境、步骤、预期、实测、修复和复验。公开截图遮盖个人信息、入班凭据与恢复码。涉及访问权限或真实数据的问题通过受控渠道处理。[课堂交付 PR](https://github.com/LJHSTO/edu-promaic/pull/21)汇总可公开的检查结果。
 
 <details>
 <summary>11 月协作分工与沟通约定</summary>

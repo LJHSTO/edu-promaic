@@ -1,5 +1,7 @@
 # 知点怎样决定何时提供帮助
 
+12 月 23 日的[课堂实测](../software/media/engineering/pg-model-17aaf95.json)记录了两类主动行为。学生图先看预测和作答，符合条件就发出可拒绝的邀请。教师图按约定人数启动，依次查原声、预演、提交建议。两条路径由[事务与待办](../software/PostgreSQL.md)衔接。首屏本图计算只解释当前函数，不参与学习判断。
+
 在“函数值与极限”里，第一道练习选 4 的学生可能在看实心点，也可能只是不小心。知点保留学生先前的预测，再决定是否值得请他核对。教师端可以固定这次误选，只改预测，观察决定是否改变。
 
 [课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [决策代码](../../code/core_engine/tutor/coach.js) · [课内事件](../../code/core_engine/tutor/studio.js) · [早期规则方案](https://github.com/LJHSTO/edu-promaic/blob/8c9c11a8d60cb6f0925d2b0eac08528498180aca/docs/algorithm/research.md)

@@ -1,5 +1,7 @@
 # 答辩操作对照
 
+12 月 23 日补充[公网首屏](../engineering/first-question.png)。先在本地计算图上改变点值，再进入教师与学生的独立窗口。[PostgreSQL 联调](../engineering/pg-model-17aaf95.json)保留了教师退出后的一次三轮自动备课。下方早先录制的两轮路径仍可在[时间轴](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#automatic)查看。
+
 [现场讲稿](../../../slides/答辩讲稿.md) · [课程总结](../../../retrospection/课程总结报告.md) · [产品视频](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)
 
 下列画面来自工程联调，覆盖了几条不同的学习记录。账号使用测试代号。先从[工作台](workspace.png)选择“函数值与极限”。

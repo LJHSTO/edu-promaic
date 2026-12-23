@@ -2,13 +2,13 @@
 
 [公网测试环境](https://edu-foundation.ecnu.edu.cn/promaic/) · [健康检查](https://edu-foundation.ecnu.edu.cn/promaic/api/health) · [运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)
 
-12 月 20 日验证的课堂使用 Ubuntu 24、Node.js 24、单进程 SQLite 和 systemd。生产配置只在本机回环接收来自 HTTPS 网关的请求。公网使用路径 `/promaic/`，入口程序是 [platform/server.js](../../code/backend/platform/server.js)。课堂程序版本为 [1c3d488](https://github.com/LJHSTO/edu-promaic/commit/1c3d4884230cd1e149dcd4bda92bf9bca6ebf734)，产品视频单独更新到 [8c9c11a](https://github.com/LJHSTO/edu-promaic/commit/8c9c11a8d60cb6f0925d2b0eac08528498180aca)。[安全与合规事项](security.md)
+12 月 23 日，[公网测试环境](https://edu-foundation.ecnu.edu.cn/promaic/)使用 Ubuntu 24、Node.js 24、PostgreSQL 16.16 和 systemd。Caddy 把 `/promaic/` 下的请求转给回环地址上的[课堂服务](../../code/backend/platform/server.js)。[课堂版本 17aaf95](https://github.com/LJHSTO/edu-promaic/commit/17aaf9538cac61f9ada42ab0b410b410d36afebe) · [数据库初始化、迁移与恢复](PostgreSQL.md) · [安全与合规事项](security.md)
 
-12 月 20 日先在隔离目录校验发布包摘要，使用动态用户、内存数据库预检注册和备课。在线备份通过校验后切换版本，验证[数据库就绪](https://edu-foundation.ecnu.edu.cn/promaic/api/ready)、会话状态和运行模块。公网比对 46 个前端文件，产品视频的分段请求返回 206。实测教师退出后仍可触发后台备课，学生初次打开时绑定的版本在教师另行发布后保持不变。
+发布前用旧库的隔离快照演练迁移、回迁和原生恢复。停写后从最终快照迁入 20 张目标表，原有学习事件补齐回执。切换后检查[数据库就绪](https://edu-foundation.ecnu.edu.cn/promaic/api/ready)、旧教师和四个合成学生账号、课件音轨、未完成邀请和待审核建议。48 个前端文件与本地一致，产品视频分段返回 206。
 
-[先前的智能体版本](https://github.com/LJHSTO/edu-promaic/commit/85db29d318e3cbccd0b3f084a4c10d58a606d612)已加入运行记录、观察和备课表。当前版本增加静态分析页，无需再迁移数据。切换后已用原有两个账号核对未完成的邀请、待审核建议和原声播放。教师端导出 JSON 后可断网复算，模型未参与这一步。
+生产进程通过 PostgreSQL 的本机套接字访问数据，不对外开放数据库端口。应用启动时检查密钥和 schema 版本，只有明确的管理命令可以建表或迁入。配置缺失时应检查覆盖单元和凭据，避免误启动一套空的本地开发环境。
 
-升级前保留已验证的完整备份。回退到旧程序时不会处理这些待办，停用观察后再切换可避免重新升级时继续处理旧任务。在途任务租约为 45 秒。手动备课使用 SSE，网关应保持事件流响应，按顺序核对 step 和 result。上游推理不可用时课堂继续提供本地课包，数据库就绪探针独立检查存储。
+后台任务租约为 45 秒。手动备课使用 SSE，网关应保持事件流响应，按顺序核对 step 和 result。上游推理不可用时课堂仍提供本地课包。数据库就绪探针独立检查存储。
 
 ## 构建与发布
 
@@ -53,6 +53,10 @@ sudo systemd-analyze verify /etc/systemd/system/edu-promaic-platform.service
 sudo systemctl daemon-reload
 ```
 
+## 数据库与首次启用
+
+要复制公网部署，先启动[数据库单元](../../deployment/linux/edu-promaic-db.service)，按[数据库文档](PostgreSQL.md)配置应用凭据、初始角色和数据。首次安装在下方建立 `current` 链接后、启动应用前执行初始化和收权。已有 SQLite 站点升级时先停写迁入，再启用应用。后续兼容同一结构的普通发布不重复迁移。
+
 ## 切换版本和验收
 
 升级时先执行备份，记录旧的 `current` 指向和视频摘要。首次发布从建立链接开始。
@@ -66,28 +70,29 @@ sudo systemctl is-active edu-promaic-platform
 sudo "$root/platform-admin" verify
 url=https://edu-foundation.ecnu.edu.cn/promaic
 curl -fsS "$url/api/health"
+curl -fsS "$url/api/ready"
 curl -fsS "$url/trace.html" | cmp - code/frontend/platform/trace.html
 curl -fsS -o /dev/null -w '%{http_code}\n' "$url/check.html"
 curl -fsS --range 0-63 -o /dev/null -w '%{http_code}\n' "$url/intro.mp4?v=2"
 ```
 
-健康检查应返回 `{"ready":true}`，记录表 200，视频分段 206。再用两个独立浏览器检查下列操作。
+存活和就绪检查均应返回 `{"ready":true}`，记录表 200，视频分段 206。再用两个独立浏览器检查下列操作。
 
 - 在安全终端执行 `sudo /opt/edu-promaic-platform/platform-admin codes 1`，私下交给教师。开班码默认 30 天内可用一次。教师注册、创建班级、发布“函数值与极限”。
 - 学生用班级邀请码加入，在 OpenMAIC 页面展开推理、播放原声、改变参数。接受一次邀请，在另一台设备接续，完成独立检查。教师刷新后可以回放。全程步骤见[答辩讲稿](../slides/答辩讲稿.md)。
 - 若已配置模型，经用户选择开启后，检查自由问题的回复来源、工具和讲解片段。关闭后验证本地材料仍然可用。使用无个人信息的测试问题。
 
 - 教师预览名单、确认布置，学生跨设备完成结论与理由两步。核对独立题首答、回访问答、导出和投屏。停止屏幕共享后再退出投屏。
-- 复查上一版账号和课程能否读取。回访与收藏使用新增的两张表，保留原有学习记录。升级前在线备份，升级后分别核验新库和最近备份。
+- 复查上一版账号和课程能否读取。用两个不同角色检查回访和收藏的访问范围。升级前在线备份，升级后分别核验新库和最近备份。
 
 12 月 19 日，候选程序先在临时用户和隔离数据库上启动。第一次切换时，发布脚本的文本匹配没有识别新模块，按预案自动切回旧版。后续改用文件摘要核对并重新发布。最终版本检查 34 份公开资源，验证健康状态、视频分段、登录接续、回访结果和模型服务。[联调记录](code_quality.md)
 
 ## 备份与回滚
 
-`sudo /opt/edu-promaic-platform/platform-admin backup` 调用 SQLite 在线备份，检查数据库完整性，把副本放入独立的 root 私有目录，再用原密钥打开副本核验审计签名。2026 年 12 月 19 日已在测试机完成上述过程。备份文件和对应密钥分开保管，备份目录应纳入机构的异地备份与留存方案。[管理脚本](../../deployment/linux/platform-admin.sh) · [数据库工具](../../code/backend/platform/manage.js)
+`sudo /opt/edu-promaic-platform/platform-admin backup` 生成可单独验证的 `campus.sqlite`。公网使用 PostgreSQL 一致性快照导出，保留原生 `pg_dump -Fc` 备份。恢复前先在新库用 `pg_restore -e -1` 复原，核对审计、数据和原账号流程。备份和主密钥分开受控保存。参见[两条已验证的恢复路径](PostgreSQL.md)和[管理员脚本](../../deployment/linux/platform-admin.sh)。
 
-- **回滚程序时**，先确认数据格式兼容，再把 `release` 指向上次验证的目录，按上节的方式切换链接、重启并验收。视频可单独切回上一版。
-- **恢复数据时**，先将备份复制到隔离目录，用匹配的主密钥和目标程序运行 `manage.js verify`。确认恢复点和影响范围后，停止写入并另存故障现场，保留原库、WAL 与 SHM。保持系统目录的所有权和访问权限，使用已验证的副本替换数据库。不可混用原库的 WAL、SHM。启动后复核登录、作答、历史版本和教师统计。
+- **回滚程序时**，先确认驱动和结构兼容。已发生新写入时不可直接启用切换前的旧库。保持当前数据库，再把 `release` 指向上次验证的目录，按上节的方式切换链接、重启并验收。视频可单独切回上一版。
+- **本地 SQLite 恢复时**，先将备份复制到隔离目录，用匹配的主密钥和目标程序运行 `manage.js verify`。确认恢复点和影响范围后，停止写入并另存故障现场，保留原库、WAL 与 SHM。保持系统目录的所有权和访问权限，使用已验证的副本替换数据库。不可混用原库的 WAL、SHM。启动后复核登录、作答、历史版本和教师统计。
 - **本机开发**默认地址为 [127.0.0.1:3000](http://127.0.0.1:3000/)。使用 `npm run admin -- verify` 或 `npm run admin -- backup /path/to/new.sqlite`。默认存储位于 `output/platform`。该密钥与公网环境各自独立。
 
 <details>

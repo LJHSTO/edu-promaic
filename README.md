@@ -4,6 +4,17 @@
 
 知点是面向微积分翻转课堂的主动学习智能体。学生做题前在 OpenMAIC 课件上预测，做题时知点把两次判断放在一起，决定继续等待、先征求同意，还是启动一项小检查。老师也可以预先指定关注人数。同类误选达到设定人数时，系统会准备一份带课件原声的开场建议，交给老师审核。
 
+## 12 月 24 日交叉测试
+
+| 目的 | 从这里开始 |
+|---|---|
+| 第一次使用 | [打开知点](https://edu-foundation.ecnu.edu.cn/promaic/)，在函数图下选示例或自己提问。Enter 发送，Shift+Enter 换行。问题只在当前页面计算。 |
+| 其他组测知点 | [给测试组的说明](tests/给测试组的说明.md) · [填写知点报告](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [Markdown 空表](tests/ProMAICagent_demo_user_test.md) |
+| 我们测其他组 | [按 33 题操作](tests/交叉测试操作指南.md) · [填写其他组报告](https://edu-foundation.ecnu.edu.cn/promaic/check.html#peer) · [通用空表](tests/XXXagent_demo_user_test.md) |
+| 复核工程实现 | [系统架构](docs/software/architecture.md) · [PostgreSQL 迁移与恢复](docs/software/PostgreSQL.md) · [原始测量与缺陷](docs/software/code_quality.md) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51360404013) |
+
+班级协作需要组织者私发学生邀请码，教师独立开班需一次性开班码。请先独立试用，再看下面的演示路径。
+
 [![知点产品介绍封面。点击观看 140 秒产品介绍](docs/software/media/原型封面.png)](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)
 
 [智能体工程实录（1 分 31 秒）](docs/software/media/智能体工程实录.mp4)从教师授权观察开始，展示教师退出后，学生如何触发一份备课建议。可以在画面中核对工具调用、时机对照、实际用量和审核结果。
@@ -12,10 +23,10 @@
 
 ## 从学生的一次误选到教师的下一节课
 
-[系统架构与中间件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [技术选型](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [运行版本 1c3d488](https://github.com/LJHSTO/edu-promaic/commit/1c3d4884230cd1e149dcd4bda92bf9bca6ebf734)
+[系统架构与中间件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [技术选型](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [课堂版本 17aaf95](https://github.com/LJHSTO/edu-promaic/commit/17aaf9538cac61f9ada42ab0b410b410d36afebe)
 
 - 学生端用 LangGraph 条件路由决定时机。学生接受后，DeepSeek 可在本课工具和材料中选择活动。计算、判分和独立题禁助由课堂服务执行。
-- 教师端采用有界工具循环。备课时可以检索 OpenMAIC 片段、计算两次操作的差异，再提交问题和课件建议。后台任务与触发它的作答一起写入 SQLite。
+- 教师端采用有界工具循环。备课时可以检索 OpenMAIC 片段、计算两次操作的差异，再提交问题和课件建议。服务将触发证据、作答和待办一并写入 PostgreSQL 16，后台领取任务后再推理。
 - 教师可以沿同一次帮助查看触发依据、实际节点、模型请求和用量。对照三种介入偏好时不改动作答。确认提案后先存为草稿，发布的新版本只影响新开学习。
 
 ![教师登录后看到本班自动生成的建议、课件引用和实际调用](docs/software/media/engineering/live-plan.png)
@@ -72,7 +83,7 @@
 使用 Node.js 22.16 或更新版本。首次安装需要 npm，已打包课件可以直接运行。执行以下命令检出课堂版本。
 
 ```sh
-git clone --branch codex/flipped-classroom-mvp https://github.com/LJHSTO/edu-promaic.git
+git clone https://github.com/LJHSTO/edu-promaic.git
 cd edu-promaic
 npm ci --ignore-scripts
 npm run admin -- codes 1
@@ -81,9 +92,13 @@ npm start
 
 打开 [本机工作台](http://127.0.0.1:3000/)。上面的管理命令生成一枚本机教师开班码，教师注册时使用。学生可以先注册。独立浏览器或普通窗口加无痕窗口适合同时操作师生两端。注册后的恢复码只显示一次，需自行保管。
 
-本机首次启动会创建 `output/platform/`，其中包括数据库与本机存储密钥。要保留账号，备份时需同时保护好数据库与对应的密钥。课程检索、数值工具、主动邀请和判分可在本机运行。配置推理服务且用户开启在线讲解后，系统才会请求 DeepSeek。[部署与恢复](docs/software/deployment.md) · [安全设计与等保对照](docs/software/security.md)
+公网使用 PostgreSQL 16.16 和 `pg` 连接池。按上述步骤本机默认使用 SQLite，首次启动会创建 `output/platform/`，其中包括数据库与本机存储密钥。要保留账号，备份时需同时保护好数据库与对应的密钥。课程检索、数值工具、主动邀请和判分可在本机运行。配置推理服务且用户开启在线讲解后，系统才会请求 DeepSeek。[部署与恢复](docs/software/deployment.md) · [安全设计与等保对照](docs/software/security.md)
+
+需要复现公网存储行为时，参考 [PostgreSQL 快速启动](docs/software/PostgreSQL.md)，在独立测试环境运行 `bash tests/system/postgres.sh`。
 
 ## 工程验证
+
+12 月 23 日通过 198 项单元与集成测试、73 项专项评测、36 项浏览器测试、8 项 PostgreSQL 专项测试。30 个已登录合成账号持续 10 分钟操作 9 节课，[3,600 次请求](docs/software/media/engineering/pg-classroom-17aaf95.json)全部成功，P95 为 53.288 ms。该项使用本机 HTTP，关闭模型。[公网合成班](docs/software/media/engineering/pg-model-17aaf95.json)另测到教师退出后一次三轮工具调用，2,019.43 ms 生成待审提案。
 
 ```sh
 npm run check

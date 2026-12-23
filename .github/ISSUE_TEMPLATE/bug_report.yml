@@ -7,14 +7,14 @@ body:
     id: environment
     attributes:
       label: 运行环境
-      description: 请提供操作系统、浏览器、Node.js 版本和提交版本。不要粘贴密钥或学生信息。
+      description: 互测请填日期、设备、浏览器、窗口宽度、公开入口或版本。开发环境可另填 Node.js 和数据库版本。请勿公开账号、口令、邀请码或学生信息。
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: 复现步骤
-      description: 从启动服务开始，写出题目、操作顺序和触发条件。
+      description: 写明从哪个页面开始、使用哪个角色、课节、选项和顺序。若与主动介入有关，注明先前预测、帮助偏好和当时阶段。
     validations:
       required: true
   - type: textarea
@@ -45,4 +45,9 @@ body:
     id: requirement
     attributes:
       label: 关联需求或议题
-      description: 如 FR-4.2、NFR-8 或已有 issue 编号。
+      description: 可填写互测题号和记录号，如 H9、S04，或需求、已有 Issue 编号。
+  - type: textarea
+    id: verification
+    attributes:
+      label: 修复和复测
+      description: 维护者补充修复提交、回归用例、复测版本和结果。保留最初的失败记录。

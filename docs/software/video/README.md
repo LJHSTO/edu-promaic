@@ -1,5 +1,7 @@
 # 知点产品介绍
 
+12 月 23 日更新[现场入口](https://edu-foundation.ecnu.edu.cn/promaic/)和[讲稿](../../slides/答辩讲稿.md)。原产品介绍与下方工程录像保留录制时的画面。首屏已可直接问当前函数图，课堂存储已迁入 PostgreSQL 16。现场操作可用[最新截图](../media/engineering/first-question.png)对照。
+
 [在线播放](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2) · [仓库成片](../media/原型完整体验.mp4) · [同步字幕](产品介绍.srt) · [进入课堂](https://edu-foundation.ecnu.edu.cn/promaic/)
 
 140 秒，1920 × 1080，30 fps。原片的 15 个场景和六处点击声保持原时序。本版在原有 Remotion 组件中更新了四单元课程页和帮助偏好，插入 OpenMAIC 例题原页。片中的师生操作按示例情境编排。

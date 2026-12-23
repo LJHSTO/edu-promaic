@@ -8,6 +8,7 @@
 
 ```mermaid
 flowchart TB
+  H[首屏本图问题] -->|仅此页面| J[浏览器数值计算]
   A[学生工作台 · ES Modules] -->|同源请求| C[HTTPS 入口与 Caddy]
   B[教师工作台 · Fetch 读取 SSE] --> C
   M[OpenMAIC 沙箱] -->|页面、控件与读数| A
@@ -15,7 +16,7 @@ flowchart TB
   N --> S[学习服务 · 版本与事件去重]
   S --> L[主动学伴 · LangGraph 条件路由]
   L -->|获准的活动| T[课包检索与数值工具]
-  L -->|提交本轮结果| D[(SQLite WAL)]
+  L -->|提交本轮结果| D[(PostgreSQL 16)]
   T --> D
   D -->|同一事务登记到期工作| O[备课队列 · 租约领取]
   O --> P[备课智能体 · LangGraph 工具循环]
@@ -40,10 +41,20 @@ flowchart TB
 | 接入 | [网关示例](../../deployment/linux/caddy-platform.example.conf)、[HTTP 服务](../../code/backend/platform/server.js) | HTTPS 入口转发到 Caddy，Caddy 在子路径分流视频与课堂请求。Node 只监听回环，检查来源、正文大小和会话 Cookie |
 | 服务中间件 | [范围与路由](../../code/backend/platform/service.js)、[模型网关](../../code/backend/platform/runtime.js) | Zod 校验输入，业务服务复核身份与班级归属。每轮模型请求检查配额和并发，计时并记录服务商报告的用量 |
 | 编排 | [学习图](../../code/core_engine/tutor/coach.js)、[备课图](../../code/core_engine/tutor/lesson-agent.js) | LangGraph JS 1.7.5 管理条件分支与循环。LangChain Core 1.5.1 封装课内检索和计算工具，原生函数调用共用 Zod 定义 |
-| 存储与任务 | [SQLite](../../code/backend/platform/store.js)、[观察与待办](../../code/backend/platform/watch.js) | WAL、短写事务、唯一键、带期限的任务租约。学习详情、提案和运行记录等字段加密 |
+| 存储与任务 | [PostgreSQL 16 与 pg](../../code/backend/platform/postgres.js)、[事务](../../code/backend/platform/store.js)、[观察与待办](../../code/backend/platform/watch.js) | 连接池、事件唯一键、事务发件箱、带租约的任务领取。学习详情、提案和运行记录等字段加密 |
 | 交付 | [systemd 单元](../../deployment/linux/edu-promaic-platform.service)、[管理脚本](../../deployment/linux/platform-admin.sh) | 受限进程、独立凭据、在线备份、审计校验。版本目录与数据目录分离 |
 
 [锁文件](../../package-lock.json)固定依赖版本。公网运行 Node.js 24。模型配置只在服务端读取，浏览器只接触当前账号能看到的课件与业务结果。
+
+### 三个入口的计算边界
+
+- [问问这张图](../../code/frontend/platform/figure-question.js)调用[本地图形计算](../../code/core_engine/learning_agent/figure.js)，读取实心点和当前采样精度。问题、答案不上传、不写历史。移动点后计算会随当前状态更新。
+- 登录后，浏览器把课件事件、题目选择和用户偏好交给学习图。服务端确认任务、课节版本和独立作答阶段。判断是否邀请不依赖模型可用性。
+- 教师离线期间，已授权的观察仍能触发工作。12 月 23 日的[公网合成班](media/engineering/pg-model-17aaf95.json)中，模型先查原声，再调用条件预演，最后提案。实际走了三轮。其他任务可提前结束，次数由可用证据和预算共同决定。
+
+### 作答如何触发后台工作
+
+[提交事件](../../code/backend/platform/study.js)先读状态并运行决策。提交前重新核对账号、版本与课程，在同一 PostgreSQL 事务写入事件回执、学习记录、运行轨迹、观察证据及到期待办。重复事件只记一次，收尾失败会回滚整个事务。处理器以 `FOR UPDATE SKIP LOCKED` 领取待办，提交后才请求模型。租约过期可重领，写提案前要重新确认授权。用 [PG-03 至 PG-07](../../tests/postgres/classroom.test.js)复现重传、抢占、并行编辑与回滚。详见[数据库设计和恢复](PostgreSQL.md)。
 
 ## 学习端采用事件驱动的状态图
 
@@ -71,7 +82,7 @@ flowchart TB
 ```mermaid
 sequenceDiagram
   participant S as 学生
-  participant D as SQLite
+  participant D as PostgreSQL
   participant W as 备课处理器
   participant A as 工具循环
   participant T as 教师
@@ -130,4 +141,4 @@ sequenceDiagram
 
 [HCI r43](https://github.com/LJHSTO/calculus-quest-experiment/tree/0dee278d62fcbfce9ee3480558e91ffa36d33b54)提供了课件、介入时机与学习者控制的设计参考。本项目独立管理师生账号、班级权限、课程发布、任务队列、模型额度和审计。共享范围限于授权推理服务，研究分组、受试者记录和量表不进入课堂服务。
 
-部署为单机单进程。配额与任务状态持久化，活动请求锁、并发计数与熔断状态在进程内。扩展到多实例时，需要共享请求锁和流量控制并验证队列竞争。教师可在[安全与部署文档](security.md)中核对当前措施与教育网正式验收条件。
+公网部署在一台主机上，Node.js 应用进程和 PostgreSQL 服务独立运行。配额与任务状态持久化，活动请求、并发计数与熔断状态保存在应用进程内。扩展到多实例时，还需协调跨进程取消和流量控制，并验证故障接管。教师可在[安全与部署文档](security.md)中核对当前措施与教育网正式验收条件。
