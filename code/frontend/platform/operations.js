@@ -65,6 +65,20 @@ function artifactDetails(row) {
 
 const variants = { balanced: '结合多条线索', early: '一次误选就问', repeat: '等学生再试' };
 
+const signals = { prediction: '本轮预测', rationale: '理由中的判断', prior: '往次学习记录', confidence: '把握程度' };
+
+function replaySignals(row, patterns) {
+  const trials = row.timing?.signals;
+  if (!trials?.length) return null;
+  return details('少一条线索，会怎样？',
+    p('固定本次选项、提醒偏好和冷却时间。每次去掉一条线索，重新运行同一套决策规则。', 'muted'),
+    trials.map(item => box('signal-test', h('strong', {}, '去掉' + signals[item.signal]),
+      box('row', h('span', {}, '当时' + decisions[row.status]), glyph('arrow', 14),
+        tag(item.changesAction ? '改为' + decisions[item.status] : '仍然' + decisions[item.status], item.changesAction ? 'orange' : '')),
+      p(reason(item, patterns) || '沿用当前提醒设置。', 'muted'))),
+    h('small', {}, '这里只复算是否介入，不会再打扰学生，也不调用模型。'));
+}
+
 function policy(row) {
   const state = row.timing;
   if (!state) return null;
@@ -96,13 +110,13 @@ function executionContext(row, result) {
   const sequence = row.episode ? result.rows.filter(item => item.episode === row.episode).sort((a, b) => a.order - b.order) : [];
   const root = sequence[0] ?? row;
   const evidence = root.reason && reason(root, result.patterns);
-  const trigger = row === root ? evidence : evidence && '最初邀请的原因是' + evidence;
+  const trigger = row === root ? evidence : evidence && '最初的判断依据　' + evidence;
   const why = [followThrough[row.status], trigger].filter(Boolean).join(' ');
-  return { sequence, why };
+  return { sequence, why, initial: root };
 }
 
 function selectedRecord(row, result, select) {
-  const { sequence, why } = executionContext(row, result);
+  const { sequence, why, initial } = executionContext(row, result);
   const model = row.calls.find(call => call.model)?.model;
   const hasGraph = row.spans.length > 0;
   const head = origin[row.origin] + ' · ' + status(row);
@@ -110,7 +124,8 @@ function selectedRecord(row, result, select) {
   const warning = row.fallback && p(failureLabel(row.fallback) + '，已按本课材料处理。', 'notice');
   return box('card runtime-detail', box('section-heading', title(head), tag(routes[row.route], row.route === 'online' ? 'green' : '')),
     p([mode, model, date(row.at), duration(row.ms)].filter(Boolean).join(' · '), 'muted'), warning,
-    flowButton(row, result.graphs), episodeTrail(row, sequence, select), why && hasGraph && p(why, 'evidence-note'), policy(row),
+    flowButton(row, result.graphs), episodeTrail(row, sequence, select), why && hasGraph && p(why, 'evidence-note'),
+    replaySignals(initial, result.patterns), policy(initial),
     hasGraph ? spanList(row.spans, true) : p(localLabel(row)), callList(row), artifactDetails(row));
 }
 

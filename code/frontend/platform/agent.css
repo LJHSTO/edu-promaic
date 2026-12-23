@@ -160,3 +160,7 @@ body:not(.anonymous) button.runtime-row {display:grid;grid-template-columns:1.27
   .entry-links .analysis-link {font-size:.85rem}
 }
 @media(max-width:380px) {.entry-links .analysis-link span {display:none}}
+
+.signal-test {display:grid;gap:6px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px}
+.signal-test .row {gap:8px;font-size:.92rem}
+.signal-test .row svg {color:var(--muted)}

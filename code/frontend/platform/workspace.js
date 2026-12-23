@@ -111,7 +111,7 @@ export function shell(app, run) {
   document.body.classList.toggle('anonymous', !user);
   document.body.classList.remove('menu-open');
   by('footer').replaceChildren(box('footer-inner', p('知点 Edu ProMAIC  ·  微积分翻转课堂'), button('隐私与记录', privacy, 'plain')));
-  if (!user) return by('header').replaceChildren(box('header-inner', logo(), welcomeLinks()));
+  if (!user || user.security.restricted) return by('header').replaceChildren(box('header-inner', logo(), welcomeLinks()));
   const teaching = user.role === 'teacher';
   const menu = teaching ? teacher : student;
   const active = app.selected.page ?? 'home';

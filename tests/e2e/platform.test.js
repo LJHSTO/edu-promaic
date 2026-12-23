@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
+import { codeAt } from '../fixtures/factor.js';
 import { isolatedPostgres } from '../fixtures/postgres.js';
 import { createStore } from '../../code/backend/platform/store.js';
 import { issueCodes } from '../../code/backend/platform/accounts.js';
@@ -843,6 +844,9 @@ test('E2E-31 关闭教师页后同类误选触发一次后台备课，重登后�
   await check(back, 'auto-plan');
   await press(back, '智能体运行');
   await press(back, '主动判断', back.locator('.runtime-filters'));
+  await back.getByText('少一条线索，会怎样？').click();
+  assert.match(await back.locator('.signal-test').innerText(), /去掉本轮预测[\s\S]+改为保持安静/);
+  assert.equal(infer.seen.length, 4);
   await back.getByText('对照介入时机').click();
   assert.match(await back.locator('.runtime-inspector').innerText(), /WAIT_FOR_RETRY/);
   await press(back, '提供帮助', back.locator('.episode-steps'));
@@ -1088,7 +1092,7 @@ test('E2E-37 回复已保存但尚未到达浏览器，停止时说明如何撤�
   await field.press('Enter');
   await student.waitForFunction(() => {
     const rect = document.querySelector('.question-alert').getBoundingClientRect();
-    return rect.top > 0 && rect.height > 0 && rect.bottom <= innerHeight;
+    return rect.top > 0 && rect.height > 0 && rect.bottom <= document.defaultView.innerHeight;
   });
   await press(student, '撤回');
   await press(student, '确认撤回上一条提问');
@@ -1118,4 +1122,46 @@ test('E2E-38 跨页切换与连续拖动时按最近读数核对，追问第一�
   assert.match(await ask('第一次呢？'), /a = 1。.+趋向 3.+趋向 0/);
   await scenario('连续函数');
   assert.match(await ask('第一次呢？'), /还没有两次/);
+});
+
+test('E2E-39 自主开启二次验证，跨设备登录，换一次性备用码并确认旧设备退出', async t => {
+  let now = Date.UTC(2026, 11, 24);
+  const { page, password } = await launch(t, undefined, () => now);
+  const student = await page(375);
+  const account = async p => {
+    await p.locator('.profile-button').click();
+    await p.getByText(/账号与安全 ·/).click();
+  };
+  await credentials(student, '学生', 'factor_learner', password, '');
+  await account(student);
+  await press(student, '设置验证器');
+  await student.fill('#modal [name=current]', password);
+  await press(student, '继续设置');
+  const canvas = student.locator('.factor-qr');
+  assert.ok((await canvas.boundingBox()).width > 180);
+  await student.getByText('手动设置密钥').click();
+  const seed = await student.locator('#modal .recovery').innerText();
+  await student.fill('#modal [name=proof]', codeAt(seed, now));
+  await press(student, '确认启用');
+  assert.equal(await student.locator('.factor-list code').count(), 8);
+  const backup = await student.locator('.factor-list code').first().innerText();
+  await press(student, '我已保存');
+  const peer = await page();
+  await credentials(peer, '学生', 'factor_learner', password);
+  assert.equal(await peer.locator('.dashboard').count(), 0);
+  assert.equal(await peer.locator('[name=proof]:focus').count(), 1);
+  now += 30_000;
+  await peer.fill('[name=proof]', codeAt(seed, now));
+  await peer.locator('[name=proof]').press('Enter');
+  await peer.locator('.dashboard').waitFor();
+  await account(peer);
+  await press(peer, '更新备用码');
+  await peer.fill('#modal [name=current]', password);
+  await peer.fill('#modal [name=proof]', backup);
+  await press(peer, '生成新备用码');
+  assert.equal(await peer.locator('.factor-list code').count(), 8);
+  await press(peer, '我已保存');
+  await peer.locator('.factor-list').waitFor({ state: 'detached' });
+  await student.reload();
+  await student.locator('.signin').waitFor();
 });

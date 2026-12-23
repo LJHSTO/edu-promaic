@@ -37,7 +37,8 @@ const schemas = {
 };
 
 const summary = {
-  '/register': '用邀请码或开班码注册', '/state': '获取会话、课程与工作台', '/login': '登录', '/recover': '使用恢复码重设密码',
+  '/register': '用邀请码或开班码注册', '/state': '获取会话、课程与工作台', '/login': '登录，开启验证器后需附动态码或备用码', '/recover': '使用恢复码和已启用的第二因素重设密码',
+  '/factor': '设置验证器、确认动态码、更新备用码或停用验证器',
   '/logout': '退出', '/password': '修改密码', '/settings': '保存帮助与模型偏好',
   '/rooms/create': '开班', '/rooms/join': '加入班级', '/rooms/invite': '更新邀请码', '/rooms/assign': '发布或结束任务',
   '/library': '查阅课件资料', '/library/pin': '变更收藏', '/study/start': '开始、继续或复习', '/study/read': '恢复学习进度',

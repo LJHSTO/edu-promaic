@@ -65,8 +65,10 @@ function sendAudio(req, res, bytes) {
   return res.end(bytes.subarray(first, last + 1));
 }
 
-export async function sendMaterial(req, res, name, { store, clock }, token) {
-  requireThat(await sessionAccount(store, token, clock()), '请登录后使用课件。', 401);
+export async function sendMaterial(req, res, name, { store, clock, policy }, token) {
+  const user = await sessionAccount(store, token, clock(), policy);
+  requireThat(user, '请登录后使用课件。', 401);
+  requireThat(!user.security.restricted, '请先完成账号安全设置。', 403);
   const { bytes, type, gzip } = readPart(name);
   res.setHeader('Content-Type', contentType[type]);
   res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate');

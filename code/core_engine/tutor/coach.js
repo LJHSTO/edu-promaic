@@ -424,7 +424,31 @@ export function tutorEdges() {
 
 // Replay the same observation under the three timing preferences. The
 // consent mode and guards stay fixed. This never re-runs tools or inference.
-function compareTiming({ input, observation }) {
+function withoutSignal(input, observation, signal) {
+  const { run, event } = input;
+  if (signal === 'prediction') {
+    const events = run.events.filter(item => item.action !== 'predict');
+    return decide({ ...input, run: { ...run, events } }, observation);
+  }
+  if (signal === 'prior') return decide({ ...input, history: null }, observation);
+  if (signal === 'confidence') return decide({ ...input, event: { ...event, confidence: undefined } }, observation);
+  return decide(input, null);
+}
+
+function compareSignals(input, observation, actual) {
+  const { run, event, history } = input;
+  const signals = [];
+  if (evidenceFor(run, event).prior) signals.push('prediction');
+  if (observation) signals.push('rationale');
+  if (event.confidence === 'low') signals.push('confidence');
+  if (history?.lastMiss) signals.push('prior');
+  return signals.map(signal => {
+    const { status, reason } = withoutSignal(input, observation, signal);
+    return { signal, status, reason, changesAction: actual.status !== status };
+  });
+}
+
+function compareTiming({ input, observation, decision }) {
   const { run, mode, event, profile, now } = input;
   if (event.action !== 'answer' || restriction(run, mode, event)) return;
   const variants = ['balanced', 'early', 'repeat'].map(evidence => {
@@ -433,7 +457,7 @@ function compareTiming({ input, observation }) {
     return { evidence, status, reason };
   });
   return {
-    variants, current: profile?.evidence ?? 'balanced', errors: run.errors,
+    variants, signals: compareSignals(input, observation, decision), current: profile?.evidence ?? 'balanced', errors: run.errors,
     used: run.budget, max: engine.maxProactiveInterventions, previousSeconds: run.lastHelp === null ? null : Math.floor((now - run.lastHelp) / 1000)
   };
 }

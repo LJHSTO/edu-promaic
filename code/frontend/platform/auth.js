@@ -1,3 +1,4 @@
+import { proofField, securityPanel } from './security.js';
 import { figureControls } from './figure-question.js';
 import { glyph } from './symbols.js';
 import { graph } from './graph.js';
@@ -28,7 +29,7 @@ export function privacy() {
     p('开启在线讲解后，系统将本题题干、课包片段、相关学习摘要、主动填写的解题思路、提问和本题最近四条对话交给 DeepSeek 推理。教师备课仅发送班级汇总和课程材料。账号、邀请码、笔记和教师留言不发给模型。'),
     p('在线讲解每个账号每分钟最多 6 次，自学和班级分别为每天 6 次和 36 次。停用或达到使用上限后，仍可使用课包和互动检查。每轮模型调用单独计次，一次在线备课最多调用 4 次。直接调整取样间隔不占在线次数。关闭跨课记忆会停止依据旧记录推荐复习，已有记录继续保留。'),
     title('保存与管理', 3),
-    p('学习内容在服务器加密保存，供你换设备继续。班级作答、回访与反馈持续保留。收藏默认仅本人可见，取消收藏后从个人资料库移除。自学记录可以在首页的学习记录里删除。对话在你撤回或清空前保留，选填思路只保留判断类别。连续两小时未操作会退出登录。用恢复码重设密码会退出所有旧设备。请妥善保管恢复码，在公用设备上用完请退出。'));
+    p('学习内容在服务器加密保存，供你换设备继续。班级作答、回访与反馈持续保留。收藏默认仅本人可见，取消收藏后从个人资料库移除。自学记录可以在首页的学习记录里删除。对话在你撤回或清空前保留，选填思路只保留判断类别。连续 30 分钟未操作会退出登录。启用二次验证后需同时提供动态码或备用码。用恢复码重设密码会退出所有旧设备。请妥善保管恢复码，在公用设备上用完请退出。'));
 }
 
 export function inferenceOption(app, value, teacher) {
@@ -45,14 +46,21 @@ function loginFields(screen) {
   return label(titles[screen], invite);
 }
 
+function guidance(strict) {
+  return strict ? '至少 12 位，含大写字母、小写字母、数字、符号中的三类。' : passwordHint;
+}
+
 function accessForm(app, screen, changeTab) {
   const student = screen === 'student';
   const register = student || screen === 'teacher';
   const signin = screen === 'login';
+  const second = proofField();
+  const hint = guidance(app.state.strict);
   async function finish(data) {
     let result;
     if (register) result = await api('/register', { ...data, role: screen, allowInference: Boolean(data.allowInference) });
     else result = await api('/' + screen, data);
+    if (result.challenge) return second.reveal();
     await app.home();
     if (result.recovery) recoveryPanel(result.recovery, data.handle);
   }
@@ -62,7 +70,8 @@ function accessForm(app, screen, changeTab) {
       placeholder: register ? '字母开头，4 至 32 位' : '请输入账号', autocapitalize: 'none', spellcheck: 'false', pattern: '[a-zA-Z][A-Za-z0-9_.\\-]{3,31}' }),
     register && '使用昵称或自选编号，请勿填写真实姓名。'),
     loginFields(screen),
-    label(screen === 'recover' ? '新密码' : '密码', pass('password', signin ? 'current-password' : 'new-password'), !signin && passwordHint),
+    label(screen === 'recover' ? '新密码' : '密码', pass('password', signin ? 'current-password' : 'new-password'), !signin && hint),
+    !register && second.panel,
     register && inferenceOption(app, false, !student),
     submit(action[screen], 'primary wide'),
     box('row apart', button(signin ? '忘记密码' : '已有账号？登录', () => changeTab(signin ? 'recover' : 'login'), 'plain'),
@@ -113,13 +122,26 @@ function recoveryPanel(key, handle) {
     h('code', { class: 'recovery' }, formatted), box('row', button('下载恢复码', save), button('我已保存', () => by('modal').close(), 'secondary')));
 }
 
-function passwordForm(handle) {
+function passwordForm(app) {
+  const { handle, security } = app.state.user;
+  const second = proofField(security.enabled);
   return form(async data => {
-    const { recovery } = await api('/password', data);
-    recoveryPanel(recovery, handle);
+    const result = await api('/password', data);
+    if (result.challenge) return second.reveal();
+    if (security.restricted) await app.home();
+    else app.state.devices = 1;
+    recoveryPanel(result.recovery, handle);
   }, h('input', { name: 'username', autocomplete: 'username', value: handle, hidden: true, disabled: true }),
   label('当前密码', pass('current', 'current-password')), label('新密码', pass('password', 'new-password'), passwordHint),
-  submit('更新密码并退出其他设备', 'secondary'));
+  second.panel, submit('更新密码并退出其他设备', 'secondary'));
+}
+
+export function secureEntry(app) {
+  const { reset } = app.state.user.security;
+  return box('page secure-entry', box('card', title('请完成账号安全设置', 1),
+    reset ? p('本次登录需要更新密码。请使用至少 12 位，包含大写字母、小写字母、数字、符号中的三类。') :
+      p('当前课程要求绑定验证器后进入。'),
+    reset ? passwordForm(app) : securityPanel(app), button('退出当前账号', () => app.logout(false), 'plain')));
 }
 
 export function settings(app) {
@@ -134,6 +156,6 @@ export function settings(app) {
   showDialog('账号设置', p(user.handle + ' · ' + (teacher ? '教师' : '学生')),
     teacher && form(save, inferenceOption(app, user.allowInference, true), submit('保存设置')),
     !teacher && button('帮助偏好', () => { by('modal').close(); return app.settings(); }, 'secondary'),
-    details('账号与安全 · ' + devices + ' 个有效会话', passwordForm(user.handle), button('退出全部设备', () => app.logout(true), 'plain danger')),
+    details('账号与安全 · ' + devices + ' 个有效会话', securityPanel(app), title('修改密码', 3), passwordForm(app), button('退出全部设备', () => app.logout(true), 'plain danger')),
     box('row apart', button('隐私与记录', privacy, 'plain'), button('退出当前账号', () => app.logout(false), 'plain danger')));
 }

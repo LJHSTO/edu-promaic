@@ -109,6 +109,7 @@ export async function discussion(ctx, data) {
 }
 
 export async function gradebook(store, user, data, now) {
+  requireThat(user.security.clearance >= 2, '本账号仅可在班级内查看记录，未开放批量导出。', 403);
   const { rows } = await classOverview(store, user, data);
   await store.audit('class-export', data.room, now);
   const heading = ['账号', '已开始', '首轮练习误选', '首轮主动介入', '首轮使用帮助', '首轮独立题', '复习轮数', '最近一次独立题', '回访结论', '回访理由'];

@@ -161,6 +161,11 @@ function roster(rows, app) {
   box('student-row heading', ['账号', '首轮学习', '最近复习', '记录'].map(name => h('span', {}, name))), list);
 }
 
+function exportControl(app, data) {
+  return app.state.user.security.clearance >= 2
+    ? button('导出 CSV', () => exportResults(data), 'secondary') : h('small', {}, '本账号仅可查看');
+}
+
 async function exportResults(data) {
   const { heading, rows } = await api('/teacher/export', data);
   const lines = [heading, ...rows].map(row => row.map(cell => '"' + String(cell).replaceAll('"', '""') + '"').join(','));
@@ -223,7 +228,7 @@ async function overviewPanel(app, { unit, task, room, data, page }) {
   const top = box('card', box('section-heading', box('grow', title(unit.title), p(taskStatus(task, now), 'muted')),
     box('row', task && button('刷新', () => app.home(app.selected), 'quiet'),
       button([glyph('book'), '编辑课程'], () => app.home({ ...data, page: 'editor' }), 'secondary'),
-      task && button('导出 CSV', () => exportResults(data), 'secondary'),
+      task && exportControl(app, data),
       button(task ? '管理任务' : '发布任务', action))),
   !task && p(unit.aim + '发布后学生就可以开始。', 'muted'));
   const overview = await api('/teacher/overview', data);

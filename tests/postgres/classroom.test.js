@@ -5,9 +5,10 @@ import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createStore, consume, readSnapshot } from '../../code/backend/platform/store.js';
-import { migrateFile, portableBackup, transfer, verifyStore } from '../../code/backend/platform/transfer.js';
+import { migrateFile, portableBackup, rehearseBackup, transfer, verifyStore } from '../../code/backend/platform/transfer.js';
 import { issueCodes } from '../../code/backend/platform/accounts.js';
 import { createService } from '../../code/backend/platform/service.js';
+import { enroll } from '../fixtures/factor.js';
 import { isolatedPostgres } from '../fixtures/postgres.js';
 
 const count = async (db, table) => (await db.get('SELECT count(*) n FROM ' + table)).n;
@@ -223,4 +224,27 @@ test('PG-08 坏审计或迁移中途失败不覆盖新库，使用原密钥可�
   const bad = readSnapshot(path, key());
   try { await assert.rejects(() => verifyStore(bad), /密钥不匹配/); } finally { bad.close(); }
   assert.ok(await db.verify());
+});
+
+test('PG-09 两条独立连接争用同一枚备用码，只放行一次，迁移后仍保持消费记录', async t => {
+  const master = key();
+  const { left, right, db } = await clients(t, master);
+  const { input, api } = await register(left);
+  const { handle, password } = input;
+  const { backups } = await enroll(api, password, Date.now());
+  const request = { handle, password, proof: backups[0] };
+  const race = await Promise.allSettled([left('/login', request), right('/login', request)]);
+  assert.deepEqual(results(race), [200, 403]);
+  assert.equal((await db.get("SELECT count(*) n FROM audit WHERE action='factor-backup'")).n, 1);
+  const copy = join(temporary(t), 'identity.sqlite');
+  await portableBackup(db, copy, master);
+  assert.deepEqual(await rehearseBackup(copy, master), { restored: 20, audit: true, bindings: true });
+  await assert.rejects(rehearseBackup(copy, key()));
+  const restored = createStore(copy, master);
+  t.after(() => restored.close());
+  const app = createService({ store: restored });
+  await assert.rejects(app('/login', request), { status: 403 });
+  const { token } = await app('/login', { ...request, proof: backups[1] });
+  assert.equal((await user(app, token)('state')).user.security.remaining, 6);
+  assert.equal(await restored.verify(), true);
 });

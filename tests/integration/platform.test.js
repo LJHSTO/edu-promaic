@@ -100,8 +100,10 @@ test('IT-P02 恢复码一次有效，改密、全端退出和空闲失效，错�
   const last = await send('/login', credentials);
   advance(idleLimit);
   assert.equal((await send('/state', {}, last.token)).user, null);
-  for (let i = 0; i < 8; i++) await denied(send('/login', { handle: 'astro', password: 'bad' }), 401);
+  for (let i = 0; i < 5; i++) await denied(send('/login', { handle: 'astro', password: 'bad' }), 401);
   await denied(send('/login', credentials), 429);
+  advance(15 * 60_000);
+  assert.ok((await send('/login', credentials)).token);
 });
 
 test('IT-P03 班级、个人任务和角色分离，禁止查看其他班级学生与私有记录', async t => {

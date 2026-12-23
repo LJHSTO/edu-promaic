@@ -1,6 +1,6 @@
 import { acceptDraft, clearDrafts, listenDrafts, restoreText } from './drafts.js';
 import { api, box, button, by, notify, p, perform } from './ui.js';
-import { landing, settings } from './auth.js';
+import { landing, secureEntry, settings } from './auth.js';
 import { studentView } from './student.js';
 import { teacherView, initTeacher } from './teacher.js';
 import { studyView, updatePanel, releaseCue } from './study.js';
@@ -40,6 +40,7 @@ async function render() {
   const { user } = app.state;
   const main = by('content');
   if (!user) main.replaceChildren(landing(app));
+  else if (user.security.restricted) main.replaceChildren(secureEntry(app));
   else if (user.role === 'teacher') {
     main.replaceChildren(await teacherView(app));
     initTeacher(app);
@@ -54,7 +55,7 @@ function updateHash(value) {
 function signedOut() {
   clearDrafts();
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-  app.state = { user: null, connected: app.state.connected };
+  app.state = { user: null, connected: app.state.connected, strict: app.state.strict };
   leave();
   app.selected = {};
   history.replaceState(null, '', location.pathname);
@@ -161,6 +162,10 @@ async function refresh() {
   const state = await api('/state');
   app.state = state;
   if (!state.user) return signedOut();
+  if (state.user.security.restricted) {
+    leave();
+    return render();
+  }
   shell(app);
   const target = location.hash.match(/^#learn\/([\da-f-]{36})$/);
   if (target && state.user.role === 'student') {

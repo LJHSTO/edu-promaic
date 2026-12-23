@@ -177,6 +177,7 @@ test('IT-A03 同一次帮助可依次核对邀请、接受、换工具和退出�
   assert.equal(rows.length, 5);
   const policy = rows.find(row => row.status === 'invite');
   assert.deepEqual(policy.timing.variants.map(v => v.status), ['invite', 'invite', 'wait']);
+  assert.deepEqual(policy.timing.signals, [{ signal: 'prediction', status: 'wait', reason: 'SINGLE_ATTEMPT', changesAction: true }]);
   const episode = rows.filter(row => row.episode === policy.episode).sort((a, b) => a.order - b.order);
   assert.deepEqual(episode.map(row => row.status), ['invite', 'deliver', 'switch', 'withdraw']);
   assert.deepEqual(episode[1].spans.map(row => row.name), ['understand', 'observe', 'retrieve', 'plan', 'execute']);

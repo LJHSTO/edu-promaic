@@ -92,7 +92,6 @@ const stepLabels = {
   consent: '收到学生授权', reconstruct: '重建示例', 'hand-back': '保留原题',
   'parameter-context': '读取本页参数', 'compare-lab': '按函数规则对照',
   guard: '检查权限与偏好', evidence: '组合学习线索', timing: '判断介入时机', 'openmaic-page': '读取当前课件',
-  'read-observations': '读取本轮条件', 'verify-calculation': '按课件公式重算', 'follow-concept': '沿用刚才的问题', 'compare-sides': '对照两侧趋向',
   'compare-reasoning': '核对选择和理由', 'parameter-commit': '记录参数', compare: '对照两次操作', invite: '发起邀请',
   'course-only': '课内讲解', 'model-plan': '在线选择工具', validate: '核验来源与内容', 'course-fallback': '采用课内讲解',
   find_course_evidence: '查阅课程材料', 'compare-instrument': '计算对照表', courseware: '读取课件操作',

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { expireWatches } from './watch.js';
 import { sendMaterial } from './materials.js';
+import { authPolicy } from './identity.js';
 import { createService, methodFor } from './service.js';
 import { createInference } from './inference.js';
 import { sessionLifetime, idleLimit, day } from './accounts.js';
@@ -12,7 +13,7 @@ import { AppError, requireThat } from './store.js';
 import { openConfigured } from './postgres.js';
 
 const ui = new URL('../../frontend/', import.meta.url);
-const scripts = ['app', 'ui', 'auth', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation',
+const scripts = ['app', 'ui', 'auth', 'security', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation',
   'symbols', 'workspace', 'player', 'preferences', 'editor', 'record', 'replay', 'guidance', 'return', 'teacher-return', 'library', 'drafts', 'discussion', 'planning', 'operations', 'agent-stream', 'spans', 'watch', 'agent-flow',
   'trace-reader', 'trace-samples', 'trace-view', 'figure-question'];
 const assets = new Map([
@@ -182,13 +183,13 @@ function failure(res, error) {
   res.end();
 }
 
-export function createPlatformServer({ store, infer, clock = Date.now, base = '', origin = '', daily } = {}) {
+export function createPlatformServer({ store, infer, clock = Date.now, base = '', origin = '', daily, policy } = {}) {
   verifyAddress(base, origin);
   const name = (origin ? '__Secure-' : '') + 'edu-session-' + (base.slice(1) || 'local');
-  const invoke = createService({ store, infer, clock, daily });
+  const invoke = createService({ store, infer, clock, daily, policy });
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, (req, res) => {
     headers(res);
-    dispatch(req, res, { origin, base, name, invoke, store, clock }).catch(error => failure(res, error));
+    dispatch(req, res, { origin, base, name, invoke, store, clock, policy }).catch(error => failure(res, error));
   });
   server.on('listening', () => {
     startWorker(server, invoke);
@@ -239,7 +240,8 @@ export function configuration(env) {
   const keyFile = env.PROMAIC_MASTER_FILE;
   validateConfig(env, origin, keyFile, port, daily);
   const pgFile = pgSettings(env.PROMAIC_PG_FILE, keyFile);
-  return { directory, keyFile, pgFile, base, origin, port, daily };
+  const policy = authPolicy(env.PROMAIC_AUTH_POLICY);
+  return { directory, keyFile, pgFile, base, origin, port, daily, policy };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
