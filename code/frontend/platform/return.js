@@ -138,7 +138,7 @@ export function nextCheck(app) {
   const rows = app.state.plan.reviews ?? [];
   const first = rows.find(target => target.suggest || target.ongoing);
   if (!first) return null;
-  return box('card return-strip', box('return-icon', glyph('reset', 21)),
+  return h('div', { class: 'card return-strip', 'data-review': first.id }, box('return-icon', glyph('reset', 21)),
     box('grow', description(app, first), p(introduction(first.check))), invitation(app, first));
 }
 

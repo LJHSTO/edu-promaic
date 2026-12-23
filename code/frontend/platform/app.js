@@ -13,7 +13,7 @@ const app = {
   state: {}, selected: {}, current: null, home, open, start, send, refresh,
   switch: options => perform(() => home(options)),
   account: () => settings(app),
-  settings: () => openPreferences(app),
+  settings: origin => openPreferences(app, origin),
   observe: (run, event) => passiveEvent(app, run, event),
   updateStudy: async () => {
     const current = app.active;
@@ -109,7 +109,7 @@ function refocus(run, action) {
   if (action === 'ask') return focusAnswer();
   if (action === 'erase') return notify('对话已移除。');
   if (action === 'note') return notify('私人笔记已保存');
-  if (['move', 'reveal', 'parameter', 'reconsider', 'settings', 'feedback'].includes(action)) return;
+  if (['move', 'reveal', 'parameter', 'scenario', 'reconsider', 'settings', 'feedback'].includes(action)) return;
   scrollPanel(run.coach);
 }
 
@@ -127,7 +127,8 @@ function screenChanged(run, next) {
 }
 
 function samePanel(run, next, action) {
-  return ['move', 'reveal', 'parameter'].includes(action) && run.coach?.status === next.coach?.status;
+  if (run.coach?.status === 'reflect' || next.coach?.status === 'reflect') return false;
+  return ['move', 'reveal', 'parameter', 'scenario'].includes(action) && run.coach?.status === next.coach?.status;
 }
 
 async function update(run, next, event) {

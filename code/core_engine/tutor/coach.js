@@ -1,3 +1,4 @@
+import { compareSides, explainObservation } from './observation.js';
 import { planActivity, activityCue } from './activity-call.js';
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import { tool } from '@langchain/core/tools';
@@ -294,12 +295,32 @@ async function selectReply(state, choices) {
   }
 }
 
+function calculatedReply({ input, sources, turn }) {
+  const { unit } = input;
+  const calculation = explainObservation(input);
+  if (!calculation) return;
+  const index = calculation.index ?? turn.index;
+  const primary = unit.version + '/' + index;
+  const source = sources.find(item => item.id === primary) ?? passages(unit, turn.focus, '', []).find(item => item.id === primary);
+  return { response: { text: calculation.text, calculation: calculation.calculation, table: calculation.table,
+    concept: index, source, tool: 'explain', model: null }, steps: ['read-observations', 'verify-calculation'] };
+}
+
+function followSides({ input, turn, sources }) {
+  const { unit, event } = input;
+  if (unit.id !== 'values' || turn.index !== 2 || turn.sample) return;
+  if (event.action !== 'next' && !(event.action === 'ask' && (turn.different || event.example))) return;
+  return { response: { text: '用另一条曲线核对左右极限。先比较两侧的趋向，再决定能否合在一起。',
+    source: sources[0], concept: 2, tool: 'two-sides', model: null, following: unit.concepts[2][0] },
+  steps: ['follow-concept'] };
+}
+
 async function plan(state) {
   const { input, decision, sources, turn } = state;
-  const observed = observedLessonTask(input, sources);
-  if (observed) return observed;
+  const grounded = observedLessonTask(input, sources) ?? calculatedReply(state) ?? followSides(state);
+  if (grounded) return grounded;
   const { event, unit } = input;
-  const choices = event.action === 'ask' ? focusesForAsk(input, turn) : candidates(unit, decision, event);
+  const choices = event.action === 'ask' ? focusesForAsk(input, turn) : candidates(unit, { ...decision, focus: turn.focus }, event);
   const { response, steps } = await selectReply(state, choices);
   if (response.source) {
     response.concept = turn.index;
@@ -328,6 +349,7 @@ async function execute({ input, response }) {
   if (input.event.action === 'accept' && input.run.coach?.pair) {
     return { activity: reflection(input.unit, input.run.coach.pair), steps: ['compare-instrument'] };
   }
+  if (response.tool === 'two-sides') return { activity: compareSides(), steps: ['compare-sides'] };
   if (response.tool === 'sample') return measure({ input, response });
   if (response.tool === 'explain') return { steps: ['explain'] };
   const { unit } = input;
@@ -338,9 +360,14 @@ async function execute({ input, response }) {
   return { activity: genericTask(unit, response.tool), steps: ['check-' + unit.id + '-' + response.tool] };
 }
 
-async function checkSample(unit, event, step, correct = experimentAnswer(unit.id, event.response)) {
+function probeOutcome(correct, step) {
   if (correct) return { decision: { status: 'withdraw' }, steps: ['recheck', 'withdraw'] };
   if (step >= 2) return { decision: { status: 'pause' }, steps: ['recheck', 'pause'] };
+}
+
+async function checkSample(unit, event, step, correct = experimentAnswer(unit.id, event.response)) {
+  const outcome = probeOutcome(correct, step);
+  if (outcome) return outcome;
   const next = unit.id === 'limits' ? (await buildProbe('point')).task : genericTask(unit, 'point');
   return { decision: { status: 'switch' }, activity: next, steps: ['recheck', 'switch'] };
 }
@@ -348,6 +375,10 @@ async function checkSample(unit, event, step, correct = experimentAnswer(unit.id
 async function recheck({ input }) {
   const { unit, run, event } = input;
   const { activity, step } = run.coach;
+  if (['opposite-sides', 'shared-limit'].includes(activity.id)) {
+    return probeOutcome(event.response === Number(activity.id === 'opposite-sides'), step) ??
+      { decision: { status: 'switch' }, activity: compareSides(2), steps: ['recheck', 'compare-sides'] };
+  }
   if (activity.id === 'courseware') return checkSample(unit, event, step, event.response === comparePage(run.courseLab).answer);
   if (activity.id === 'reflection') return checkSample(unit, event, step, correctComparison(unit, event.response));
   if (activity.id === 'sample') return checkSample(unit, event, step);
@@ -359,10 +390,8 @@ async function recheck({ input }) {
 }
 
 function recheckLesson(unit, activity, step, event) {
-  if (unit.activities[Number(activity.id)].correct === event.response) {
-    return { decision: { status: 'withdraw' }, steps: ['recheck', 'withdraw'] };
-  }
-  if (step >= 2) return { decision: { status: 'pause' }, steps: ['recheck', 'pause'] };
+  const outcome = probeOutcome(unit.activities[Number(activity.id)].correct === event.response, step);
+  if (outcome) return outcome;
   const followup = activity.id === '2' ? 'point' : 'contrast';
   return { decision: { status: 'switch' }, activity: genericTask(unit, followup), steps: ['recheck', 'switch'] };
 }

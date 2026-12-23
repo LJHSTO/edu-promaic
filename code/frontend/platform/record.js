@@ -3,7 +3,7 @@ import { stopping } from './conversation.js';
 
 let pending = Promise.resolve();
 let stopClock;
-const passive = new Set(['move', 'reveal', 'parameter', 'reconsider']);
+const passive = new Set(['move', 'reveal', 'parameter', 'scenario', 'reconsider']);
 
 export function cancelIdle() {
   stopClock?.();
@@ -59,14 +59,16 @@ export function idleInvitation(app, run) {
 
 export async function submitEvent(app, data) {
   const end = stopping(data);
+  let saved;
   try {
-    return await api('/study/submit', data);
+    saved = await api('/study/submit', data);
+    return saved;
   } catch (error) {
     if (error.message.startsWith('已停止')) return notify(error.message);
     if (error.status === 409 && data.event.action !== 'reconsider') await app.refresh();
     throw error;
   } finally {
-    end();
+    end(saved);
   }
 }
 

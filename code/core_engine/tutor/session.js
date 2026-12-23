@@ -66,8 +66,8 @@ function advance(run, event) {
 }
 
 function addMessage(run, role, text, response = {}) {
-  const { model, source, tool, fallback, guide, example, clip, concept, following, bound } = response;
-  run.messages.push({ task: run.task, role, text, model, source, tool, fallback, guide, example, clip, concept, following, bound });
+  const { model, source, tool, fallback, guide, example, clip, concept, following, bound, calculation, table } = response;
+  run.messages.push({ task: run.task, role, text, model, source, tool, fallback, guide, example, clip, concept, following, bound, calculation, table });
 }
 
 function afterProbe(run, event, receipt, activity) {
@@ -241,7 +241,7 @@ function observedChoices(run, unit) {
   const choices = attempts.slice(-3);
   if (run.task === 1 && prediction && choices.length < 3) choices.unshift(prediction);
   return choices.map(item => ({
-    label: item.action === 'predict' ? '原先预测' : '练习选择',
+    label: item.action === 'predict' ? '原先预测' : attempts.length > 1 ? '第 ' + (attempts.indexOf(item) + 1) + ' 次选择' : '练习选择',
     text: unit.questions[item.task].options[item.choice]
   }));
 }

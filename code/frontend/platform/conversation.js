@@ -11,6 +11,9 @@ function showReason(element, block, message) {
   element.dataset.type = block;
   const icon = { missing: 'ⓘ', network: '↻', private: '◈', restricted: '⊘', length: 'ⓘ' }[block] ?? '⚠';
   element.replaceChildren(h('strong', {}, icon + ' ' + label), p(message));
+  requestAnimationFrame(() => {
+    if (element.isConnected && !element.hidden) element.scrollIntoView({ block: 'nearest' });
+  });
 }
 
 export function validate(text, run, message, reasoning = false, app) {
@@ -130,7 +133,7 @@ export function composeQuestion(run, act, app, hint) {
       model && button('仅查课包', () => send(true), 'plain'), submit('发送 ↑')));
   compose.dataset.pending = '知点正在查阅本课材料…';
   return box('ask', controls(run, act, prompt, edit),
-    box('row apart', title('问知点', 3), button(model ? '在线讲解已开' : '课包讲解 · 设置', app.settings, 'plain')),
+    box('row apart', title('问知点', 3), button(model ? '在线讲解已开' : '课包讲解 · 设置', () => app.settings('ask'), 'plain', { 'data-settings': 'ask' })),
     !run.messages.length && starterQuestions(run.summary.lesson, prompt, hint), compose,
     p('知点只讨论本课，不代答。请勿填写个人信息。Shift + Enter 换行。', 'muted'));
 }
@@ -142,18 +145,29 @@ export function stopping(data) {
   const stop = h('button', { type: 'button', class: 'secondary' }, '停止');
   const waiting = box('waiting', note, stop);
   waiting.setAttribute('role', 'status');
+  let requested = false;
   stop.onclick = async () => {
+    requested = true;
+    clearTimeout(slow);
     stop.disabled = true;
+    note.textContent = '正在确认是否已停止…';
     try {
       const { cancelled } = await api('/study/cancel', { run, eventId });
-      if (!cancelled) notify('这条回复已结束或尚未开始。请检查最新记录。');
+      if (!cancelled) note.textContent = '正在核对已保存的进度…';
     } catch {
-      notify('停止请求没有送达，请检查网络。', true);
-    } finally {
+      if (!waiting.isConnected) return;
+      note.textContent = '未确认停止，请检查网络后重试。';
       stop.disabled = false;
     }
   };
   const delay = setTimeout(() => document.body.append(waiting), 320);
   const slow = setTimeout(() => { note.textContent = '在线讲解还在准备，你可以停止或等待课包接替。'; }, 5000);
-  return () => { clearTimeout(delay); clearTimeout(slow); waiting.remove(); };
+  return saved => {
+    clearTimeout(delay);
+    clearTimeout(slow);
+    waiting.remove();
+    if (!requested || !saved) return;
+    notify(event.action === 'ask' ? '回复已生成并保存。点“撤回”可以移除这条问答。' :
+      '这一步已经完成。你可以收起引导，继续自己做。', false, 9000);
+  };
 }

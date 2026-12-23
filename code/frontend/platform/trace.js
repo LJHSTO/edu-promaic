@@ -28,7 +28,7 @@ const labels = {
 };
 const actions = {
   illustrate: '请求演示',
-  page: '切换课件', move: '调整图形', parameter: '课件实验', reveal: '例题推理',
+  page: '切换课件', move: '调整图形', parameter: '课件实验', scenario: '切换实验情形', reveal: '例题推理',
   explore: '图形探索', compare: '条件对比', challenge: '换条件挑战', snooze: '本题静默', reconsider: '自查后再询问',
   sample: '数值实验', erase: '学生整理了对话', continue: '继续下一题', predict: '初始预测', redirect: '学生纠正判断', probe: '小检查', feedback: '帮助反馈',
   defer: '学生暂缓', accept: '学生接受邀请', ask: '学生提问', next: '请求小检查', dismiss: '结束帮助'
@@ -46,7 +46,9 @@ export function reason(receipt, patterns) {
 }
 
 function excerpt(source) {
-  return [p(source.text), h('small', {}, source.chapter + (source.courseware ? ' · OpenMAIC ' : ' · 课程讲义 ') + source.id),
+  const part = source.courseware ? '课件原声 · 第 ' + source.id.split('/').at(-1) + ' 段' : '课程讲义 · ' + source.label;
+  return [p(source.text), h('small', {}, source.chapter + ' · ' + part),
+    details('查看材料编号', h('small', {}, (source.courseware ? 'OpenMAIC ' : '课程讲义 ') + source.id)),
     source.audio && citedVoice(source.audio)];
 }
 
@@ -82,12 +84,15 @@ function markerFor(receipt, phase) {
 }
 
 const stepLabels = {
+  'read-observations': '读取本轮条件', 'verify-calculation': '按课件规则重算',
+  'follow-concept': '沿用上个疑点', 'compare-sides': '对比左右极限',
   'function-call': '在线选择活动与观察方式',
   'requested-distance': '核对指定的间隔', 'compare-samples': '对照前后两次数值', sample_neighborhood: '按间隔计算两侧读数',
   'local-control': '本地处理会话设置', 'bind-tool': '按实际工具呈现操作', 'follow-thread': '衔接本题追问', insufficient: '说明材料不足',
   consent: '收到学生授权', reconstruct: '重建示例', 'hand-back': '保留原题',
   'parameter-context': '读取本页参数', 'compare-lab': '按函数规则对照',
   guard: '检查权限与偏好', evidence: '组合学习线索', timing: '判断介入时机', 'openmaic-page': '读取当前课件',
+  'read-observations': '读取本轮条件', 'verify-calculation': '按课件公式重算', 'follow-concept': '沿用刚才的问题', 'compare-sides': '对照两侧趋向',
   'compare-reasoning': '核对选择和理由', 'parameter-commit': '记录参数', compare: '对照两次操作', invite: '发起邀请',
   'course-only': '课内讲解', 'model-plan': '在线选择工具', validate: '核验来源与内容', 'course-fallback': '采用课内讲解',
   find_course_evidence: '查阅课程材料', 'compare-instrument': '计算对照表', courseware: '读取课件操作',

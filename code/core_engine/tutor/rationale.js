@@ -13,11 +13,21 @@ const affirmative = {
   tangent: [/增量(?:就是|等于)(?:高度|函数值)/u, /(?:横坐标|坐标值)(?:就是|等于)(?:水平)?位移/u],
   chain: [/只(?:用|要|求|算).{0,3}外层/u, /(?:变化率|导数|内外层).{0,6}(?:相加|加起来)/u]
 };
-const qualified = /并非|不是|不能|不应|不用|不可以|不等于|不只|不光|不一定|而是|错|误|曾经|开始以为|[?？]/u;
+// A claimed identity is evidence only when the student endorses it, not when
+// quoting a rule, asking a question, describing a special case or correcting it.
+const qualified = /并非|不是|不能|不应|不用|不可以|不等于|不只|不光|不一定|未必|不总|不必|而是|错|误|曾经|以为|有人说|不代表|不成立|不对|[?？]|吗|是否|为什么|怎么|怎样|如果|若是|当且仅当|连续时|在.+连续|当.+连续|若.+连续|连续函数|因为连续|连续所以|仅在|不由|不该|有条件|也许|认为过|恰好|碰巧|有时|有可能|也可能|可能等于|不见得|假设|说法|≠|[“”「」]/u;
+
+function assertsIdentity(text) {
+  const point = '(?:这|那|该|目标|当前|对应|此|原来|指定|给定)?(?:个|一)?(?:点|位置|地方|处|横坐标)(?:处|上|时)?的?';
+  const value = '(?:' + point + ')?(?:函数值|点值|实心点的?高度|实际取值|函数的取值|取值)';
+  const relation = '(?:一定|总是|应该|就|直接|肯定|必然)?(?:等于|是|取|看|用|=)';
+  return new RegExp('极限(?:值)?' + relation + value + '|' + value + relation + '极限|极限(?:值)?(?:只)?由' + value + '决定', 'u').test(text);
+}
 
 export function literalFocus(id, text) {
-  const value = text.replace(/\s/gu, '');
+  const value = text.normalize('NFKC').replace(/\s/gu, '');
   if (qualified.test(value)) return null;
+  if (['values', 'limits'].includes(id) && assertsIdentity(value)) return 'point';
   const index = affirmative[id === 'values' ? 'limits' : id].findIndex(rule => rule.test(value));
   return ['point', 'gap'][index] ?? null;
 }

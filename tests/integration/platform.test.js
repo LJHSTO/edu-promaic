@@ -524,6 +524,22 @@ async function completedClass(t) {
   return ctx;
 }
 
+test('IT-R03 老师刚发布时成绩页可直接开始，不能覆盖已开始的回访或重提旧答案', async t => {
+  const { data, teacher, student, run } = await completedClass(t);
+  const proposal = eligibleGroup(data);
+  const { preview, example } = await teacher('teacher/return/preview', proposal);
+  const start = returnStep(run, 'start', 0);
+  await teacher('teacher/return/publish', { ...proposal, preview });
+  await denied(student('study/return', returnStep(run, 'later', 0)), 409);
+  const check = await student('study/return', start);
+  assert.equal(check.stage, 'answer');
+  assert.equal(check.revision, 2);
+  assert.equal(check.text, example.text);
+  assert.deepEqual(await student('study/return', start), check);
+  await denied(student('study/return', returnStep(run, 'start', 0)), 409);
+  await denied(student('study/return', returnStep(run, 'answer', 1, 0)), 409);
+});
+
 test('IT-R01 预览与布置核对教师、名单和进度，回访各步可接续且不提前显示判分', async t => {
   const { data, teacher, student, instructor, run, send, store, act } = await completedClass(t);
   const proposal = eligibleGroup(data);

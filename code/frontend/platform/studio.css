@@ -52,7 +52,7 @@ body:not(.anonymous) button svg:not(.plot svg) {flex:none}
 .desk-bar {min-height:62px;gap:13px;justify-content:space-between;padding-block:8px}
 .crumbs {gap:12px;color:#60718c;font-size:.97rem;min-width:0}
 .crumbs strong {font-weight:550;color:#202b43;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.crumbs i {font-style:normal;color:#a4b2cd}
+.crumbs i {font-style:normal;color:#586989}
 .desk-tools {gap:6px;flex:none}
 .desk-tools .profile-button {margin-left:12px;gap:14px;padding-right:0}
 .desk-tools .profile-button::before {content:'';display:block;height:18px;border-left:1px solid var(--line);margin-right:4px}
@@ -183,7 +183,7 @@ body:not(.anonymous) .coach-title h2 {font-size:1.07rem}
 .observations,.observation + .observation {border-color:var(--line)}
 .ask {border-color:var(--line)}
 .starters {gap:5px}
-.starters .quiet {min-height:31px;background:#f0f3ff;color:#3c50c9}
+.starters .quiet {font-size:.9rem;min-height:34px;background:#f0f3ff;color:#3c50c9}
 .starters .quiet:hover {background:#e6eaff}
 .values {font-size:.85rem}
 .guide-list {margin-left:18px;padding-left:3px}
@@ -376,6 +376,8 @@ dialog:has(.trace) {width:min(710px,95vw)}
   .maic-tabs .current,.maic-tabs .quiet {padding-inline:3px}
 }
 .maic-actions {gap:0;flex-wrap:nowrap}
+.maic-actions .zoom-page {gap:3px;white-space:nowrap}
+.question-alert {scroll-margin-block:16px}
 .maic-actions button[aria-pressed=true] {background:var(--mist);color:var(--pine)}
 .maic-frame-holder.enlarged {grid-template-columns:1fr;max-height:75dvh;overflow:auto}
 .maic-frame-holder.enlarged .maic-frame {min-width:1120px;min-height:630px}

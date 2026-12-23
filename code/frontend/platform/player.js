@@ -132,12 +132,16 @@ function connect(frame, scene, callbacks) {
     }
     forward(data);
   }
+  function switchScenario(data) {
+    if (scene.kind === 'simulation' && Number.isInteger(data.scenario)) callbacks.action('scenario', { scenario: data.scenario });
+  }
   function forward(data) {
     switch (data.type) {
       case 'cq:openmaic-ready': void loadCanvas(frame, scene, alive).catch(callbacks.failed); break;
       case 'cq:openmaic-render-error':
       case 'cq:authored-lecture-error': callbacks.failed(); break;
       case 'cq:authored-lecture-step': callbacks.action('reveal', { step: data.step }); break;
+      case 'promaic:scenario': switchScenario(data); break;
       case 'promaic:parameter': selectedParameter(scene, data, callbacks); break;
       case 'cq:context-picked':
       case 'cq:text-selection': selectText(data, callbacks); break;
@@ -219,8 +223,10 @@ export function player(pages, index, actions = {}) {
       { 'aria-pressed': String(i === index), title: item.title });
   }));
   const full = button(glyph('expand'), () => enlarge(surface), 'quiet', { 'aria-label': '全屏课件' });
-  const zoom = button(glyph('search', 17), () => {
+  const zoomLabel = h('span', {}, '放大');
+  const zoom = button([glyph('search', 17), zoomLabel], () => {
     const enlarged = holder.classList.toggle('enlarged');
+    zoomLabel.textContent = enlarged ? '还原' : '放大';
     zoom.setAttribute('aria-pressed', String(enlarged));
   }, 'quiet zoom-page', { 'aria-label': '放大课件文字', 'aria-pressed': 'false' });
   const canPick = active.kind === 'slide' && actions.select;

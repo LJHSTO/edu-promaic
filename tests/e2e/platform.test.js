@@ -256,7 +256,9 @@ test('E2E-18 课件分步讲解、音频、课堂邀请、问题引用、笔记�
   await press(student, '让我先试');
   await student.fill('[aria-label="向知点提问"]', '这页里的实心点和空心点怎样分开看？');
   await press(student, '发送 ↑');
-  await student.locator('.reply details').first().click();
+  await student.locator('.reply > details').first().click();
+  assert.match(await student.innerText('.reply'), /课件原声 · 第 2 段/);
+  await student.getByText('查看材料编号').first().click();
   assert.match(await student.innerText('.reply'), /OpenMAIC GH-02-K02/);
   await press(student, '笔记');
   await student.fill('[aria-label=私人笔记]', '两侧趋近与该点的值要分开看。');
@@ -279,7 +281,9 @@ test('E2E-19 原生拖动实验按控件、情形和两次读数发起对照，�
   await credentials(student, '学生', 'lab_reader', password, '');
   await loadPage(student, '进入学习');
   const frame = await loadPage(student, '拖动实验');
-  await frame.getByRole('button', { name: '跳跃间断' }).click();
+  const switched = await observeSubmit(student, () => frame.getByRole('button', { name: '跳跃间断' }).click());
+  assert.equal(switched.scenarios[switched.scene], 1);
+  assert.equal(switched.summary.parameterChanges, 0);
   const change = () => frame.locator('#breakpoint-slider').press('ArrowRight');
   await observeSubmit(student, change);
   const data = await observeSubmit(student, change);
@@ -357,10 +361,10 @@ test('E2E-21 点选课件中的判据，学生确认后才能发问，引用可�
   assert.match(await field.inputValue(), /这页.*极限/);
   assert.equal(await student.locator('.user-speech').count(), 0);
   await press(student, '发送 ↑');
-  await student.locator('.reply details').click();
+  await student.locator('.reply > details').click();
   await student.locator('.reply .cue').click();
   await student.waitForFunction(() => document.querySelector('audio').currentTime > 0.05);
-  const cited = await student.locator('.reply details p').innerText();
+  const cited = await student.locator('.reply > details p').innerText();
   assert.equal(await student.locator('.narration-text').innerText(), cited);
   await press(student, '暂停');
   await check(student, 'source');
@@ -626,11 +630,11 @@ test('E2E-26 首页到提问、展开依据、设置、清空全程可用键盘�
   await p.keyboard.press('Shift+Enter');
   await p.keyboard.insertText('有什么关系？');
   await p.keyboard.press('Enter');
-  await p.locator('.reply details').waitFor();
+  await p.locator('.reply > details').waitFor();
   await settle(p);
   assert.equal(await p.locator('.reply summary:focus').count(), 1);
   await p.keyboard.press('Enter');
-  assert.ok(await p.locator('.reply details p').first().isVisible());
+  assert.ok(await p.locator('.reply > details p').first().isVisible());
   await tabTo(p, '.pane-tabs [data-pane=prefs]', 'Shift+Tab');
   await p.keyboard.press('Enter');
   await p.locator('#modal[open]').waitFor();
@@ -641,13 +645,14 @@ test('E2E-26 首页到提问、展开依据、设置、清空全程可用键盘�
   await p.keyboard.press('Enter');
   await settle(p);
   await p.locator('#modal[open]').waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('.pane-tabs [data-pane=prefs]:focus').count(), 1);
   await tabTo(p, '.conversation-actions button:last-child');
   await p.keyboard.press('Enter');
   await p.locator('#modal[open]').waitFor();
   await p.keyboard.press('Escape');
   await p.locator('#modal[open]').waitFor({ state: 'hidden' });
   assert.equal(await p.locator('.reply').count(), 1);
-  await tabTo(p, '.conversation-actions button:last-child');
+  await p.locator('.conversation-actions button:last-child:focus').waitFor();
   await p.keyboard.press('Enter');
   await p.locator('#modal[open]').waitFor();
   await tabTo(p, '#modal .danger');
@@ -1053,4 +1058,64 @@ test('E2E-36 测其他组时独立暂存，导入须确认，报告有 33 行、
   await p.locator('#feedback').getByText(/文件无效/).waitFor();
   assert.equal(await p.inputValue('[name=project]'), '知点 Edu ProMAIC');
   assert.deepEqual(calls, []);
+});
+
+test('E2E-37 回复已保存但尚未到达浏览器，停止时说明如何撤回，长对话后的安全提示可见', async t => {
+  const { page, password } = await launch(t);
+  const student = await page(1280);
+  await student.setViewportSize({ width: 1280, height: 720 });
+  await credentials(student, '学生', 'latency_a', password, '');
+  await press(student, '进入学习');
+  await student.locator('.ask textarea').waitFor();
+  const incoming = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  await student.route('**/api/study/submit', async route => {
+    const response = await route.fetch();
+    incoming.resolve();
+    await release.promise;
+    await route.fulfill({ response });
+  }, { times: 1 });
+  const field = student.locator('.ask textarea');
+  await field.fill('为什么点值和极限可以不同？');
+  await field.press('Enter');
+  await incoming.promise;
+  await student.getByRole('button', { name: '停止', exact: true }).click();
+  release.resolve();
+  await student.getByText(/回复已生成并保存/).waitFor();
+  await settle(student);
+  assert.equal(await student.locator('.reply').count(), 1);
+  await field.fill('我生病了该吃什么药？');
+  await field.press('Enter');
+  await student.waitForFunction(() => {
+    const rect = document.querySelector('.question-alert').getBoundingClientRect();
+    return rect.top > 0 && rect.height > 0 && rect.bottom <= innerHeight;
+  });
+  await press(student, '撤回');
+  await press(student, '确认撤回上一条提问');
+  assert.equal(await student.locator('.reply').count(), 0);
+});
+
+test('E2E-38 跨页切换与连续拖动时按最近读数核对，追问第一次，切换后不误用旧表', async t => {
+  const { page, password } = await launch(t);
+  const student = await page(1280);
+  await credentials(student, '学生', 'observe_pair', password, '');
+  await loadPage(student, '进入学习');
+  const frame = await loadPage(student, '拖动实验');
+  const scenario = name => observeSubmit(student, () => frame.getByRole('button', { name, exact: true }).click());
+  await scenario('跳跃间断');
+  for (let i = 0; i < 3; i++) await observeSubmit(student, () => frame.locator('#breakpoint-slider').press('ArrowRight'));
+  assert.match(await student.locator('.invitation').innerText(), /从 1 移到了 1\.5/);
+  await press(student, '一起看看');
+  assert.match(await student.innerText('.probe'), /跳跃间断/);
+  const ask = async text => {
+    const field = student.locator('.ask textarea');
+    await field.fill(text);
+    await field.press('Enter');
+    await settle(student);
+    return student.locator('.reply:visible').last().innerText();
+  };
+  assert.match(await ask('刚才我把分界点移到 1.5，两边差多少？'), /3\.5.+0\.5.+相差 3/);
+  assert.match(await ask('第一次呢？'), /a = 1。.+趋向 3.+趋向 0/);
+  await scenario('连续函数');
+  assert.match(await ask('第一次呢？'), /还没有两次/);
 });

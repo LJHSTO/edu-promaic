@@ -58,6 +58,13 @@ export function studioPreset(user = {}) {
   };
 }
 
+function updatePair(run, unit, trail) {
+  if (run.coach?.status !== 'reflect' || !run.coach.pair || trail.length < 2) return;
+  const pair = trail.slice(-2);
+  run.comparisonPair = pair;
+  Object.assign(run.coach, { pair, table: compare(unit, ...pair) });
+}
+
 export function moveInstrument({ unit, run, event, profile, mode }) {
   const trail = run.exploration ?? [];
   if (event.value !== trail.at(-1)) trail.push(event.value);
@@ -65,6 +72,7 @@ export function moveInstrument({ unit, run, event, profile, mode }) {
   run.coursePage = 'explore';
   event.device = unit.instrument;
   const quiet = ['manual', 'off'].includes(mode) || profile?.evidence === 'repeat';
+  if (!quiet) updatePair(run, unit, trail);
   if (quiet || run.reflectionOffered || run.coach || trail.length < 2) {
     return { status: 'wait', reason: 'EXPLORING', steps: ['parameter-commit'] };
   }
@@ -131,23 +139,43 @@ function promptFor(event, last) {
   if (event.step === 3) return { prompt: '你已经看完三步推理。要换一个条件，看看这个方法还能用吗？' };
 }
 
+function updatingLab(coach, offer) {
+  return coach?.status === 'reflect' && coach.lab && offer.lab;
+}
+
 function classroomInvitation({ run, event, profile, mode }, last) {
-  if (run.reflectionOffered || run.coach || ['manual', 'off'].includes(mode) || profile?.evidence === 'repeat') return;
   const offer = promptFor(event, last);
-  if (!offer) return;
+  if (offer?.lab) run.labObservation = { scene: event.scene, ...offer.lab };
+  if (!offer || ['manual', 'off'].includes(mode) || profile?.evidence === 'repeat') return;
+  // Refresh an open invitation in place. This is not a second intervention.
+  if (updatingLab(run.coach, offer)) {
+    Object.assign(run.coach, offer);
+    event.activity += '（已更新对照）';
+    return;
+  }
+  if (run.reflectionOffered || run.coach) return;
   run.reflectionOffered = true;
   const receipt = { status: 'reflect', focus: 'contrast', reason: 'MAIC_BOUNDARY' };
   run.coach = { ...receipt, ...offer };
   event.receipt = { ...receipt, steps: ['courseware', 'compare', 'invite'] };
 }
 
-function recordParameter(run, event) {
+function scenarioChanged(run, event) {
   run.scenarios ??= {};
-  const prefix = event.scene + '-';
-  if (run.scenarios[event.scene] !== event.scenario) {
-    for (const key of Object.keys(run.parameters)) if (key.startsWith(prefix)) delete run.parameters[key];
-    run.scenarios[event.scene] = event.scenario;
+  if (run.scenarios[event.scene] === event.scenario) return;
+  for (const key of Object.keys(run.parameters)) if (key.startsWith(event.scene + '-')) delete run.parameters[key];
+  run.scenarios[event.scene] = event.scenario;
+  run.labObservation = null;
+  run.courseLab = null;
+  if (run.coach?.lab || run.coach?.activity?.id === 'courseware') {
+    run.coach = null;
+    run.notice = '实验情形已切换，之前的对照已收起。调整两次后，可以问我这两次有什么变化。';
   }
+}
+
+function recordParameter(run, event) {
+  scenarioChanged(run, event);
+  const prefix = event.scene + '-';
   const key = prefix + event.index;
   const previous = run.parameters[key];
   run.parameters[key] = event.value;
@@ -161,6 +189,11 @@ function onCourseware(input) {
   run.stepsSeen ??= {};
   run.parameters ??= {};
   let last;
+  if (event.action === 'scenario') {
+    scenarioChanged(run, event);
+    event.activity = '切换实验情形';
+    return;
+  }
   if (event.action === 'parameter') last = recordParameter(run, event);
   else {
     run.stepsSeen[event.scene] = event.step;
@@ -182,21 +215,27 @@ function answerChallenge({ run, unit, event, now }) {
   }
 }
 
+function changePage(run, event) {
+  if (run.scene !== event.scene) run.labObservation = null;
+  run.scene = event.scene;
+  run.coursePage = 'lecture';
+  run.coach = null;
+  run.notice = null;
+  event.activity = event.pageTitle;
+}
+
 export function studioEvent(input) {
   const { run, event, now } = input;
   switch (event.action) {
     case 'page':
-      run.scene = event.scene;
-      run.coursePage = 'lecture';
-      run.coach = null;
-      run.notice = null;
-      event.activity = event.pageTitle;
+      changePage(run, event);
       break;
     case 'explore':
       run.coursePage = 'explore';
       run.coach = null;
       run.notice = null;
       break;
+    case 'scenario':
     case 'parameter':
     case 'reveal':
       onCourseware(input);

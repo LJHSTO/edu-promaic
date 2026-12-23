@@ -1681,6 +1681,31 @@
                         "properties": {
                           "action": {
                             "type": "string",
+                            "const": "scenario"
+                          },
+                          "scene": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 15
+                          },
+                          "scenario": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "scene",
+                          "scenario"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string",
                             "const": "parameter"
                           },
                           "scene": {

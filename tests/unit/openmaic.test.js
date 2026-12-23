@@ -4,7 +4,8 @@ import { catalog, lessons } from '../../code/core_engine/tutor/curriculum.js';
 import { initialRun, transition, present, summaryOf } from '../../code/core_engine/tutor/session.js';
 import { comparePage, inviteForParameter } from '../../code/core_engine/tutor/course-probe.js';
 import { canReconsider, dial, studioPreset } from '../../code/core_engine/tutor/studio.js';
-import { courseware } from '../../code/backend/platform/materials.js';
+import { literalFocus } from '../../code/core_engine/tutor/rationale.js';
+import { courseContext, courseware } from '../../code/backend/platform/materials.js';
 
 function simulate(lesson, settings = {}) {
   const run = initialRun({ id: 'inline', room: null, lesson, round: 0, seed: 31 }, 700);
@@ -126,5 +127,90 @@ test('UT-M06 首次邀请、再试一次、暂停和三种支持方式均实际�
     await answer(0);
     await answer(1);
     assert.equal(run.coach, null);
+  }
+});
+
+test('UT-M07 三次调整只邀请一次，接受和追问都引用最后两次，换情形清除依据', async () => {
+  const { act, run } = simulate('values');
+  const change = value => act('parameter', { scene: 2, control: 'breakpoint-slider', index: 0, scenario: 1, value });
+  await act('page', { scene: 2 });
+  for (const value of [0.5, 1, 1.5]) await change(value);
+  assert.equal(summaryOf(run).proactive, 1);
+  assert.deepEqual(run.coach.lab.pair, [1, 1.5]);
+  await act('accept');
+  assert.deepEqual(run.coach.activity.table.rows, [[1, 3, 0], [1.5, 3.5, 0.5]]);
+  await act('probe', { response: 1 });
+  const ask = async text => {
+    await act('ask', { text });
+    return run.messages.at(-1).text;
+  };
+  assert.match(await ask('刚才我把分界点移到 1.5，两边差多少？'), /3\.5.+0\.5.+相差 3/);
+  assert.match(await ask('第一次呢？'), /a = 1。.+趋向 3.+趋向 0/);
+  assert.match(await ask('分界点为 9 的时候呢？'), /没有这个分界点/);
+  await act('scenario', { scene: 2, scenario: 3 });
+  assert.match(await ask('第一次呢？'), /还没有两次/);
+  assert.equal(run.messages.at(-1).table, undefined);
+});
+
+test('UT-M08 等待确认时切换实验会撤下旧邀请。手动模式可追问和重算，不主动弹出', async () => {
+  for (const mode of ['manual', 'ask']) {
+    const { act, run } = simulate('values', { mode });
+    await act('page', { scene: 2 });
+    const change = (scenario, value) => act('parameter', { scene: 2, control: 'breakpoint-slider', index: 0, scenario, value });
+    await change(1, 0.5);
+    await change(1, 1);
+    assert.equal(Boolean(run.coach), mode === 'ask');
+    await act('scenario', { scene: 2, scenario: 2 });
+    assert.equal(run.coach, null);
+    await change(2, 1);
+    assert.equal(run.labObservation, null);
+    await change(2, 1.5);
+    assert.equal(run.coach, null);
+    await act('ask', { text: '刚才的分界点，两侧差多少？' });
+    assert.match(run.messages.at(-1).text, /−∞.+\+∞.+不能/);
+  }
+});
+
+test('UT-M09 点值和极限引用同条件原声。两侧不同的后续练习保持话题，答错后换成相同两侧再检查', async () => {
+  const { run, act, context } = simulate('values');
+  context.material = courseContext(run);
+  await act('ask', { text: '为什么点值和极限可以不同？' });
+  const reply = run.messages.at(-1);
+  assert.match(reply.clip.id, /worked\/2$/);
+  assert.match(reply.clip.text, /两侧靠向同一个数/);
+  await act('ask', { text: '左右两侧极限不同怎么办？' });
+  assert.match(run.messages.at(-1).clip.text, /两侧不相等/);
+  await act('next');
+  assert.equal(run.coach.activity.id, 'opposite-sides');
+  await act('probe', { response: 0 });
+  assert.equal(run.coach.activity.id, 'shared-limit');
+  await act('probe', { response: 0 });
+  assert.equal(run.coach.status, 'withdraw');
+});
+
+test('UT-M10 正确选择和错误理由同时出现时保留得分，提问、引用、否定和附带条件的说法不触发', async () => {
+  const { run, act, answer } = simulate('values');
+  await answer(1);
+  const rationale = '我选 2，是因为极限就是这个点的函数值';
+  await act('answer', { choice: 0, confidence: 'high', rationale });
+  assert.equal(run.coach.reason, 'RATIONALE_CONFLICT');
+  assert.equal(run.pendingNext, true);
+  assert.equal(run.events.at(-1).correct, true);
+  assert.equal(JSON.stringify(run).includes(rationale), false);
+  for (const phrase of ['极限不一定等于函数值', '当它连续，极限就是这个点的函数值', '极限等于点值吗？',
+    '以前以为极限就是函数值', '极限就是函数值这句话是错的', '若函数连续，极限等于函数值', '“极限等于点值”',
+    '极限不由函数值决定', '恰好极限等于点值', '不应该只看函数值']) assert.equal(literalFocus('values', phrase), null, phrase);
+});
+
+test('UT-M11 九课的图形探索都用真实操作生成表格，同一值不算两次调整', async () => {
+  for (const unit of lessons) {
+    const { act, run } = simulate(unit.id);
+    const { min, initial, max } = dial(unit);
+    for (const value of [min, min, max, initial]) await act('move', { value });
+    const { table } = run.coach;
+    assert.equal(summaryOf(run).proactive, 1);
+    await act('ask', { text: '刚才两次操作有什么变化？' });
+    assert.deepEqual(run.messages.at(-1).table, table);
+    assert.doesNotMatch(run.messages.at(-1).text, /undefined|NaN/);
   }
 });

@@ -85,10 +85,19 @@ function episodeTrail(row, sequence, select) {
     ])));
 }
 
+const followThrough = {
+  switch: '这次小检查还没通过，换一个例子再核对。',
+  pause: '连续两次小检查没通过，暂停提示，留出独立尝试的时间。',
+  withdraw: '小检查已通过。学伴收起引导，让学生独立继续。',
+  snooze: '学生选择暂时自己做，本题不再主动邀请。'
+};
+
 function executionContext(row, result) {
   const sequence = row.episode ? result.rows.filter(item => item.episode === row.episode).sort((a, b) => a.order - b.order) : [];
   const root = sequence[0] ?? row;
-  const why = root.reason && reason(root, result.patterns);
+  const evidence = root.reason && reason(root, result.patterns);
+  const trigger = row === root ? evidence : evidence && '最初邀请的原因是' + evidence;
+  const why = [followThrough[row.status], trigger].filter(Boolean).join(' ');
   return { sequence, why };
 }
 
