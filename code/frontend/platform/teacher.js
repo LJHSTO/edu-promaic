@@ -174,7 +174,7 @@ async function exportResults(data) {
 
 function metrics(aggregate) {
   const a = aggregate;
-  const values = [['已开始', a.started, a.enrolled], ['已完成', a.completed, a.enrolled],
+  const values = [['已作答', a.attempted, a.enrolled], ['已完成', a.completed, a.enrolled],
     ['独立题通过', a.verified, a.completed], ['已复习', a.reviewed, a.enrolled]];
   return box('metrics', values.map(([name, n, total]) => box('metric', p(name), h('strong', {}, n, h('small', {}, ' / ' + total)))));
 }
@@ -186,6 +186,7 @@ function outreach(a, patterns) {
     box('metric', h('strong', {}, count), p(text)))),
   p(group, 'muted'), details('查看误选和统计口径',
     p(patterns[0] + '  ·  ' + a.point + ' 人'), p(patterns[1] + '  ·  ' + a.gap + ' 人'),
+    p('已打开课节 ' + a.started + ' 人，其中 ' + a.attempted + ' 人已提交预测或作答。只查看课件、提问不计作答。'),
     p('按首轮人数分别计数。同一人可以出现两种误选。主动发起包括询问和直接帮助，学生自己提问单独统计。换工具和退出也包括学生主动求助后的小检查。'),
     p('学生自己提问 ' + a.questions + ' 人 · 纠正判断 ' + a.redirected + ' 人 · 暂缓 ' + a.deferred + ' 人 · 暂停检查 ' + a.paused + ' 人。')));
 }

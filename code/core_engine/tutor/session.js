@@ -28,6 +28,7 @@ export function summaryOf(run) {
   const previous = events.findLast(item => item.receipt?.status === 'deliver');
   return {
     id, phase, task, lesson, room, round, revision, started, result, lessonRevision: run.edition?.revision ?? 0,
+    attempted: events.some(event => ['predict', 'answer'].includes(event.action)),
     moved: count('move'), parameterChanges: count('parameter'), reflected: any('reflect'), reconsidered: count('reconsider'), challenged: Boolean(run.challengeResult),
     pendingNext: run.pendingNext, rationaleChecks: starts.filter(item => item.receipt.reason.startsWith('RATIONALE')).length,
     wrong: wrong.length, lastPattern: wrong.at(-1)?.pattern, patterns: [...new Set(wrong.map(item => item.pattern))],

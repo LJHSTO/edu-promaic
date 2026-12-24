@@ -245,8 +245,9 @@ test('UT-P11 在线选工具或明确请求表格时执行计算，生成失败�
   assert.equal(run.messages.at(-1).fallback, 'check');
 });
 
-test('UT-P12 学习计划区分临近截止、未完成、复习目标和已完成的先修课', () => {
-  const { run } = fixture();
+test('UT-P12 学习计划区分临近截止、未完成、复习目标和已完成的先修课', async () => {
+  const { run, answer } = fixture();
+  await answer(1);
   const row = { ...summaryOf(run), updated: now };
   const room = { id: 'r', assignments: [{ lesson: 'chain', due: now + 300_000 }] };
   const earlier = { ...row, lesson: 'derivative', result: { firstPass: false, reviewAt: now } };
@@ -258,4 +259,13 @@ test('UT-P12 学习计划区分临近截止、未完成、复习目标和已完�
   const neverDue = catalog.map(unit => ({ ...row, lesson: unit.id, result: { firstPass: true, reviewAt: now + day } }));
   assert.equal(studyPlan(neverDue, [], student, now).recommendation, null);
   assert.equal(studyPlan(neverDue, [], student, now + day).review, 9);
+});
+test('UT-PEER03 浏览过的自学课可以续看，单独提问不抢占即将到期的班级任务或已作答的练习', () => {
+  const reading = { id: 'browse', room: null, lesson: 'values', questions: 1, attempted: false, updated: now };
+  const practice = { id: 'work', room: null, lesson: 'sides', attempted: true, updated: now - 1000 };
+  const room = { id: 'due', assignments: [{ lesson: 'derivative', due: now + 60_000 }] };
+  const pick = (rows, rooms) => studyPlan(rows, rooms, student, now).recommendation;
+  assert.equal(pick([reading], []).run.id, reading.id);
+  assert.equal(pick([reading], [room]).room, room.id);
+  assert.equal(pick([reading, practice], []).run.id, practice.id);
 });

@@ -10,11 +10,11 @@ import { z } from 'zod';
 import { distance } from '../../core_engine/tutor/experiments.js';
 import { summaryOf, transition, initialRun, present } from '../../core_engine/tutor/session.js';
 import { historyFor, studyPlan } from '../../core_engine/tutor/path.js';
-import { reviewInput, maskContacts } from '../../core_engine/learning_agent/guardrails.js';
+import { reviewInput, maskContacts, lessonQuestionLimit } from '../../core_engine/learning_agent/guardrails.js';
 import { attachCheck, checkInProgress, checkRunning, checkView } from './return-checks.js';
 import { publication } from './editions.js';
 import { courseContext, courseware } from './materials.js';
-import { challenge, reflection, studioPreset } from '../../core_engine/tutor/studio.js';
+import { challenge, reflection, recheckWindow, studioPreset } from '../../core_engine/tutor/studio.js';
 import { courseEvents, studioActions, validateStudioEvent } from './studio-events.js';
 import { id, requireRole, saveProfile } from './accounts.js';
 import { courseId, checkAssignment } from './classes.js';
@@ -27,7 +27,7 @@ const action = value => z.strictObject({ action: z.literal(value) });
 const events = z.discriminatedUnion('action', [
   ...courseEvents,
   action('answer').extend({ choice: z.number().int().min(0).max(2), confidence, rationale: z.string().trim().max(120).optional() }),
-  action('ask').extend({ text: z.string().trim().min(1).max(160), replace: z.boolean().optional(), local: z.boolean().optional() }),
+  action('ask').extend({ text: z.string().max(lessonQuestionLimit).trim().min(1), replace: z.boolean().optional(), local: z.boolean().optional() }),
   action('erase').extend({ scope: z.enum(['last', 'all']) }),
   action('redirect').extend({ focus: z.enum(['point', 'gap', 'domain', 'contrast']) }),
   action('sample').extend({ step: distance }),
@@ -41,6 +41,9 @@ export const stale = '学习进度已在另一处更新，请刷新后继续。'
 
 export function readSummary(store, row) {
   const data = { ...store.open('summary:' + row.id, row.summary), updated: row.updated };
+  // Older summaries did not distinguish opening a lesson from submitting the first prediction.
+  data.attempted ??= data.phase === 'complete' || data.phase === 'verification'
+    || (data.phase === 'practice' && (!data.round || data.wrong > 0 || data.pendingNext));
   return Object.hasOwn(row, 'record') ? attachCheck(store, data, row.record) : data;
 }
 
@@ -102,9 +105,10 @@ function studioView(run) {
   };
 }
 
-async function show(store, user, run) {
+async function show(store, user, run, now) {
   const row = await store.get('SELECT run id,content,updated stamp FROM annotations WHERE run=?', run.id);
   const projected = present(run, user);
+  projected.recheck = recheckWindow(run, now, user);
   const followUp = await checkView(store, projected.summary);
   if (checkRunning(followUp)) {
     const { title, summary } = projected;
@@ -114,8 +118,8 @@ async function show(store, user, run) {
   return { ...projected, ...studioView(run), followUp, recommendation, teacher: row ? feedbackOf(store, row) : null, history: await loadHistory(store, user, run) };
 }
 
-export async function resume(store, user, data) {
-  return show(store, user, await readRun(store, user, data.run));
+export async function resume(store, user, data, now) {
+  return show(store, user, await readRun(store, user, data.run), now);
 }
 
 export function begin(store, user, data, now) {
@@ -127,7 +131,7 @@ async function beginCourse(store, user, { room, lesson, reviewOf }, now) {
   if (room) await store.lock('lesson/' + room + '/' + lesson, true);
   const row = await store.get('SELECT id,round,detail FROM runs WHERE "user"=? AND room IS NOT DISTINCT FROM ? AND lesson=? ORDER BY round DESC LIMIT 1',
     user.id, room, lesson);
-  if (row && !reviewOf) return show(store, user, store.open('run:' + row.id, row.detail));
+  if (row && !reviewOf) return show(store, user, store.open('run:' + row.id, row.detail), now);
   await checkAssignment(store, user.id, room, lesson, now);
   if (reviewOf) {
     requireThat(row?.id === reviewOf && store.open('run:' + row.id, row.detail).result, stale, 409);
@@ -140,7 +144,7 @@ async function beginCourse(store, user, { room, lesson, reviewOf }, now) {
   run.scene = run.edition.firstPage;
   run.coursePage = 'lecture';
   await writeRun(store, user, run, now);
-  return show(store, user, run);
+  return show(store, user, run, now);
 }
 
 function questionText(run, event) {
@@ -238,7 +242,7 @@ async function commitEvent(ctx, run, event, trace) {
   requireThat(fresh?.id === user.id, '登录状态已更改，请重新登录。', 401);
   requireThat(JSON.stringify(fresh) === JSON.stringify(user), stale, 409);
   if (!['note', 'erase', 'challenge'].includes(event.action)) await checkAssignment(store, user.id, run.room, run.lesson, now);
-  if (!await recordOnce(store, run, event)) return resume(store, user, { run: run.id });
+  if (!await recordOnce(store, run, event)) return resume(store, user, { run: run.id }, now);
   if (event.action === 'feedback' && event.value === 'early') {
     user.pace = 'more-time';
     await saveProfile(store, user);
@@ -246,7 +250,7 @@ async function commitEvent(ctx, run, event, trace) {
   await writeRun(store, user, run, now);
   await recordTutor(store, run, event, trace, now);
   await enqueueIfDue(store, user, run, event, now);
-  return show(store, user, run);
+  return show(store, user, run, now);
 }
 
 export async function applyEvent(ctx, data) {
@@ -257,7 +261,7 @@ export async function applyEvent(ctx, data) {
   const prior = run.events.find(item => item.eventId === data.eventId);
   if (prior) {
     requireThat(fingerprint === prior.fingerprint, '同一请求编号不能用于另一项操作。', 409);
-    return show(store, user, run);
+    return show(store, user, run, now);
   }
   requireThat(run.revision === data.revision, stale, 409);
   if (!['note', 'erase', 'challenge'].includes(data.event.action)) await checkAssignment(store, user.id, run.room, run.lesson, now);

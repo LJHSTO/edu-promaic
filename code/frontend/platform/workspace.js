@@ -50,7 +50,7 @@ function sidebar(app, run, menu, active) {
     button([glyph(icon, 19), name], () => openPanel(app, id), 'rail-item', { 'aria-current': active === id ? 'page' : null }));
   return h('nav', { class: 'rail', 'aria-label': '工作台', id: 'workspace-nav' },
     button(logo(), home, 'brand-button', { 'aria-label': '知点 Edu ProMAIC 首页' }),
-    p(teaching ? '教师空间' : '个人学习空间', 'rail-caption'), navigation, courseRail(app, run),
+    box('rail-scroll', p(teaching ? '教师空间' : '个人学习空间', 'rail-caption'), navigation, courseRail(app, run)),
     box('rail-foot', button([h('span', { class: 'profile-letter' }, teaching ? '师' : '学'), teaching ? '教师账号' : '学生账号'], app.account, 'rail-item'),
       button([glyph('leave', 17), '退出'], () => app.logout(false), 'rail-item exit')));
 }

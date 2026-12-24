@@ -10,48 +10,62 @@ export function cancelIdle() {
   stopClock = null;
 }
 
-function isIndependent(profile) {
-  return ['off', 'manual'].includes(profile.mode) || profile.evidence === 'repeat'
-    || profile.pace === 'more-time' || profile.goal === 'independent';
-}
-
-function mayPrompt(run) {
-  return run.quietEligible && !run.coach && run.recentAttempt && !run.summary.pendingNext;
+function reviewingTask() {
+  if (document.hidden || !document.hasFocus()) return false;
+  const task = document.querySelector('.question')?.getBoundingClientRect();
+  if (!task || task.bottom <= 0 || task.top >= innerHeight) return false;
+  return !document.querySelector('body[aria-busy], .menu-open, dialog[open], .study-pane[data-tab=notebook]');
 }
 
 function activeStudent() {
-  if (document.hidden || !document.hasFocus()) return false;
-  if (document.querySelector('body[aria-busy], .menu-open, dialog[open], textarea:focus, input:focus, [name=choice]:checked, [name=confidence]:checked')) return false;
+  if (!reviewingTask()) return false;
+  if (document.querySelector('textarea:focus, input:focus, [name=choice]:checked, [name=confidence]:checked')) return false;
   const fields = document.querySelectorAll('.ask textarea, [name=rationale], .note-tab textarea');
   return ![...fields].some(field => field.value !== field.defaultValue && field.value.trim());
 }
 
-// Only count time spent on the visible exercise. Background tabs never generate a prompt on return.
-function foregroundClock(callback) {
-  let remaining = 46_000, since, handle;
-  const events = ['blur', 'focus', 'visibilitychange'];
+// The clock only runs while the current exercise is available for independent work.
+function foregroundClock({ delayMs, expiresMs }, callback) {
+  const deadline = performance.now() + expiresMs;
+  let remaining = delayMs, since, handle;
+  const events = ['blur', 'focus', 'visibilitychange', 'input', 'change'];
+  const view = new IntersectionObserver(schedule);
+  const state = new MutationObserver(schedule);
   const remove = () => {
     clearTimeout(handle);
-    for (const type of events) window.removeEventListener(type, schedule);
+    view.disconnect();
+    state.disconnect();
+    for (const type of events) window.removeEventListener(type, schedule, true);
   };
   function schedule() {
     clearTimeout(handle);
     if (since != null) remaining -= Math.max(0, performance.now() - since);
     since = null;
-    if (document.hidden || !document.hasFocus()) return;
+    const delay = Math.max(1200, remaining);
+    if (performance.now() + delay > deadline) return remove();
+    if (!activeStudent()) return;
     since = performance.now();
-    handle = setTimeout(() => { remove(); callback(); }, Math.max(1200, remaining));
+    handle = setTimeout(() => {
+      remove();
+      if (performance.now() <= deadline) callback();
+    }, delay);
   }
-  for (const type of events) window.addEventListener(type, schedule);
+  for (const type of events) window.addEventListener(type, schedule, true);
+  const task = document.querySelector('.question');
+  if (task) view.observe(task);
+  state.observe(document.body, { attributeFilter: ['class', 'aria-busy'] });
+  state.observe(by('modal'), { attributeFilter: ['open'] });
+  const pane = document.querySelector('.study-pane');
+  if (pane) state.observe(pane, { attributeFilter: ['data-tab'] });
   schedule();
   return remove;
 }
 
 export function idleInvitation(app, run) {
   cancelIdle();
-  if (!mayPrompt(run) || isIndependent(app.state.user)) return;
+  if (!run.recheck) return;
   const revision = run.summary.revision;
-  stopClock = foregroundClock(() => {
+  stopClock = foregroundClock(run.recheck, () => {
     if (app.active !== run || run.summary.revision !== revision || !activeStudent()) return;
     void app.observe(run, { action: 'reconsider' });
   });

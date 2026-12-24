@@ -37,7 +37,7 @@ function counts(rows) {
   const n = name => started.filter(row => row[name]).length;
   const patternCount = value => started.filter(row => row.patterns.includes(value)).length;
   return {
-    enrolled: rows.length, started: started.length, completed: completed.length, verified: check(completed),
+    enrolled: rows.length, started: started.length, attempted: n('attempted'), completed: completed.length, verified: check(completed),
     point: patternCount('point'), gap: patternCount('gap'), help: n('help'), outreach: proactive.length,
     invited: n('invited'), accepted: n('accepted'), redirected: n('redirected'), deferred: n('deferred'),
     switched: n('switched'), withdrawn: n('withdrew'), paused: n('paused'), questions: n('questions'),
@@ -112,11 +112,12 @@ export async function gradebook(store, user, data, now) {
   requireThat(user.security.clearance >= 2, '本账号仅可在班级内查看记录，未开放批量导出。', 403);
   const { rows } = await classOverview(store, user, data);
   await store.audit('class-export', data.room, now);
-  const heading = ['账号', '已开始', '首轮练习误选', '首轮主动介入', '首轮使用帮助', '首轮独立题', '复习轮数', '最近一次独立题', '回访结论', '回访理由'];
+  const heading = ['账号', '已打开', '首轮练习误选', '首轮主动介入', '首轮使用帮助', '首轮独立题', '复习轮数', '最近一次独立题', '回访结论', '回访理由', '首轮已作答'];
   const check = (row, key) => row?.check?.result ? (row.check.result[key] ? '正确' : '需核对') : '未完成';
+  const yes = value => value ? '是' : '否';
   const outcome = item => item?.result ? (item.result.firstPass ? '通过' : '未通过') : '未提交';
   return { heading, rows: rows.map(({ handle, first, latest }) => [
-    handle, first ? '是' : '否', first?.wrong ?? '', first?.proactive ?? '',
-    first?.help ? '是' : '否', outcome(first), latest?.round ?? 0, outcome(latest), check(latest, 'correct'), check(latest, 'justified')
+    handle, yes(first), first?.wrong ?? '', first?.proactive ?? '',
+    yes(first?.help), outcome(first), latest?.round ?? 0, outcome(latest), check(latest, 'correct'), check(latest, 'justified'), yes(first?.attempted)
   ]) };
 }

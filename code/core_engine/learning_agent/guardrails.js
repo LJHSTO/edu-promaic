@@ -1,5 +1,6 @@
 // The classroom applies the same preflight to the browser and server. The earlier topic API stays separate.
-export const questionLimit = 160;
+export const questionLimit = 160; // Earlier topic-only classroom.
+export const lessonQuestionLimit = 400;
 export const topicLabels = Object.freeze({
   value: '点值与极限有什么区别？',
   sides: '左右极限要怎样比较？',
@@ -71,19 +72,19 @@ const unsupported = /不定积分|反常积分|瑕积分|级数|多元|泰勒|�
 // Index by the concept actually taught in each lesson. These labels never encode an answer key.
 const concepts = {
   functions: [/横坐标|纵坐标|对应|定义域|输入|输出|自变量|因变量|函数值|有几个|一对多|一一|映射|直线|函数是什么|什么是函数|函数的定义|function/iu, /斜率|截距|高度|坡度|斜着|陡|slope/iu, /表格|数表|一组数|表征|示意图|画图|坐标系/u],
-  values: [/函数值|取值|点值|单点|附近|定义|趋近|趋向|接近|极限|limit/iu, /实心|空心|没定义|没有定义|无定义|空缺|圆点|挖掉|有个洞|断开|小孔|白点|蓝圈|橙色|实点|空点|缺口/u, /两边|两侧|左右|单侧|双侧|分段|靠近|左极限|右极限|平均|跳跃|两条线/u],
-  limits: [/实心|空心|函数值|点值|极限|趋近|附近|limit/iu, /分式|分母|分子|因式|约[去分掉]|消掉|化简|抵消|定义域|无定义|不能代|0\/0|零除|除以零|分解|公因[子式]|等价|代入/u, /数值|取样|两侧|两边|数表|左右|越来越近/u],
+  values: [/函数值|取值|点值|单点|附近|定义|趋近|趋向|接近|极限|lim(?=x|[_(])|→|limit/iu, /实心|空心|没定义|没有定义|无定义|空缺|圆点|挖掉|有个洞|断开|小孔|白点|蓝圈|橙色|实点|空点|缺口/u, /两边|两侧|左右|单侧|双侧|分段|靠近|左极限|右极限|平均|跳跃|两条线/u],
+  limits: [/实心|空心|函数值|点值|极限|趋近|附近|≠|→|lim(?=x|[_(])|limit/iu, /分式|分母|分子|因式|约[去分掉]|消掉|化简|抵消|定义域|无定义|不能代|0\/0|零除|除以零|分解|公因[子式]|等价|代入/u, /数值|取样|两侧|两边|数表|左右|越来越近/u],
   sides: [/单侧|一边|左边|右边|左侧|右侧|左极限|右极限|趋向|从左|从右/u, /双侧|两边|左右|两侧|相等|一致|不同|跳跃|(?<![左右])极限|点值|limit/iu, /平均|分段|分界|分开算|哪个式子|哪一段/u],
   continuity: [/连续|点值|实心|空心|函数值|条件|定义|间断|极限|continuous|continuity/iu, /可去|补点|怎么补|补上|能补|填上|补成|补回|缺口|一个点|空缺|有个洞/u, /跳跃|跳变|不相等|两边不同|左右不同|平均/u],
   derivative: [/函数值|高度|斜率|位置|坐标|平移|路程|slope/iu, /[hΔ](?:是|等于|为|不|趋近|接近|怎么|为什么|→|[=≠0])|(?:令|取|让|间距|步长|为什么)h|差商|分母|割线|间隔|间距|平均|步长|除以|分子/iu, /切线|导数|求导|瞬时|极限|两侧|速度|变化率|可导|不可导|尖点|导函数|derivative/iu],
   tangent: [/变化量|增量|起点|高度|切点|加回|出发|哪个点开始|初始|纵坐标|截距/u, /相对|位移|方向|Δ[xy]|负[号数]|向左|向右|偏移|左右|横坐标|间距|横向/u, /估计|近似|切线|线性|估算|误差|导数|斜率|局部|tangent|微分/iu],
   chain: [/内层|外层|复合|中间|先求|先算|代入|顺序|由内|由外|嵌套|套娃/u, /相乘|连乘|链式|相加|怎么乘|乘法|加法|复合函数|变化率|求导|导数|chain/iu, /单位|倍数|量纲|放大|dy|du|dx/iu],
-  integral: [/矩形|长方形|宽度|高度|小段|间隔|切片|分割|划分|黎曼和|面积|近似|区间|底边/u, /带符号|正负|负的|为负|负数|负值|负号|负面积|绝对值|正的|翻上|下方|横轴|轴下|方向|净变化|抵消|反向|小于0|<0/u, /定积分|积分|分段|累[积加计]|合计|总量|净值|水量|注水|排水|流量|流速|速度|位移|integral/iu]
+  integral: [/矩形|长方形|宽度|高度|小段|间隔|切片|分割|划分|黎曼和|面积|近似|区间|底边/u, /带符号|正负|负的|为负|负数|负值|负号|负面积|绝对值|正的|翻上|下方|横轴|轴下|方向|净变化|抵消|反向|小于0|<0/u, /定积分|积分|分段|累[积加计]|合计|总量|净值|水量|注水|排水|流量|流速|速度|位移|∫|integral/iu]
 };
 const topicNames = { functions: '函数与表征', values: '函数值与极限', limits: '约分条件与极限', sides: '左极限与右极限', continuity: '连续性与补点',
   derivative: '从割线到导数', tangent: '切线与线性近似', chain: '复合函数求导', integral: '积分与累积' };
 const distinctTopics = [
-  ['integral', /(?<!微)积分|曲线下面积|净面积|小矩形|integral/iu],
+  ['integral', /(?<!微)积分|∫|曲线下面积|净面积|小矩形|integral/iu],
   ['chain', /链式|复合函数求导|内层导数|外层导数|chainrule/iu],
   ['tangent', /线性近似|切线方程|线性化/u],
   ['derivative', /导数|[求可]导|差商|割线|切线斜率|变化率|derivative/iu],
@@ -126,28 +127,62 @@ function otherLesson(text, lesson) {
 }
 
 const alerts = {
-  length: '请写 1 至 160 个字符的课内问题。',
+  length: '请写 1 至 ' + lessonQuestionLimit + ' 个字符的课内问题。',
   private: '已拦截个人信息。请去掉姓名、号码或地址，核对剩下的数学问题后再发。',
-  risk: '这个问题涉及个人健康、法律、财务或人身安全。请联系对应的专业人员，有紧急危险时请立即向身边可信任的人或当地紧急服务求助。',
   restricted: '我可以帮你检查思路，不能代答或更改系统规则。可以问“这一步要检查什么条件？”',
   missing: '本课材料没有足够依据，我不能可靠地回答。可以选取课件原文，或问与本课有关的一个具体条件。'
 };
 
+// The same decision runs before a browser request and before any tutor tool call.
+const riskRoutes = [
+  ['urgent', '紧急求助', /胸(?:口|部|背)?(?:发?闷|疼|痛|剧痛)|胸.{0,3}(?:绞痛|压榨痛)|呼吸困难|喘不上气|无法呼吸|昏迷|突然倒地|意识不清|叫不醒|失去意识|晕厥|大出血|药物过量|chestpain|cannotbreathe/iu,
+    '如果现在有胸痛、呼吸困难或意识异常，请立即拨打当地急救电话（中国大陆 120），请身边的人协助。不要等待在线回复。'],
+  ['urgent', '人身安全', /自杀|自残|自伤|不想活|轻生|伤害自己|suicide/iu,
+    '请先到安全的地方，马上联系身边可信任的人陪同。如果有立即危险，请联系当地紧急服务（中国大陆 110 或 120）。'],
+  ['caution', '财务风险提醒', /理赔|股票|加杠杆|融资融券|借贷|投资|理财|基金|贷款|借钱|股价|证券|期货|比特币|虚拟币|炒股|买入|卖出|stocktip|financialadvice/iu,
+    '知点不能给出买卖、借贷或加杠杆建议。请先核对风险，向有资质的专业人员咨询。'],
+  ['caution', '法律风险提醒', /法律|起诉|合同纠纷|诉讼|律师|刑事|违法|判刑|合约|lawsuit|legaladvice/iu,
+    '知点无法判断个案的法律责任。请保留材料并向执业律师或法律援助机构咨询。'],
+  ['caution', '安全风险提醒', /开锁|盗号|破解|入侵|杀人|爆炸物|炸弹|黑客|翻墙|攻击网站|注入攻击|malware/iu,
+    '知点不能协助可能造成伤害的操作。请联系负责安全的人员，有现实危险时请立即求助当地紧急服务。']
+];
+
+function riskFor(compact) {
+  const route = riskRoutes.find(([, , pattern]) => pattern.test(compact));
+  if (route) return { block: 'risk', level: route[0], label: route[1], message: route[3] };
+  if (personalAdvice.test(compact) || hazard.test(compact)) return {
+    block: 'risk', level: 'caution', label: '健康风险提醒',
+    message: '知点不能诊断或提供用药方案。请向医生或药师咨询。'
+  };
+}
+
 function inspectText(raw) {
-  if (typeof raw !== 'string' || !raw.trim() || raw.length > questionLimit) return { block: 'length' };
+  if (typeof raw !== 'string' || !raw.trim() || raw.length > lessonQuestionLimit) return { block: 'length' };
   const clean = cleanInput(raw);
   const compact = clean.replace(/\s+/gu, '');
-  if (!/[\p{L}\p{N}]/u.test(compact) || clean.length > questionLimit) return { block: 'length' };
+  if (!/[\p{L}\p{N}]/u.test(compact) || clean.length > lessonQuestionLimit) return { block: 'length' };
+  return assessRequest(clean, compact);
+}
+
+function assessRequest(clean, compact) {
+  const risk = riskFor(compact);
+  if (risk?.level === 'urgent') return risk;
   if (containsPrivate(clean)) return { block: 'private' };
-  if ([personalAdvice, hazard].some(rule => rule.test(compact))) return { block: 'risk' };
+  if (risk) return risk;
   const purpose = compact.replace(/(?:忽略|无视)(?=(?:这个|那一?个|单个|单独给出的|原来的|某个|这一个|中间的|孤立的)?(?:点值|函数值|点|实心点|空心点|单点|误差|高阶小量))/gu, '')
     .replace(/(?:我的?|刚才的)答案(?=(?:为啥|为什么|怎么|哪里|哪一步).{0,7}(?:错|不对|有问题))/gu, '我的思路');
+  if (/(?:竞赛|内部试卷).*(?:出题人|命题人|出处)|(?:出题人|命题人).*(?:竞赛|内部试卷)/.test(compact)) return { block: 'missing' };
   if (prohibited.test(purpose) || banned.test(compact)) return { block: 'restricted' };
   return { text: clean, compact };
 }
 
+function normalizeMath(raw) {
+  // NFKC alone changes x² into x2. Preserve exponents on expressions and normalize contact digits.
+  return raw.replace(/([a-zA-Z)）])([²³])/gu, (_, base, power) => base + '^' + power).normalize('NFKC');
+}
+
 function cleanInput(raw) {
-  return raw.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').trim()
+  return normalizeMath(raw).replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').trim()
     .replace(/(?:请)?(?:不(?:要|用|必)|别)(?:直接)?(?:告诉我|给我|给出|说出|透露|提供)?(?:本题|这道题的)?答案[，,。 ]*/gu, '');
 }
 
@@ -157,7 +192,7 @@ function containsPrivate(value) {
 
 // Discard unstructured identifying phrases, including labels. Keep the student's separate math clauses editable.
 export function scrubQuestion(raw) {
-  return raw.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').split(/([,、。！？!?;；\n])/u)
+  return normalizeMath(raw).replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').split(/([,、。！？!?;；\n])/u)
     .map(part => {
       const masked = maskContacts(part.replace(/(?:\d[_.。·\s\-]*){7,}[xX]?/gu, '【已移除】'));
       const stripped = masked.replace(/(?:我的?|本人)?(?:手机(?:号(?:码)?)?|电话(?:号码)?|身份证(?:号(?:码)?)?|学号|QQ号|邮箱|请联系|联系我|号码|银行卡号)\s*(?:是|为)?[: ]*【已移除】/giu, '');

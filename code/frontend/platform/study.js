@@ -1,6 +1,6 @@
 import { openLibrary, suggestedPage } from './library.js';
 import { returnRoom, reviewCard } from './return.js';
-import { box, by, details, button, form, h, input, label, link, p, submit, tag, title } from './ui.js';
+import { box, by, details, button, form, h, input, label, link, p, requireEntry, submit, tag, title } from './ui.js';
 import { eraseDialog, validate } from './conversation.js';
 import { graph } from './graph.js';
 import { companion, thread, nextToTask, comparison } from './coach.js';
@@ -53,6 +53,7 @@ function promptCard(app, run, act) {
     return act({ action: 'answer', choice: Number(data.choice), confidence: data.confidence ?? 'unsure', rationale: data.rationale || undefined });
   }, choices(run.question), phase === 'practice' && active && rationale(), warning, phase !== 'predict' && confidence(),
   run.notice && p(run.notice, 'notice'), submit(names[phase] + '  →', 'primary wide'));
+  requireEntry(content, 'choice', '请先选择一个选项，再提交作答。');
   content.dataset.pending = '正在核对作答和本课线索…';
   return box('card question', box('section-heading', p(subtitle[phase], 'eyebrow'),
     run.summary.help && phase === 'practice' && tag('本轮用过帮助')),
@@ -143,31 +144,56 @@ function openNote(run, act) {
     form(({ text }) => act({ action: 'note', text }), area, h('small', { 'data-note-status': '' }, '仅自己可见'), submit('保存笔记')));
 }
 
-let visibility;
+let cleanupCue;
 
 export function releaseCue() {
-  visibility?.disconnect();
+  cleanupCue?.();
+  cleanupCue = null;
 }
 
-function invitationCue(run, content, choose) {
+// A visible title does not guarantee either choice is usable. This check stays in the browser.
+function reachable(control, cue) {
+  const rect = control.getBoundingClientRect();
+  if (control.disabled || !rect.width || !rect.height) return false;
+  const stack = document.elementsFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  const front = stack.find(element => !cue.contains(element));
+  return Boolean(front && control.contains(front));
+}
+
+function watchChoices(target, cue) {
+  const choices = [...target.querySelectorAll('button')];
+  const refresh = () => {
+    if (!cue.isConnected) return;
+    cue.hidden = choices.every(control => reachable(control, cue));
+  };
+  const visibility = new IntersectionObserver(refresh, { threshold: [0, 0.5, 1] });
+  for (const control of choices) visibility.observe(control);
+  const overlays = new MutationObserver(refresh);
+  overlays.observe(by('modal'), { attributeFilter: ['open'] });
+  overlays.observe(document.body, { attributeFilter: ['class', 'aria-busy'] });
+  return () => { visibility.disconnect(); overlays.disconnect(); };
+}
+
+function invitationCue(run, content, choose, nearby) {
   releaseCue();
   if (!['invite', 'reflect'].includes(run.coach?.status)) return null;
+  const target = (nearby ?? content).querySelector('.invitation');
+  if (!target) return null;
+  target.tabIndex = -1;
+  target.setAttribute('role', 'group');
+  target.setAttribute('aria-label', '知点的帮助邀请');
   const open = () => {
-    choose('coach');
-    const target = document.querySelector('.beside') ?? by('coach');
+    if (!nearby) choose('coach');
     target.scrollIntoView({ block: 'center' });
     target.focus({ preventScroll: true });
   };
   const cue = button([glyph('sparkle'), '知点想和你核对一步', glyph('arrow', 16)], open, 'primary invitation-cue');
   cue.hidden = true;
-  visibility = new IntersectionObserver(entries => {
-    cue.hidden = entries[0].isIntersecting;
-  }, { threshold: 0.3 });
-  visibility.observe(content.querySelector('.coach-title'));
+  cleanupCue = watchChoices(target, cue);
   return cue;
 }
 
-function sideTools(app, run, act, selected) {
+function sideTools(app, run, act, anchor, selected, nearby) {
   const content = box('study-pane');
   const tabs = box('pane-tabs');
   const tools = [
@@ -189,13 +215,16 @@ function sideTools(app, run, act, selected) {
     content.append(panel);
   }
   choose(selected === 'notebook' ? 'notebook' : 'coach');
-  return box('card studio-side', tabs, content, invitationCue(run, content, choose));
+  const cue = invitationCue(run, content, choose, nearby);
+  anchor.replaceChildren(...(cue ? [cue] : []));
+  if (cue) tabs.dataset.invited = 'yes';
+  return box('card studio-side', tabs, content);
 }
 
 export function updatePanel(app, run) {
   const previous = document.querySelector('.studio-side');
   const tab = previous.querySelector('.study-pane').dataset.tab;
-  previous.replaceWith(sideTools(app, run, event => app.send(run, event), tab));
+  previous.replaceWith(sideTools(app, run, event => app.send(run, event), by('invite-anchor'), tab));
   const notice = by('studio-message');
   if (notice) {
     notice.textContent = run.notice ?? '';
@@ -231,16 +260,27 @@ function lessonPlayer(app, run, act) {
   });
 }
 
-function activeView(app, run, act) {
+function activeView(app, run, act, anchor) {
   const teaching = stageOf(run) === 0;
   const independent = run.summary.phase === 'verification';
   const question = () => run.summary.pendingNext ? nextCard(run, act) : promptCard(app, run, act);
   const pane = teaching ? lessonPlayer(app, run, act) : question();
-  const right = independent ? box('card studio-side', companion(app, run, act)) : sideTools(app, run, act);
+  const nearby = nextToTask(app, run, act);
+  const right = independent ? box('card studio-side', companion(app, run, act)) : sideTools(app, run, act, anchor, 'coach', nearby);
   const notice = h('p', { class: 'notice', id: 'studio-message', hidden: !run.notice }, run.notice);
   return box('classroom studio-grid',
     box('side-stack workarea', run.edition.question && !independent && box('teacher-brief', h('strong', {}, '老师的问题'), p(run.edition.question)),
-      pane, nextToTask(app, run, act), teaching && notice), right);
+      pane, nearby, teaching && notice), right);
+}
+
+function jumpToCoach(app, phase, returning) {
+  if (returning || !['predict', 'practice'].includes(phase) || app.state.user.mode === 'off') return null;
+  return button('跳到助教', () => {
+    document.querySelector('.pane-tabs [data-pane="coach"]').click();
+    const target = document.querySelector('.beside .invitation') ?? by('coach');
+    target.scrollIntoView({ block: 'start' });
+    target.focus({ preventScroll: true });
+  }, 'secondary jump-coach');
 }
 
 export function studyView(app, run) {
@@ -250,10 +290,11 @@ export function studyView(app, run) {
   const step = stageOf(run);
   const returning = ['answer', 'why'].includes(run.followUp?.stage);
   const current = returning ? '独立回访' : step === 0 ? run.aim : milestones[step];
+  const anchor = h('div', { id: 'invite-anchor', 'aria-live': 'polite' });
   const top = box('course-top',
     box('grow', box('row', button([glyph('back', 15), '我的课程'], () => app.home({ room }), 'plain'),
       h('small', {}, name, '  /  ', run.title, round ? '  /  复习' : '')), title(current, 1)),
-    tag('课程 v1.' + run.edition.revision));
+    anchor, jumpToCoach(app, phase, returning), tag('课程 v1.' + run.edition.revision));
   if (returning) return box('page study', top, returnRoom(app, run));
-  return box('page study', top, phase === 'complete' ? resultView(app, run, act) : activeView(app, run, act));
+  return box('page study', top, phase === 'complete' ? resultView(app, run, act) : activeView(app, run, act, anchor));
 }

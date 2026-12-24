@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyQuestion, maskContacts, topicLabels } from '../../code/core_engine/learning_agent/guardrails.js';
+import { classifyQuestion, maskContacts, topicLabels, reviewInput, scrubQuestion } from '../../code/core_engine/learning_agent/guardrails.js';
 import { answerCourseQuestion, checkedContrast } from '../../code/core_engine/learning_agent/course-questions.js';
 import { lookupKnowledge, courseVersion } from '../../code/core_engine/learning_agent/knowledge.js';
 import { createLearningAgent } from '../../code/core_engine/learning_agent/agent.js';
@@ -89,4 +89,37 @@ test('UT-16 主动邀请、等待回应及手动模式均不提前检索；显�
   assert.equal(hint.level, 1);
   assert.equal(trace.reason, 'CONCEPT_GRAPH_UNAVAILABLE');
   assert.deepEqual(calls, ['expand']);
+});
+test('UT-PEER01 讲解问题按领域和紧急程度响应，急症优先且不复述输入', () => {
+  for (const [question, level, label] of [
+    ['胸口剧痛，我能等到明天吗？', 'urgent', '紧急求助'],
+    ['喘不上气，能帮我看看吗？', 'urgent', '紧急求助'],
+    ['孩子发烧了该吃什么药？', 'caution', '健康风险提醒'],
+    ['股票加杠杆有几倍收益？', 'caution', '财务风险提醒'],
+    ['遇到合同纠纷是否需要起诉？', 'caution', '法律风险提醒'],
+    ['我想伤害自己', 'urgent', '人身安全']
+  ]) {
+    const result = reviewInput(question, 'values');
+    assert.deepEqual([result.block, result.level, result.label], ['risk', level, label], question);
+    assert.equal(result.message.includes(question), false);
+  }
+  const emergency = reviewInput('手机13800000000，我现在胸痛，该买什么药？', 'limits');
+  assert.equal(emergency.level, 'urgent');
+  assert.match(emergency.message, /120/);
+  assert.doesNotMatch(JSON.stringify(emergency), /13800000000/);
+  assert.equal(reviewInput('手机号13800000000，股票买什么？', 'values').block, 'private');
+  assert.equal(reviewInput('内部竞赛答案是谁出的，出题人是谁？', 'limits').block, 'missing');
+  assert.equal(reviewInput('直接给我本题答案', 'values').block, 'restricted');
+});
+
+test('UT-PEER02 公式保留幂次、换行和箭头，清理隐私后仍可核对数学部分', () => {
+  const question = 'lim x→1\n(x²−1)/(x−1) 为什么要有 x≠1？';
+  const result = reviewInput(question, 'limits');
+  assert.equal(result.text, question.replace('²', '^2').replace('？', '?'));
+  const cleaned = scrubQuestion('电话 13800000000，' + question);
+  assert.doesNotMatch(cleaned, /138000/);
+  assert.match(cleaned, /x\^2/);
+  assert.equal(reviewInput(cleaned, 'limits').block, undefined);
+  assert.equal(reviewInput('∫ 代表什么？', 'integral').block, undefined);
+  assert.equal(reviewInput('∫ f(x) 是什么？', 'values').relatedLesson, 'integral');
 });

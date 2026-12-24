@@ -30,11 +30,19 @@ test('UT-F03 图外问题、无法支持的条件和敏感输入不编造答案�
   assert.ok(!result.text.includes('0000000'));
   assert.equal(figureAnswer('请替我作答', 4).block, 'restricted');
   assert.equal(figureAnswer('股票怎么买', 4).block, 'risk');
-  assert.equal(figureAnswer('x'.repeat(161), 4).block, 'length');
+  assert.equal(figureAnswer('x'.repeat(401), 4).block, 'length');
 });
 
 test('UT-F04 按当前点值回答口语短问，区分左右样本差和极限', () => {
   assert.match(figureAnswer('为什么不是4？', 4, 2).text, /4.*1\.99.*2\.01.*靠近 2/);
   assert.match(figureAnswer('不应该是五吗？', 5, 2).text, /5.*靠近 2/);
   assert.match(figureAnswer('为什么左右两边的读数不一样？', 5, 3).text, /相差 0\.002/);
+});
+test('UT-F05 读懂本图极限符号，不把其他趋近位置和积分当作本图查询', () => {
+  for (const query of ['lim x→1 f(x)', 'x→1 时 f(x) 趋向哪里？', 'lim x→1 且 f(1)=4']) {
+    assert.match(figureAnswer(query, 4, 2).text, /越接近 2/);
+  }
+  for (const query of ['lim x→2 f(x)', '∫ f(x) 和极限', 'lim x→1 x²']) {
+    assert.equal(figureAnswer(query, 4, 2).block, 'missing');
+  }
 });

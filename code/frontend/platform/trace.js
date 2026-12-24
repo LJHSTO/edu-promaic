@@ -45,18 +45,26 @@ export function reason(receipt, patterns) {
   return why + '可以先检查一下有没有“' + patterns[receipt.focus === 'gap' ? 1 : 0] + '”的情况。';
 }
 
-function excerpt(source) {
+// Mark only verbatim sentences shared with the reply. A paraphrase stays unmarked.
+function quotedText(text, reply) {
+  const sentence = reply?.split(/[。！？；\n]/u).map(s => s.trim()).find(s => s.length >= 6 && text.includes(s));
+  if (!sentence) return p(text);
+  const start = text.indexOf(sentence);
+  return h('p', {}, text.slice(0, start), h('mark', {}, sentence), text.slice(start + sentence.length));
+}
+
+function excerpt(source, reply) {
   const kind = source.experiment ? 'OpenMAIC 实验' : '课程讲义';
   const part = source.courseware ? '课件原声 · 第 ' + source.id.split('/').at(-1) + ' 段' : kind + ' · ' + source.label;
-  return [p(source.text), h('small', {}, source.chapter + ' · ' + part),
+  return [quotedText(source.text, reply), h('small', {}, source.chapter + ' · ' + part),
     details('查看材料编号', h('small', {}, (source.courseware ? 'OpenMAIC' : kind) + ' ' + source.id)),
     source.audio && citedVoice(source.audio)];
 }
 
-export function citation(source, clip) {
+export function citation(source, clip, reply) {
   const short = source.courseware ? '课件讲解 ' + source.id.split('/').at(-1) : source.label;
-  return details('材料依据 [1] · ' + short, excerpt(source),
-    clip && box('voice-source', h('strong', {}, '[2] 课件原声'), excerpt(clip)),
+  return details('材料依据 [1] · ' + short, excerpt(source, reply),
+    clip && box('voice-source', h('strong', {}, '[2] 课件原声'), excerpt(clip, reply)),
     link('参考 OpenStax §' + source.section, source.url));
 }
 

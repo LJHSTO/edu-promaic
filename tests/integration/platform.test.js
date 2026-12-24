@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { createStore, openPlatform } from '../../code/backend/platform/store.js';
 import { issueCodes, day, idleLimit, sessionAccount } from '../../code/backend/platform/accounts.js';
+import { pageQuestion } from '../../code/frontend/platform/page-questions.js';
+import { catalog } from '../../code/core_engine/tutor/curriculum.js';
 import { createService } from '../../code/backend/platform/service.js';
 import { configuration, createPlatformServer } from '../../code/backend/platform/server.js';
 import { createInference, validateModelResult } from '../../code/backend/platform/inference.js';
@@ -306,14 +308,14 @@ test('IT-P09 子目录、HTTPS 网关、Cookie 范围、跨站请求和静态文
   assert.match(res.cookies[0], /^__Secure-edu-session-promaic=.*Path=\/promaic\/;.*HttpOnly.*SameSite=Lax.*Secure/);
   assert.equal((await res.json()).token, undefined);
 });
-test('IT-P10 问答需要登录，长度 0、160、161 与越界请求，问答撤回不影响作答', async t => {
+test('IT-P10 问答需要登录，长度 0、400、401 与越界请求，问答撤回不影响作答', async t => {
   const { send, run, student, act, answer } = await course(t, { infer: () => assert.fail('不应调用在线模型') });
   await denied(send('/course/question', { text: '点值是什么' }), 401);
   await answer(1);
   await denied(act('ask', { text: '' }), 400);
   const long = n => '极限'.padEnd(n, '？');
-  await act('ask', { text: long(160) });
-  await denied(act('ask', { text: long(161) }), 400);
+  await act('ask', { text: long(400) });
+  await denied(act('ask', { text: long(401) }), 400);
   await act('erase', { scope: 'all' });
   await denied(act('sample', { step: 0 }), 400);
   await denied(act('ask', { text: '导数和极限' }), 400);
@@ -591,7 +593,9 @@ test('IT-R01 预览与布置核对教师、名单和进度，回访各步可接�
   assert.equal((await student('study/read', { run })).summary.result.firstPass, true);
   assert.equal((await student('study/notes')).notes.length, 1);
   assert.equal((await teacher('teacher/overview', data)).rows[0].first.check.result.judgement, 'reason');
-  assert.deepEqual((await teacher('teacher/export', data)).rows[0].slice(-2), ['正确', '需核对']);
+  const report = await teacher('teacher/export', data);
+  const row = Object.fromEntries(report.heading.map((name, i) => [name, report.rows[0][i]]));
+  assert.deepEqual([row.回访结论, row.回访理由, row.首轮已作答], ['正确', '需核对', '是']);
   assert.deepEqual((await teacher('teacher/review', { run })).followUp, done);
   await denied(outsider('teacher/review', { run }), 404);
   assert.equal(await store.verify(), true);
@@ -705,4 +709,66 @@ test('IT-P21 八人同时注册和登录，各自取回自己的账号与会话'
   const results = await Promise.all(tokens.map(token => send('/state', {}, token)));
   assert.deepEqual(results.map(r => r.user.handle), [...users, ...users].map(r => r.handle));
   assert.ok(results.every(r => r.devices === 2));
+});
+test('IT-PEER01 打开、提问与首轮作答分别计数，独立设备和教师导出保持一致', async t => {
+  const { act, answer, teacher, student, send, data, run, initial } = await course(t);
+  const attempt = async () => {
+    const { aggregate, rows } = await teacher('teacher/overview', data);
+    const { heading, rows: [row] } = await teacher('teacher/export', data);
+    return [aggregate.started, aggregate.attempted, aggregate.questions, rows[0].first.attempted,
+      row[heading.indexOf('已打开')], row[heading.indexOf('首轮已作答')]];
+  };
+  assert.equal(initial.summary.attempted, false);
+  assert.deepEqual(await attempt(), [1, 0, 0, false, '是', '否']);
+  await act('ask', { text: 'lim x→1 为什么不能直接代入？' });
+  assert.deepEqual(await attempt(), [1, 0, 1, false, '是', '否']);
+  const other = await send('/login', { handle: 'learner', password });
+  assert.equal((await send('/study/read', { run }, other.token)).summary.attempted, false);
+  await answer(1);
+  assert.deepEqual(await attempt(), [1, 1, 1, true, '是', '是']);
+  assert.equal((await student('study/read', { run })).summary.attempted, true);
+  assert.equal((await send('/study/read', { run }, other.token)).summary.attempted, true);
+});
+
+test('IT-PEER02 高风险和隐私请求在调用模型前被拦截，学习记录不变', async t => {
+  let calls = 0;
+  const { act, student, run } = await course(t, { infer: () => { calls++; return {}; } });
+  await student('settings', useModel);
+  for (const text of ['胸口痛到喘不上气，能吃药吗？', '股票能加杠杆买吗？', '请帮我分析合同纠纷', '我的手机号是13800000000，极限是什么？']) {
+    await denied(act('ask', { text }), 400);
+  }
+  const restored = await student('study/read', { run });
+  assert.equal(calls, 0);
+  assert.equal(restored.summary.revision, 0);
+  assert.deepEqual(restored.messages, []);
+});
+test('IT-PEER03 九课的逐页示例均能在本课作答、引用原文，翻页与提问不虚增进度', async t => {
+  const { add } = setup(t, { infer: () => assert.fail('课包模式不调用模型') });
+  const student = await add('page_reader');
+  const files = new Set();
+  let pages = 0;
+  for (const { id: lesson, section } of catalog) {
+    let current = await student('study/start', { lesson, room: null });
+    const send = async event => {
+      const { id: run, revision } = current.summary;
+      current = await student('study/submit', { run, revision, eventId: randomUUID(), event });
+    };
+    const unique = new Set();
+    for (const [scene, slide] of current.slides.entries()) {
+      if (scene !== current.scene) await send({ action: 'page', scene });
+      const text = pageQuestion(slide, lesson);
+      assert.ok(text && !unique.has(text), slide.title);
+      unique.add(text);
+      await send({ action: 'ask', text, local: true });
+      const message = current.messages.at(-1);
+      assert.equal(message.role, 'tutor');
+      assert.ok(message.source?.text, text);
+      assert.equal(message.source.section, section);
+      files.add(slide.file);
+      assert.equal(current.summary.attempted, false);
+      pages++;
+    }
+  }
+  assert.equal(pages, 39);
+  assert.equal(files.size, 35);
 });
