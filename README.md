@@ -6,12 +6,16 @@
 
 ## 12 月 24 日交叉测试
 
+[公网黑盒复验](tests/公网黑盒交叉测试-20261224.md) · [安全整改与等保对照](docs/software/等保三级软件整改与复验.md) · [发布与回归数据](docs/software/media/engineering/20261224/verification.json)
+
+本组在公网用独立测试账号模拟跨组验收。33 项中，首测 16 项通过，复测 32 项通过。I2 留给第一次使用的同学无提示计时。填写正式互评时请使用空表，先完成独立体验。
+
 | 目的 | 从这里开始 |
 |---|---|
 | 第一次使用 | [打开知点](https://edu-foundation.ecnu.edu.cn/promaic/)，在函数图下选示例或自己提问。Enter 发送，Shift+Enter 换行。问题只在当前页面计算。 |
 | 其他组测知点 | [给测试组的说明](tests/给测试组的说明.md) · [填写知点报告](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [Markdown 空表](tests/ProMAICagent_demo_user_test.md) |
 | 我们测其他组 | [按 33 题操作](tests/交叉测试操作指南.md) · [填写其他组报告](https://edu-foundation.ecnu.edu.cn/promaic/check.html#peer) · [通用空表](tests/XXXagent_demo_user_test.md) |
-| 复核工程实现 | [系统架构](docs/software/architecture.md) · [PostgreSQL 迁移与恢复](docs/software/PostgreSQL.md) · [原始测量与缺陷](docs/software/code_quality.md) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51360404013) |
+| 复核工程实现 | [系统架构](docs/software/architecture.md) · [PostgreSQL 迁移与恢复](docs/software/PostgreSQL.md) · [原始测量与缺陷](docs/software/code_quality.md) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51471587532) |
 
 班级协作需要组织者私发学生邀请码，教师独立开班需一次性开班码。请先独立试用，再看下面的演示路径。
 
@@ -23,7 +27,7 @@
 
 ## 从学生的一次误选到教师的下一节课
 
-[系统架构与中间件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [技术选型](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [课堂版本 17aaf95](https://github.com/LJHSTO/edu-promaic/commit/17aaf9538cac61f9ada42ab0b410b410d36afebe)
+[系统架构与中间件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [技术选型](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [课堂版本 222adbf](https://github.com/LJHSTO/edu-promaic/commit/222adbf5311576f6f4d741ea7ec3b7e3811bfbc5)
 
 - 学生端用 LangGraph 条件路由决定时机。学生接受后，DeepSeek 可在本课工具和材料中选择活动。计算、判分和独立题禁助由课堂服务执行。
 - 教师端采用有界工具循环。备课时可以检索 OpenMAIC 片段、计算两次操作的差异，再提交问题和课件建议。服务将触发证据、作答和待办一并写入 PostgreSQL 16，后台领取任务后再推理。
@@ -32,6 +36,8 @@
 ![教师登录后看到本班自动生成的建议、课件引用和实际调用](docs/software/media/engineering/live-plan.png)
 
 ## 按节点查看一次操作
+
+教师打开“智能体运行”，选择一次主动邀请，展开“少一条线索，会怎样？”。服务端保留作答、偏好、间隔和提醒次数，逐条去掉预测、理由、信心或往次记录再运行决策函数。这个对照不会写入新作答，也不再请求模型。学生可以在拖动实验中追问“第一次呢？”，系统按同页、同种情形、同一控件的最近两次提交重算。
 
 [运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#invite)提供七条已脱敏的实测记录。先看同一次作答在三种提醒偏好下的判断，再看[学生接受邀请](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept)后，检索、选择和执行分别花了多少时间。对比[后台观察](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#automatic)与[教师要求动手比较](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#manual)，可以核对多出的一轮计算。
 
@@ -97,6 +103,8 @@ npm start
 需要复现公网存储行为时，参考 [PostgreSQL 快速启动](docs/software/PostgreSQL.md)，在独立测试环境运行 `bash tests/system/postgres.sh`。
 
 ## 工程验证
+
+[12 月 24 日运行版本](https://github.com/LJHSTO/edu-promaic/actions/runs/51471587532)通过 213 项单元和接口测试、73 项专项评测、40 项浏览器测试、9 项 PostgreSQL 专项测试。教师后台观察、停顿复核、可选二次验证、跨设备续答与发布前校验均有独立用例。新版提供 40 条 API 路径。登录保护可在“账号设置 → 账号与安全”下开启，账号恢复码和二次验证备用码请分开保管。
 
 12 月 23 日通过 198 项单元与集成测试、73 项专项评测、36 项浏览器测试、8 项 PostgreSQL 专项测试。30 个已登录合成账号持续 10 分钟操作 9 节课，[3,600 次请求](docs/software/media/engineering/pg-classroom-17aaf95.json)全部成功，P95 为 53.288 ms。该项使用本机 HTTP，关闭模型。[公网合成班](docs/software/media/engineering/pg-model-17aaf95.json)另测到教师退出后一次三轮工具调用，2,019.43 ms 生成待审提案。
 

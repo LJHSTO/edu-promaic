@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>I2 首次使用计时 · 观察员记录</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6fc;color:#172746;margin:0;font:16px/1.6 system-ui,"PingFang SC",sans-serif}
+main{width:min(850px,94%);margin:35px auto;padding:0 0 45px}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}header{font-size:.9rem;color:#465c80;font-weight:600}h1{font-size:1.8rem;margin:14px 0 5px}h2{font-size:1.28rem}
+button{padding:10px 17px;border:1px solid #b8c6dc;font:inherit;font-weight:600;color:#273b63;background:white;border-radius:11px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ef9c22;outline-offset:3px}button[disabled]{opacity:.5;cursor:default}
+section{background:#142955;color:white;margin:20px 0;padding:24px;border-radius:20px}section p{color:#d4e3ff}
+#time{font-size:clamp(3.15rem,10vw,4.8rem);font-weight:620;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.3}
+#toggle,#export{background:#304ecd;color:#fff;border-color:#304ecd}#toggle{background:#cdf1ff;color:#10265a;border:0}
+#time.over{color:#ffd792}#log{display:grid;gap:10px;margin:16px 0}
+article{background:#fff;border:1px solid #d2dcef;border-radius:14px;padding:15px;display:grid;align-items:center;gap:10px;grid-template-columns:minmax(155px,1fr) 120px 100px 82px}
+article.active{border-color:#365ee2;box-shadow:inset 3px 0 #365ee2}article input[type=text]{grid-column:1/-1;min-width:0;line-height:1.45;font:inherit;padding:7px;border:1px solid #bfcbdf;border-radius:7px}
+small,footer{color:#465d82;font-size:.9rem}strong,small{display:block}#notice{font-weight:620;color:#324da1}footer{margin-top:17px}
+@media(max-width:610px){article{grid-template-columns:1fr auto}section{padding:16px}article button{padding:6px 12px}main{margin-top:14px}}
+</style>
+<main>
+<header><span>I2　/　交叉用户测试</span><span id="progress">尚未计时</span></header>
+<h1>第一次找到入口，要多久？</h1>
+<p>由观察员操作，建议放在另一块屏幕上。只读出任务，不提示位置。准备好目标页面，说完任务即开始，第一次点对时停止。超过 10 秒也保留实际用时。</p>
+<section>
+<h2 id="task"></h2><p id="setup"></p>
+<div class="bar"><div id="time" role="timer" aria-label="当前用时">0.00 秒</div><button id="toggle">开始计时</button></div>
+<p>用空格键也可以开始和停止。计时中若给予帮助，请勾选“有提示”。</p></section>
+<div class="bar"><h2>观察记录</h2><span id="notice" role="status" aria-live="polite"></span></div>
+<div id="log"></div>
+<div class="bar"><button id="clear">清空本次记录</button><button id="export">下载记录草稿</button></div>
+<footer>仅保存在当前页面，刷新后清除。请保存下载文件，不要填写账号、密码或其他身份信息。失败的首次尝试可以记下用时并说明情况，不能用熟练后的成绩替代。</footer>
+</main>
+<script>
+const tasks=[['发出一句问题','让同伴从可提问的页面开始。'],['改变一项帮助偏好','让同伴停在已登录的课堂。'],['清除本轮对话','先让界面里有一组问答。'],['恢复连接后重试原问题','用断网制造发送失败，再恢复网络。']];
+const el=id=>document.getElementById(id);
+const rows=tasks.map(([name,setup],i)=>{
+  const node=document.createElement('article');
+  const text=document.createElement('div');
+  const heading=document.createElement('strong');
+  heading.textContent=(i+1)+'　'+name;
+  const hint=document.createElement('small');
+  hint.textContent=setup;
+  text.append(heading,hint);
+  const value=document.createElement('strong');
+  const mark=document.createElement('label');
+  const helped=document.createElement('input');helped.type='checkbox';helped.onchange=update;
+  mark.append(helped,'有提示');
+  const select=document.createElement('button');select.textContent='选择';
+  select.onclick=()=>{active=i;update()};
+  const note=document.createElement('input');note.type='text';note.maxLength=140;note.placeholder='误点、停顿或求助，可选填';note.setAttribute('aria-label',name+'观察备注');
+  node.append(text,value,mark,select,note);el('log').append(node);
+  return {node,value,helped,note,select,name,setup,ms:null};
+});
+let active=0,started=null,frame;
+const fmt=ms=>(Math.ceil(ms/10)/100).toFixed(2)+' 秒';
+const decision=r=>r.ms===null?'待测':r.helped.checked?'有提示':r.ms<=10000?'十秒内':'超十秒';
+function show(ms){el('time').textContent=fmt(ms);el('time').classList.toggle('over',ms>10000)}
+function update(){
+  const running=started!==null;
+  const done=rows.filter(r=>r.ms!==null).length;
+  const t=rows[active];
+  el('progress').textContent='已记录 '+done+' / 4';
+  el('task').textContent=t.name;el('setup').textContent=t.setup;
+  if(!running)show(t.ms??0);
+  el('toggle').disabled=t.ms!==null;
+  el('toggle').textContent=running?'停止计时':t.ms===null?'开始计时':'已记录';
+  el('clear').disabled=el('export').disabled=running;
+  el('export').textContent=done===4?'下载四项记录':'下载记录草稿';
+  el('notice').textContent=running?'计时中':done<4?'还有 '+(4-done)+' 项待测':rows.every(r=>decision(r)==='十秒内')?'四项均无提示且在十秒内':'请核对超时或提示记录';
+  rows.forEach((r,i)=>{r.node.classList.toggle('active',i===active);r.value.textContent=r.ms===null?'待测':fmt(r.ms)+' · '+decision(r);r.select.disabled=running||i===active;r.select.textContent=i===active?'当前':'选择'});
+}
+function renderTime(){show(performance.now()-started);frame=requestAnimationFrame(renderTime)}
+function toggle(){
+  if(rows[active].ms!==null)return;
+  if(started===null){started=performance.now();renderTime()}
+  else{const stop=performance.now();cancelAnimationFrame(frame);rows[active].ms=stop-started;started=null;const next=rows.findIndex(r=>r.ms===null);if(next>=0)active=next}
+  update();
+}
+el('toggle').onclick=toggle;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,button,a,select')){e.preventDefault();toggle()}});
+el('clear').onclick=()=>{if(!confirm('删除四项计时和备注？要保留本轮结果，请先下载。'))return;
+  for(const row of rows){row.ms=null;row.helped.checked=false;row.note.value=''}active=0;update()};
+el('export').onclick=()=>{
+ const clean=v=>v.replace(/[|<>]/g,' ').replace(/\s+/g,' ').trim();
+ const text=['# I2 首次使用计时',new Date().toLocaleString('zh-CN'),el('notice').textContent,'','| 任务 | 用时 | 观察 | 备注 |','|---|---|---|---|',
+ ...rows.map(r=>'| '+r.name+' | '+(r.ms===null?'未测':fmt(r.ms))+' | '+decision(r)+' | '+clean(r.note.value)+' |')].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));a.download='I2-首次使用计时.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+};
+update();
+</script>
+</html>

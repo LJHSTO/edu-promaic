@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-24",
+  "timeZone": "Asia/Shanghai",
+  "environment": "course testing",
+  "scope": "Edu ProMAIC application and dedicated database",
+  "release": "222adbf5311576f6f4d741ea7ec3b7e3811bfbc5",
+  "entry": "https://edu-foundation.ecnu.edu.cn/promaic/",
+  "githubActions": "https://github.com/LJHSTO/edu-promaic/actions/runs/51471587532",
+  "blackBox": {
+    "method": "browser UI with isolated synthetic identities. Known-label control lookup is not a human discovery time.",
+    "baseline": {
+      "release": "17aaf95",
+      "pass": 16,
+      "partial": 17,
+      "frozenFiles": 113,
+      "indexSha256": "89d8cddfc71ca82d78ed1368449340cb7a800167286927cc765978b72322dc92"
+    },
+    "retest": {
+      "releases": [
+        "51a97be",
+        "e5e3687",
+        "222adbf"
+      ],
+      "pass": 32,
+      "partial": [
+        "I2"
+      ],
+      "fail": 0,
+      "notCovered": 0,
+      "desktopWidths": [
+        1280,
+        1366
+      ],
+      "mobileWidths": [
+        320,
+        375,
+        390
+      ],
+      "browser": "Chrome 159",
+      "knownLabelMs": {
+        "send": 3.7,
+        "settings": 1.8,
+        "clear": 1.9,
+        "retry": 2.9
+      }
+    },
+    "agent": {
+      "sameChoiceVaryPrediction": [
+        1,
+        0
+      ],
+      "mixedPreferences": [
+        1,
+        1
+      ],
+      "afterDefaultReset": [
+        1,
+        0
+      ],
+      "lab": {
+        "breakpoints": [
+          1,
+          1.5
+        ],
+        "left": [
+          3,
+          3.5
+        ],
+        "right": [
+          0,
+          0.5
+        ],
+        "gap": [
+          3,
+          3
+        ]
+      },
+      "priorGradePreserved": true,
+      "teacherApproval": "draft only",
+      "noUncaughtPageErrors": true
+    }
+  },
+  "regression": {
+    "unitAndIntegration": 213,
+    "coveragePercent": {
+      "line": 95.94,
+      "branch": 92.84,
+      "function": 96.58
+    },
+    "agentEvaluation": 73,
+    "browser": 40,
+    "protectedEntry": 2,
+    "postgres": 9,
+    "postgresClassroomBrowserSubset": 28,
+    "postgresFixtureRelease": "e5e3687",
+    "runtimeComponents": 39,
+    "npmAudit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "teacherRules": {
+      "root": "code/",
+      "findings": 0,
+      "scriptSha256": "5726aab506a17aeb40a98de6151a52e2fd7e8ae78d7ec5d88f8b5d6ec338a20f"
+    },
+    "retries": "Two local reruns encountered clock discontinuities and timeouts. Final separate run: 40 passed, 0 failed."
+  },
+  "publicVerification": {
+    "assets": 49,
+    "videoRangeStatus": 206,
+    "videoSha256": "dad9333141fe0bb8ad0a30118dfd3c3928378461f9de93683af55d422b8b6dca",
+    "ready": true,
+    "node": "24.24.0",
+    "postgres": "16.16",
+    "localSocketOnly": true,
+    "dataChecksums": true,
+    "auditPrivileges": [
+      "SELECT",
+      "INSERT"
+    ],
+    "signedManifest": {
+      "algorithm": "Ed25519",
+      "fileHash": "SHA-256",
+      "count": 6275,
+      "manifestSha256": "45eaa79e1a9092aa38a6810679a0187784ae7fe30db8143af87940cff3593289",
+      "verifiedAtStart": true
+    },
+    "releaseReadyMs": 1139,
+    "restoredBeforeAndAfter": {
+      "tables": 20,
+      "matchingRows": true,
+      "validatedEncryptedBindings": true,
+      "auditVerified": true,
+      "exercise": "PostgreSQL portable snapshot to empty isolated memory database"
+    },
+    "mfa": {
+      "publicPolicy": "classroom",
+      "optional": true,
+      "totpObserved": true,
+      "backupObserved": true,
+      "remainingBefore": 8,
+      "remainingAfter": 7,
+      "revocationChecked": true
+    },
+    "removedInvitationAccessForTestClasses": 2,
+    "suspendedSyntheticStudents": 9
+  },
+  "institutionalReview": "No formal classification, filing or external evaluation was conducted by this test."
+}

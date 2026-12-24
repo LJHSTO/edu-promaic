@@ -1,5 +1,13 @@
 # 知点质量与性能记录
 
+## 2026 年 12 月 24 日　公网复验
+
+[发布提交 222adbf](https://github.com/LJHSTO/edu-promaic/commit/222adbf5311576f6f4d741ea7ec3b7e3811bfbc5) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51471587532) · [33 项复验](../../tests/公网黑盒交叉测试-20261224.md) · [运行数据](media/engineering/20261224/verification.json) · [安全整改](等保三级软件整改与复验.md)
+
+213 项单元与集成、73 项专项评测、40 项浏览器测试和 2 项受保护入口测试通过。核心引擎和后端的行、分支、函数覆盖率分别为 95.94%、92.84%、96.58%。本机时钟跳变期间曾有登录、音频和控件超时。重启测试进程后 40 项通过，GitHub 的独立流水线也通过。PostgreSQL 专项 9 项，另在 PostgreSQL 重跑其中 28 项课堂浏览器测试。后者是同一组场景，不重复累加。
+
+[本机短轮测量](media/engineering/20261224/postgres-local.json)使用 PostgreSQL 16.16，30 名合成学生、9 节课、120 批，3,600 次请求返回 200。P50 为 16.428 ms，P95 为 47.134 ms，P99 为 116.716 ms。关闭外部推理，不计媒体加载，批次间不设间隔。这次检验并发一致性。下面的十分钟记录使用另一组间隔设置。
+
 ## 2026 年 12 月 23 日　PostgreSQL 与交叉测试
 
 [课堂版本 17aaf95](https://github.com/LJHSTO/edu-promaic/commit/17aaf9538cac61f9ada42ab0b410b410d36afebe) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51360404013) · [八个并发与恢复用例](../../tests/postgres/classroom.test.js) · [复现与回退](PostgreSQL.md) · [入口的原始缺陷 #34](https://github.com/LJHSTO/edu-promaic/issues/34)
