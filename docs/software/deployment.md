@@ -12,7 +12,9 @@
 
 ## 12 月 24 日签名发布
 
-[当前课堂 222adbf](https://github.com/LJHSTO/edu-promaic/commit/222adbf5311576f6f4d741ea7ec3b7e3811bfbc5)使用独立发布目录和服务启动校验。上线后核对 49 个公开资源、媒体分段 206、两个服务状态、数据库就绪、签名与审计链。版本切换后对新快照执行 20 张表的隔离内存恢复。[运行结果](media/engineering/20261224/verification.json)
+[课堂 081ac20](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20)接收 TanTeam 互测反馈后发布。服务核验了签名包中的 6,277 个文件。切换前把备份恢复到隔离内存库并验证 20 张表。切换后约 1.1 秒就绪，51 个公开文件与签名包逐个匹配，首页、课件、在线讲解、停止和独立检查通过[公网复验](../../tests/TanTeam互测整改.md)。本次沿用 PostgreSQL 16 的库表结构。教师导出在末尾新增“首轮已作答”列。
+
+[前一版 222adbf](https://github.com/LJHSTO/edu-promaic/commit/222adbf5311576f6f4d741ea7ec3b7e3811bfbc5)使用独立发布目录和服务启动校验。上线后核对 49 个公开资源、媒体分段 206、两个服务状态、数据库就绪、签名与审计链。版本切换后对新快照执行 20 张表的隔离内存恢复。[运行结果](media/engineering/20261224/verification.json)
 
 ## 构建与发布
 
