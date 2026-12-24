@@ -10,6 +10,10 @@
 
 后台任务租约为 45 秒。手动备课使用 SSE，网关应保持事件流响应，按顺序核对 step 和 result。上游推理不可用时课堂仍提供本地课包。数据库就绪探针独立检查存储。
 
+## 12 月 24 日签名发布
+
+[当前课堂 222adbf](https://github.com/LJHSTO/edu-promaic/commit/222adbf5311576f6f4d741ea7ec3b7e3811bfbc5)使用独立发布目录和服务启动校验。上线后核对 49 个公开资源、媒体分段 206、两个服务状态、数据库就绪、签名与审计链。版本切换后对新快照执行 20 张表的隔离内存恢复。[运行结果](media/engineering/20261224/verification.json)
+
 ## 构建与发布
 
 在已审核的提交上执行。以下命令为同机 Linux 部署示例。每次发布都使用新的提交目录，账号和密钥留在发布目录外。构建机和目标机分离时，同时传送依赖、课件、交叉测试页和锁文件，核对归档的 SHA-256 后再解包。
@@ -21,16 +25,47 @@ bundle=$(mktemp -d)
 root=/opt/edu-promaic-platform
 release="$root/releases/$commit"
 git archive "$commit" code tests/cross-user data/course-packs/openmaic deployment/linux package.json package-lock.json | tar -x -C "$bundle"
-(cd "$bundle" && npm ci --ignore-scripts --omit=dev)
+(cd "$bundle" && npm ci --ignore-scripts --omit=dev --no-bin-links)
+# 在受控构建机准备签名私钥。只在首次建立独立信任关系时生成一对密钥。
+: "${RELEASE_SIGNING_KEY:?指定构建机上的签名私钥路径}"
+node deployment/linux/release.mjs sign "$bundle" "$RELEASE_SIGNING_KEY" "$commit"
+node deployment/linux/release.mjs verify "$bundle" "$RELEASE_SIGNING_KEY.pub" "$commit"
 sudo install -d -m 0755 "$root/releases" "$root/public"
 sudo mkdir -m 0755 "$release"
 sudo cp -a "$bundle/." "$release/"
 sudo chown -R root:root "$release"
 sudo chmod -R a+rX,go-w "$release"
+# 目标机仅以已经登记的公钥验签。首次登记见下一节。
+sudo node "$root/release-check.mjs" verify "$release" /etc/edu-promaic-platform/release.pub
 sudo install -o root -g root -m 0700 deployment/linux/platform-admin.sh "$root/platform-admin"
 sudo install -m 0644 docs/software/media/原型完整体验.mp4 "$root/public/intro.mp4.next"
 sudo mv -Tf "$root/public/intro.mp4.next" "$root/public/intro.mp4"
 ```
+
+## 签名公钥登记与管理身份
+
+首次装机先准备下节所列服务和专用配置目录，在首包核验前完成公钥登记。受控构建机可使用 `node deployment/linux/release.mjs keygen "$RELEASE_SIGNING_KEY"` 生成 Ed25519 密钥对。私钥文件权限设为 0600，只留在构建机的受控目录。由管理员独立核对公钥指纹，将公钥装到项目的 `release.pub`，将受信版本的 [release.mjs](../../deployment/linux/release.mjs) 安装为项目根目录的 `release-check.mjs`。校验器与公钥均由 root 持有，位于版本目录外。服务覆盖单元 [platform-release.conf](../../deployment/linux/platform-release.conf) 使用项目 Node 运行时，需与实际安装路径一致。
+
+```bash
+# 在空白环境首次安装时，PUBLIC_KEY 指向已独立核验的公钥
+sudo install -m 0644 "$PUBLIC_KEY" /etc/edu-promaic-platform/release.pub
+sudo install -m 0644 deployment/linux/release.mjs /opt/edu-promaic-platform/release-check.mjs
+sudo install -d -m 0755 /etc/systemd/system/edu-promaic-platform.service.d
+sudo install -m 0644 deployment/linux/platform-release.conf /etc/systemd/system/edu-promaic-platform.service.d/
+sudo systemctl daemon-reload
+```
+
+每次发布完成签名后保持版本目录只读，日志和数据库写入独立数据目录。启动前端到端验证会检查目录名、签名、路径集合与每个文件的 SHA-256。配置、密钥、视频和主机运行时由各自的运维流程负责。
+
+账号策略在 `site.env` 中选择 `PROMAIC_AUTH_POLICY=classroom`、`teachers` 或 `campus`。校园模式还应准备由 root 持有、权限 0600 的 `/etc/edu-promaic-platform/operators.json`。名单键为 `system`、`security`、`audit`，值为校方指定的三个不同系统用户名。限定可通过 sudo 执行的入口后，再分别验证成功与拒绝路径。不要向用户开放任意 shell、数据库账号、凭据文件或可更改启动器的权限。
+
+| 职责 | 通过项目 platform-admin 执行 |
+|---|---|
+| 系统运维 | codes、suspend、resume、backup、init-pg、migrate-pg |
+| 安全管理 | block-export、allow-export |
+| 审计 | verify、audit-summary |
+
+账号类命令的参数为用户代号。停用和更改导出级别会撤销原会话。停用教师同时结束后台观察。未配置名单的课程测试站只在受限本机入口管理，尚未启用正式三员分权。
 
 ## 首次装机与配置
 
@@ -91,7 +126,7 @@ curl -fsS --range 0-63 -o /dev/null -w '%{http_code}\n' "$url/intro.mp4?v=2"
 
 `sudo /opt/edu-promaic-platform/platform-admin backup` 生成可单独验证的 `campus.sqlite`。公网使用 PostgreSQL 一致性快照导出，保留原生 `pg_dump -Fc` 备份。恢复前先在新库用 `pg_restore -e -1` 复原，核对审计、数据和原账号流程。备份和主密钥分开受控保存。参见[两条已验证的恢复路径](PostgreSQL.md)和[管理员脚本](../../deployment/linux/platform-admin.sh)。
 
-- **回滚程序时**，先确认驱动和结构兼容。已发生新写入时不可直接启用切换前的旧库。保持当前数据库，再把 `release` 指向上次验证的目录，按上节的方式切换链接、重启并验收。视频可单独切回上一版。
+- **回滚程序时**，先确认驱动、账户凭据和结构兼容。自 51a97be 起，成功登录会将旧口令校验值升级为加密凭据记录。后续回切须选择能读该记录、执行二次验证且通过签名校验的版本。不得将已升级的数据库交给 17aaf95 等旧版程序。已发生新写入时不可直接启用切换前的旧库。保持当前数据库，再把 `release` 指向上次验证的目录，按上节的方式切换链接、重启并验收。视频可单独切回上一版。
 - **本地 SQLite 恢复时**，先将备份复制到隔离目录，用匹配的主密钥和目标程序运行 `manage.js verify`。确认恢复点和影响范围后，停止写入并另存故障现场，保留原库、WAL 与 SHM。保持系统目录的所有权和访问权限，使用已验证的副本替换数据库。不可混用原库的 WAL、SHM。启动后复核登录、作答、历史版本和教师统计。
 - **本机开发**默认地址为 [127.0.0.1:3000](http://127.0.0.1:3000/)。使用 `npm run admin -- verify` 或 `npm run admin -- backup /path/to/new.sqlite`。默认存储位于 `output/platform`。该密钥与公网环境各自独立。
 
@@ -108,13 +143,19 @@ curl -fsS --range 0-63 -o /dev/null -w '%{http_code}\n' "$url/intro.mp4?v=2"
 commit=$(git rev-parse HEAD)
 bundle=$(mktemp -d)
 git archive "$commit" code scripts package.json package-lock.json | tar -x -C "$bundle"
-(cd "$bundle" && npm ci --ignore-scripts --omit=dev)
+(cd "$bundle" && npm ci --ignore-scripts --omit=dev --no-bin-links)
+# 在受控构建机准备签名私钥。只在首次建立独立信任关系时生成一对密钥。
+: "${RELEASE_SIGNING_KEY:?指定构建机上的签名私钥路径}"
+node deployment/linux/release.mjs sign "$bundle" "$RELEASE_SIGNING_KEY" "$commit"
+node deployment/linux/release.mjs verify "$bundle" "$RELEASE_SIGNING_KEY.pub" "$commit"
 
 release="/opt/edu-promaic/releases/$commit"
 sudo install -d -m 0755 "$release"
 sudo cp -a "$bundle/." "$release/"
 sudo chown -R root:root "$release"
 sudo chmod -R a+rX,go-w "$release"
+# 目标机仅以已经登记的公钥验签。首次登记见下一节。
+sudo node "$root/release-check.mjs" verify "$release" /etc/edu-promaic-platform/release.pub
 sudo ln -sfn "$release" /opt/edu-promaic/current.next
 sudo mv -Tf /opt/edu-promaic/current.next /opt/edu-promaic/current
 ```

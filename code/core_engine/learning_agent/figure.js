@@ -1,4 +1,4 @@
-import { helpIntent, reviewInput } from './guardrails.js';
+import { comparesReadings, helpIntent, pointChallenge, reviewInput } from './guardrails.js';
 
 // This local tool only knows the function drawn on the entrance page.
 export function nearby(places) {
@@ -36,6 +36,23 @@ function nearbyText(places) {
     '。两侧都按 x + 1 计算，所以左极限和右极限都是 2。';
 }
 
+function compareReadings(places) {
+  const { left, right } = nearby(places);
+  const gap = places === 3 ? '0.002' : '0.02';
+  return '当前左边是 ' + left + '，右边是 ' + right + '，相差 ' + gap +
+    '。取样点还没到 1，所以读数不同。把间隔缩小十倍，差也缩小十倍。两边都在靠近 2。';
+}
+
+function whyPoint(question, point, places) {
+  const number = pointChallenge(question);
+  if (number === null) return;
+  const detail = number === 2 ? '如果问两侧极限，2 是对的。' :
+    number === point ? number + ' 是 x = 1 时的函数值。' : '当前图的两侧极限是 2。';
+  const { left, right } = nearby(places);
+  return detail + '看 x ≠ 1 的蓝线，左右读数是 ' + left + ' 和 ' + right +
+    '，都在靠近 2。实心点给出 f(1) = ' + point + '，只改它不会改变极限。';
+}
+
 function pointText(value) {
   return '橙色实心点给出 f(1) = ' + value + '。蓝线两侧在靠近高度 2。' +
     (value === 2 ? '两个点正好重合。' : '蓝色空心点表示直线在这里空出的位置。');
@@ -50,6 +67,11 @@ function respond(question, point, places) {
   const prefix = move ? '假设把点值设为 ' + value + '。' : '';
   if (/没有定义|没定义|无定义|去掉|删掉|拿掉|挖掉/.test(question)) return '若去掉实心点，f(1) 就没有定义。两侧仍按 x + 1 趋近 2，因此极限仍存在，但函数在这里不连续。';
   if (/连续|间断|重合|补点|补上|空缺/.test(question)) return prefix + continuity(value);
+  return trend(question, value, places, prefix);
+}
+
+function trend(question, value, places, prefix) {
+  if (comparesReadings(question) && !/连续|移动|极限不同|极限不等/u.test(question)) return compareReadings(places);
   if (/靠近|读数|表格|数表|左边|右边|左右|两边|两侧|单侧|左极限|右极限|间隔|小数/.test(question)) return nearbyText(places);
   if (/极限|趋向|趋近|limit|移动|变化|改变|会变|不变|改一|改成/.test(question)) return prefix + limit(value);
   if (/实心|空心|橙点|橙色|蓝色|蓝线|点值|函数值|小圆|圆点|这张图|取值|f\(1\)/.test(question)) {
@@ -73,6 +95,6 @@ export function figureAnswer(raw, point, places) {
   if (result.block) return { block: result.block, text: result.message };
   const question = result.compact.toLowerCase();
   if (unsupported(question)) return missing;
-  const body = atPoint(question, point) ?? respond(question, point, places);
+  const body = whyPoint(question, point, places) ?? atPoint(question, point) ?? respond(question, point, places);
   return body ? { text: body } : missing;
 }

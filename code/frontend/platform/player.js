@@ -18,9 +18,25 @@ export function releasePlayer() {
   stopPrevious = () => {};
 }
 
+function transcript(tracks, caption, listen) {
+  const entries = tracks.map((track, index) => box('lecture-entry',
+    button([glyph('play', 15), '听第 ' + (index + 1) + ' 段'], () => listen(index, true), 'plain'),
+    p(track.text)));
+  const panel = h('section', { class: 'lecture-text', 'aria-label': '本页讲稿', hidden: true }, entries);
+  const control = button([glyph('text'), '讲稿'], () => {
+    panel.hidden = !panel.hidden;
+    caption.hidden = true;
+    control.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) panel.scrollIntoView({ block: 'nearest' });
+  }, 'quiet transcript-toggle', { 'aria-label': '阅读本页讲稿', 'aria-expanded': 'false' });
+  const mark = current => entries.forEach((entry, i) => entry.setAttribute('aria-current', String(i === current)));
+  return { panel, control, mark };
+}
+
 function narration(frame, scene, actions) {
   const tracks = scene.tracks ?? [];
   const caption = p('', 'narration-text');
+  const reading = transcript(tracks, caption, listen);
   const voice = h('audio', { preload: 'none' });
   let index = 0, speed = 1, excerpt = false;
   const status = h('span', { class: 'time-label' });
@@ -49,6 +65,7 @@ function narration(frame, scene, actions) {
     voice.src = origin(tracks[index].file);
     voice.playbackRate = speed;
     caption.textContent = tracks[index].text;
+    reading.mark(index);
     progress();
   }
   async function toggle() {
@@ -77,21 +94,24 @@ function narration(frame, scene, actions) {
   seek.oninput = () => { if (voice.duration) voice.currentTime = voice.duration * Number(seek.value) / 1000; };
   const prev = button(glyph('previous'), () => jump((index + tracks.length - 1) % tracks.length), 'quiet', { 'aria-label': '上一段讲解' });
   const next = button(glyph('next'), () => jump((index + 1) % tracks.length), 'quiet', { 'aria-label': '下一段讲解' });
-  const text = button(glyph('text'), () => { caption.hidden = !caption.hidden; }, 'quiet', { 'aria-label': '显示或隐藏逐段讲解' });
   caption.hidden = true;
   play.replaceChildren(glyph('play'), '播放讲解');
-  async function listen(i) {
+  async function listen(i, readingText = false) {
     voice.pause();
     loadTrack(i);
-    caption.hidden = false;
     excerpt = true;
-    frame.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (!readingText) {
+      reading.panel.hidden = true;
+      reading.control.setAttribute('aria-expanded', 'false');
+      caption.hidden = false;
+      frame.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
     await toggle();
   }
   if (!actions.detached) currentSpeaker = { tracks, listen };
   if (tracks.length) loadTrack(actions.track ? actions.track - 1 : 0);
   if (actions.track) caption.hidden = false;
-  const controls = tracks.length ? box('narrator', voice, prev, play, next, seek, status, rate, text) : null;
+  const controls = tracks.length ? [box('narrator', voice, prev, play, next, seek, status, rate, reading.control), reading.panel] : null;
   return { controls, caption, stop: () => { voice.onended = null; voice.pause(); } };
 }
 
@@ -132,12 +152,16 @@ function connect(frame, scene, callbacks) {
     }
     forward(data);
   }
+  function switchScenario(data) {
+    if (scene.kind === 'simulation' && Number.isInteger(data.scenario)) callbacks.action('scenario', { scenario: data.scenario });
+  }
   function forward(data) {
     switch (data.type) {
       case 'cq:openmaic-ready': void loadCanvas(frame, scene, alive).catch(callbacks.failed); break;
       case 'cq:openmaic-render-error':
       case 'cq:authored-lecture-error': callbacks.failed(); break;
       case 'cq:authored-lecture-step': callbacks.action('reveal', { step: data.step }); break;
+      case 'promaic:scenario': switchScenario(data); break;
       case 'promaic:parameter': selectedParameter(scene, data, callbacks); break;
       case 'cq:context-picked':
       case 'cq:text-selection': selectText(data, callbacks); break;
@@ -219,8 +243,10 @@ export function player(pages, index, actions = {}) {
       { 'aria-pressed': String(i === index), title: item.title });
   }));
   const full = button(glyph('expand'), () => enlarge(surface), 'quiet', { 'aria-label': '全屏课件' });
-  const zoom = button(glyph('search', 17), () => {
+  const zoomLabel = h('span', {}, '放大');
+  const zoom = button([glyph('search', 17), zoomLabel], () => {
     const enlarged = holder.classList.toggle('enlarged');
+    zoomLabel.textContent = enlarged ? '还原' : '放大';
     zoom.setAttribute('aria-pressed', String(enlarged));
   }, 'quiet zoom-page', { 'aria-label': '放大课件文字', 'aria-pressed': 'false' });
   const canPick = active.kind === 'slide' && actions.select;

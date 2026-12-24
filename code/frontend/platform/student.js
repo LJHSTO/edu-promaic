@@ -29,7 +29,7 @@ function go(app, item, review) {
 
 function actionText(item, review) {
   if (!item.run) return '开始学习';
-  if (['answer', 'why'].includes(item.run.check?.stage)) return '接着做回访';
+  if (['answer', 'why'].includes(item.run.check?.stage)) return '继续回访';
   if (!item.run.result) return '继续学习';
   return review ? '换题复习' : '查看回顾';
 }
@@ -75,9 +75,14 @@ function shouldReview(run) {
   return Boolean(run?.result) && !['answer', 'why'].includes(run.check?.stage);
 }
 
-function nextPanel(app, hasReturn) {
+function returningTo(item, check) {
+  return check && item?.run?.id === check.dataset.review;
+}
+
+function nextPanel(app, check) {
   const { plan, rooms, catalog } = app.state;
   const item = plan.recommendation;
+  if (returningTo(item, check)) return null;
   if (!item) return box('card', title('已完成全部课节'), p('可以回看独立题，或从课程列表选一节换题复习。'));
   const unit = catalog.find(row => row.id === item.lesson);
   const room = rooms.find(row => row.id === item.room);
@@ -87,7 +92,7 @@ function nextPanel(app, hasReturn) {
   return box('feature-grid', box('card featured',
     box('feature-copy', box('row', tag(status), h('small', {}, '第 ' + unit.unit + ' 单元 · ' + (room?.name ?? '自主学习'))),
       title(unit.title), p(unit.aim), p(text, 'muted'),
-      box('row', button([item.run ? actionText(item, review) : '进入学习', glyph('arrow', 17)], () => go(app, item, review), hasReturn ? 'secondary' : 'primary'),
+      box('row', button([item.run ? actionText(item, review) : '进入学习', glyph('arrow', 17)], () => go(app, item, review), check ? 'secondary' : 'primary'),
         askAboutLesson(app, unit, item))),
     graph(unit.instrument, { static: true })), routeList(unit));
 }
@@ -234,5 +239,5 @@ export function studentView(app) {
   return box('page dashboard',
     box('section-heading', box('grow', title('微积分学习计划', 1), progressFor(app)),
       button([glyph('plus', 16), '加入班级'], () => join(app), 'secondary')),
-    check, nextPanel(app, Boolean(check)), recentComments(app), modules(app), classList(app));
+    check, nextPanel(app, check), recentComments(app), modules(app), classList(app));
 }

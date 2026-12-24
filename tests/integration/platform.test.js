@@ -100,8 +100,10 @@ test('IT-P02 恢复码一次有效，改密、全端退出和空闲失效，错�
   const last = await send('/login', credentials);
   advance(idleLimit);
   assert.equal((await send('/state', {}, last.token)).user, null);
-  for (let i = 0; i < 8; i++) await denied(send('/login', { handle: 'astro', password: 'bad' }), 401);
+  for (let i = 0; i < 5; i++) await denied(send('/login', { handle: 'astro', password: 'bad' }), 401);
   await denied(send('/login', credentials), 429);
+  advance(15 * 60_000);
+  assert.ok((await send('/login', credentials)).token);
 });
 
 test('IT-P03 班级、个人任务和角色分离，禁止查看其他班级学生与私有记录', async t => {
@@ -523,6 +525,22 @@ async function completedClass(t) {
   for (const choice of [0, 0, 1, 0, 2]) await ctx.answer(choice);
   return ctx;
 }
+
+test('IT-R03 老师刚发布时成绩页可直接开始，不能覆盖已开始的回访或重提旧答案', async t => {
+  const { data, teacher, student, run } = await completedClass(t);
+  const proposal = eligibleGroup(data);
+  const { preview, example } = await teacher('teacher/return/preview', proposal);
+  const start = returnStep(run, 'start', 0);
+  await teacher('teacher/return/publish', { ...proposal, preview });
+  await denied(student('study/return', returnStep(run, 'later', 0)), 409);
+  const check = await student('study/return', start);
+  assert.equal(check.stage, 'answer');
+  assert.equal(check.revision, 2);
+  assert.equal(check.text, example.text);
+  assert.deepEqual(await student('study/return', start), check);
+  await denied(student('study/return', returnStep(run, 'start', 0)), 409);
+  await denied(student('study/return', returnStep(run, 'answer', 1, 0)), 409);
+});
 
 test('IT-R01 预览与布置核对教师、名单和进度，回访各步可接续且不提前显示判分', async t => {
   const { data, teacher, student, instructor, run, send, store, act } = await completedClass(t);

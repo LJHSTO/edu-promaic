@@ -59,7 +59,7 @@ function toValues(data) {
   return { ...data, memory: Boolean(data.memory), allowInference: Boolean(data.allowInference) };
 }
 
-export function preferences(app, modal = false) {
+export function preferences(app, modal = false, origin) {
   const previewPanel = box('card preview-card');
   const fields = box('card preferences-list');
   const values = { ...defaults, ...app.state.user };
@@ -80,6 +80,8 @@ export function preferences(app, modal = false) {
     if (modal) {
       by('modal').close();
       await app.updateStudy();
+      const ask = origin === 'ask' && document.querySelector('[data-settings="ask"]');
+      (ask || document.querySelector('[data-pane="prefs"]'))?.focus();
     } else await app.home(app.selected);
     notify('偏好已保存，当前课程已使用新设置。');
   };
@@ -93,8 +95,8 @@ export function preferences(app, modal = false) {
   return box(modal ? 'pref-dialog' : 'page preferences', editor);
 }
 
-export function openPreferences(app) {
+export function openPreferences(app, origin) {
   if (app.state.user.role === 'teacher') return app.account();
   if (!app.current) return app.home({ ...app.selected, page: 'prefs' });
-  showDialog('帮助偏好', preferences(app, true));
+  showDialog('帮助偏好', preferences(app, true, origin));
 }

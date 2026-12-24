@@ -32,3 +32,9 @@ test('UT-F03 图外问题、无法支持的条件和敏感输入不编造答案�
   assert.equal(figureAnswer('股票怎么买', 4).block, 'risk');
   assert.equal(figureAnswer('x'.repeat(161), 4).block, 'length');
 });
+
+test('UT-F04 按当前点值回答口语短问，区分左右样本差和极限', () => {
+  assert.match(figureAnswer('为什么不是4？', 4, 2).text, /4.*1\.99.*2\.01.*靠近 2/);
+  assert.match(figureAnswer('不应该是五吗？', 5, 2).text, /5.*靠近 2/);
+  assert.match(figureAnswer('为什么左右两边的读数不一样？', 5, 3).text, /相差 0\.002/);
+});

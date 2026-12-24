@@ -160,10 +160,21 @@ export function scrubQuestion(raw) {
   return raw.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').split(/([,、。！？!?;；\n])/u)
     .map(part => {
       const masked = maskContacts(part.replace(/(?:\d[_.。·\s\-]*){7,}[xX]?/gu, '【已移除】'));
-      const stripped = masked.replace(/(?:我的?|本人)?(?:手机(?:号(?:码)?)?|电话(?:号码)?|身份证(?:号(?:码)?)?|学号|QQ号|邮箱|联系我|银行卡号)\s*(?:是|为)?[: ]*【已移除】/giu, '');
+      const stripped = masked.replace(/(?:我的?|本人)?(?:手机(?:号(?:码)?)?|电话(?:号码)?|身份证(?:号(?:码)?)?|学号|QQ号|邮箱|请联系|联系我|号码|银行卡号)\s*(?:是|为)?[: ]*【已移除】/giu, '');
       if (containsPrivate(stripped)) return '';
       return stripped.replaceAll('【已移除】', '').trim();
     }).join('').replace(/^[\s,、。！？!?;；]+/u, '').trim();
+}
+
+export function pointChallenge(text) {
+  const match = text.normalize('NFKC').replace(/\s/gu, '')
+    .match(/^(?:那|可是|所以|这里|这题|我觉得|我想问)*(?:极限值?)?(?:为什么|为啥|怎么|为何)?(?:极限值?)?(?:不应该是|不就是|不是|难道不是|不等于|不能是|不取|不选|不能选|应该是)([0-9]|[零一二三四五六七八九])(?:吗|呢|呀|啊|吧|嘛|才对)?[?!。,.]*$/u);
+  if (!match) return null;
+  return /^[0-9]$/.test(match[1]) ? Number(match[1]) : '零一二三四五六七八九'.indexOf(match[1]);
+}
+
+export function comparesReadings(text) {
+  return /(?:左侧|右侧|左边|右边|两边|两侧|两列|左右|读数|样本).{0,13}(?:大小|大于|大|小|不等|不一样|不同|相差|差多少|相等|一样|差距|不相同)/u.test(text);
 }
 
 function scopeFor(text, lesson, conversation) {
@@ -171,8 +182,17 @@ function scopeFor(text, lesson, conversation) {
   const relatedLesson = otherLesson(text, lesson);
   if (relatedLesson) return { block: 'missing', relatedLesson, message: '这里讨论“' + topicNames[lesson] + '”。这个问题更适合去“' + topicNames[relatedLesson] + '”核对。' };
   if (lesson !== 'integral' && /[fgh]\(x\)[<＞>≤≥]0|函数正负|函数的奇偶|奇函数|偶函数/u.test(text)) return { block: 'missing' };
+  if (asksAboutExperiment(text, lesson, conversation)) return null;
   if (questionTopic(text, lesson) >= 0 || contextual.test(text) || (conversation && isFollowUp(text))) return null;
   return { block: 'missing' };
+}
+
+export const readingOrdinal = /^(?:那|那么|再看|看)?(?:第一|第二|上|前一|后一|这|那|刚才那)(?:次|组|行)(?:的)?(?:呢|怎么样|是多少|的结果|差多少)?[?。!]*$/u;
+
+function asksAboutExperiment(text, lesson, conversation) {
+  if (lesson === 'values' && (pointChallenge(text) !== null || comparesReadings(text))) return true;
+  if (/分界点|上次调整|刚才.{0,10}(?:滑块|两边|调了|改了|移动|移到)|实验.{0,7}(?:参数|结果|比较)/u.test(text)) return true;
+  return conversation && readingOrdinal.test(text);
 }
 
 export function helpIntent(text) {

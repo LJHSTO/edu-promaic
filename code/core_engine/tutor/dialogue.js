@@ -69,7 +69,13 @@ function conceptFor(unit, focus) {
   return focus === 'point' ? 0 : 2;
 }
 
+function movingPoint(text) {
+  return /(?:只|单独|仅|把)?(?:改|改变|移动|挪动|调整|换掉).{0,6}(?:点值|单点|实心点|函数值)|(?:点值|实心点).{0,6}(?:改|动|移)/u.test(text)
+    && !/左右.{0,5}不同|趋向不同|两侧.{0,5}不同|不相等|跳跃|取平均/u.test(text);
+}
+
 function askedConcept(input, text, follow, last, focus) {
+  if (input.unit.id === 'values' && movingPoint(text)) return 0;
   const topic = questionTopic(text.replace(/\s/gu, ''), input.unit.id);
   if (topic >= 0) return topic;
   if (last?.concept != null && (follow || measurement.test(text) || representation.test(text))) return last.concept;
@@ -80,12 +86,29 @@ export function dialogueTurn(input, focus) {
   const { unit, event, run } = input;
   const text = event.text ?? '';
   const last = priorTurn(run);
-  const follow = Boolean(last && isFollowUp(text));
+  const follow = Boolean(last && (isFollowUp(text) || event.action === 'next'));
   const index = askedConcept(input, text, follow, last, focus);
-  const different = Boolean(event.replace || follow || representation.test(text));
+  const different = Boolean(input.alternate || follow || representation.test(text));
   const sample = event.step != null || measurement.test(text);
-  const method = event.action === 'ask' ? focusFor(unit.id, index) : focus;
+  const method = (event.action === 'ask' || (follow && event.action === 'next')) ? focusFor(unit.id, index) : focus;
   return { index, different, sample, follow, pointer: pointer.test(text), focus: method };
+}
+
+// For the point/limit example lexical overlap alone favors a counterexample.
+// Prefer the track that covers the actual mathematical condition on this page.
+function relevantTrack(text, turn) {
+  if (turn.pointer && /第.{1,3}段/u.test(text)) return;
+  if (/两边不同|两侧不|左右不同|跳跃|不相等|两侧的极限不同|取平均/u.test(text) || turn.index === 2) return 3;
+  return /0[.．]99|1[.．]01|取样|读数/u.test(text) ? 1 : 2;
+}
+
+function matchingClip(sources, { unit, event, material }, turn) {
+  if (unit.id === 'values' && material?.kind === 'worked') {
+    const track = relevantTrack(event.text ?? '', turn);
+    const candidate = sources.find(item => item.courseware && item.id.endsWith('/worked/' + track));
+    if (candidate) return { ...candidate, aligned: true };
+  }
+  return sources.find(row => row.courseware && row.score > 3);
 }
 
 export function selectMaterials(input, sources, turn) {
@@ -94,8 +117,9 @@ export function selectMaterials(input, sources, turn) {
   const primary = unit.version + '/' + index;
   const isQuote = turn.pointer && event.action === 'ask';
   const concept = sources.find(row => row.id === primary);
-  const clip = sources.find(row => row.courseware && row.score > 3);
-  const prioritized = [isQuote ? clip : concept, concept, clip, ...sources];
+  const clip = matchingClip(sources, input, turn);
+  const other = sources.filter(row => row.id !== clip?.id);
+  const prioritized = [isQuote ? clip : concept, concept, clip, ...other];
   return [...new Set(prioritized.filter(Boolean))].slice(0, 4);
 }
 
@@ -113,7 +137,8 @@ export function courseReply(input, turn, sources, tool) {
 
 export function supportingAudio(sources, source) {
   if (source.courseware) return null;
-  return sources.find(row => row.courseware && row.score >= 6) ?? null;
+  const clip = sources.find(row => row.courseware);
+  return clip?.score >= 6 || clip?.aligned ? clip : null;
 }
 
 export function focusesForAsk(input, turn) {

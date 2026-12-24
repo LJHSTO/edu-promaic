@@ -215,7 +215,7 @@
     "/recover": {
       "post": {
         "operationId": "recover",
-        "summary": "使用恢复码重设密码",
+        "summary": "使用恢复码和已启用的第二因素重设密码",
         "security": [],
         "responses": {
           "200": {
@@ -266,6 +266,10 @@
                     "type": "string",
                     "minLength": 10,
                     "maxLength": 128
+                  },
+                  "proof": {
+                    "type": "string",
+                    "maxLength": 64
                   }
                 },
                 "required": [
@@ -283,7 +287,7 @@
     "/login": {
       "post": {
         "operationId": "login",
-        "summary": "登录",
+        "summary": "登录，开启验证器后需附动态码或备用码",
         "security": [],
         "responses": {
           "200": {
@@ -330,6 +334,10 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128
+                  },
+                  "proof": {
+                    "type": "string",
+                    "maxLength": 64
                   }
                 },
                 "required": [
@@ -398,6 +406,10 @@
                     "type": "string",
                     "minLength": 10,
                     "maxLength": 128
+                  },
+                  "proof": {
+                    "type": "string",
+                    "maxLength": 64
                   }
                 },
                 "required": [
@@ -405,6 +417,127 @@
                   "password"
                 ],
                 "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/factor": {
+      "post": {
+        "operationId": "factor",
+        "summary": "设置验证器、确认动态码、更新备用码或停用验证器",
+        "security": [
+          {
+            "classroom": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "无效请求、未登录、权限不足、冲突、限流或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "setup"
+                      },
+                      "current": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "current"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "enable"
+                      },
+                      "ticket": {
+                        "type": "string",
+                        "maxLength": 1500
+                      },
+                      "proof": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "ticket",
+                      "proof"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "renew",
+                          "disable"
+                        ]
+                      },
+                      "current": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "proof": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "current",
+                      "proof"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               }
             }
           }
@@ -1673,6 +1806,31 @@
                           "action",
                           "scene",
                           "step"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string",
+                            "const": "scenario"
+                          },
+                          "scene": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 15
+                          },
+                          "scenario": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "scene",
+                          "scenario"
                         ],
                         "additionalProperties": false
                       },

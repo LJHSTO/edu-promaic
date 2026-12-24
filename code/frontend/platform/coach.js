@@ -86,6 +86,7 @@ function originText(item) {
     slow: '在线讲解等待较久，本次使用课包',
     unavailable: '在线讲解暂不可用，本次使用课包'
   };
+  if (item.calculation) return item.calculation + ' · 按课程公式计算';
   if (item.control) return '知点 · 本次会话设置';
   if (item.bound) return '在线选材 · ' + item.model + '　课堂工具执行';
   return item.model ? '在线讲解 · ' + item.model : (messages[item.fallback] ?? '使用本课材料');
@@ -94,6 +95,7 @@ function originText(item) {
 function reply(item, compact = false) {
   if (item.role === 'student') return p(item.text, 'speech user-speech');
   return box('reply', item.following && h('small', { class: 'thread-topic' }, '接着看 · ' + item.following), p(item.text), item.guide && h('ol', { class: 'guide-list' }, item.guide.map(step => h('li', {}, step))),
+    item.table && !compact && comparison(item.table),
     item.example && box('example', h('strong', {}, '看一个例子'), p(item.example)), h('small', {}, originText(item)),
     item.source && !compact && citation(item.source, item.clip));
 }

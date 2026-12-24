@@ -2,6 +2,7 @@ import { backup } from 'node:sqlite';
 import { closeSync, chmodSync, openSync, rmSync } from 'node:fs';
 import { createStore, readSnapshot, requireThat } from './store.js';
 import { tables, priorReceipts } from './schema.js';
+import { credentials } from './identity.js';
 import { assertIdentity } from './postgres.js';
 
 export async function verifyStore(store) {
@@ -79,6 +80,30 @@ async function exportFile(store, path, master) {
     await transfer(store, file);
   } finally {
     file.close();
+  }
+}
+
+// Exercise the restore path without writing over a class or opening a port.
+// Verify encrypted record bindings too. No row values leave the process.
+export async function rehearseBackup(path, master) {
+  const source = readSnapshot(path, master);
+  const replica = createStore(':memory:', master);
+  try {
+    const { tables: restored } = await transfer(source, replica);
+    for (const row of await replica.all('SELECT * FROM accounts')) {
+      const verifier = credentials(replica, row).password;
+      const profile = replica.open('account:' + row.id, row.profile);
+      requireThat(/^[0-9a-f]{32}:[0-9a-f]{64}$/.test(verifier) &&
+        replica.digest('handle', profile.handle) === row.handle, '账号恢复校验失败。');
+    }
+    for (const row of await replica.all('SELECT id,summary,detail FROM runs')) {
+      replica.open('summary:' + row.id, row.summary);
+      replica.open('run:' + row.id, row.detail);
+    }
+    return { restored, audit: await replica.verify(), bindings: true };
+  } finally {
+    source.close();
+    replica.close();
   }
 }
 

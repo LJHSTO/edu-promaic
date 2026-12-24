@@ -1,0 +1,91 @@
+{
+  "host": {
+    "database": "postgres",
+    "os": "darwin",
+    "arch": "arm64",
+    "node": "v26.13.0",
+    "logicalCores": 10,
+    "memoryGiB": 16
+  },
+  "students": 30,
+  "lessons": 9,
+  "inference": false,
+  "prepared": 1,
+  "intervalMs": 0,
+  "batches": 120,
+  "seconds": 3.748,
+  "allMs": {
+    "requests": 3600,
+    "p50": 16.428,
+    "p95": 47.134,
+    "p99": 116.716,
+    "max": 303.757
+  },
+  "byActionMs": {
+    "state": {
+      "requests": 360,
+      "p50": 10.549,
+      "p95": 21.502,
+      "p99": 25.186,
+      "max": 25.884
+    },
+    "study/start": {
+      "requests": 270,
+      "p50": 15.996,
+      "p95": 35.978,
+      "p99": 41.095,
+      "max": 42.4
+    },
+    "page": {
+      "requests": 270,
+      "p50": 21.326,
+      "p95": 45.092,
+      "p99": 47.863,
+      "max": 48.655
+    },
+    "explore": {
+      "requests": 270,
+      "p50": 19.935,
+      "p95": 36.701,
+      "p99": 40.864,
+      "max": 42.473
+    },
+    "answer": {
+      "requests": 1350,
+      "p50": 22.762,
+      "p95": 68.488,
+      "p99": 109.619,
+      "max": 120.728
+    },
+    "study/read": {
+      "requests": 810,
+      "p50": 8.536,
+      "p95": 29.371,
+      "p99": 275.368,
+      "max": 303.757
+    },
+    "accept": {
+      "requests": 90,
+      "p50": 26.04,
+      "p95": 88.565,
+      "p99": 94.657,
+      "max": 94.657
+    },
+    "defer": {
+      "requests": 90,
+      "p50": 26.513,
+      "p95": 92.966,
+      "p99": 95.12,
+      "max": 95.12
+    },
+    "probe": {
+      "requests": 90,
+      "p50": 18.555,
+      "p95": 46.337,
+      "p99": 50.451,
+      "max": 50.451
+    }
+  },
+  "http200": 3600,
+  "integrity": true
+}

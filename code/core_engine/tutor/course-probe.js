@@ -1,11 +1,15 @@
 // The lesson supplies the mathematics. Only bounded, committed parameter values come from the player.
 const clean = value => Number(value.toPrecision(6));
 const sideCases = [
-  ['可去间断', a => [2 * a, 2 * a], 0],
-  ['跳跃间断', a => [clean(a + 2), clean(a - 1)], 1],
-  ['无穷间断', () => ['−∞', '+∞'], 1],
-  ['连续函数', a => [clean(a + 1), clean(a + 1)], 0]
+  ['可去间断', a => [2 * a, 2 * a], 0, '两边都按 2a 计算'],
+  ['跳跃间断', a => [clean(a + 2), clean(a - 1)], 1, '左侧用 a + 2，右侧用 a − 1'],
+  ['无穷间断', () => ['−∞', '+∞'], 1, '从左侧靠近时趋向负无穷，从右侧靠近时趋向正无穷'],
+  ['连续函数', a => [clean(a + 1), clean(a + 1)], 0, '两边都用 a + 1']
 ];
+
+export function sideRule(scenario) {
+  return sideCases[scenario][3];
+}
 
 function sides(scenario, pair) {
   const [name, read, answer] = sideCases[scenario];
@@ -64,6 +68,15 @@ export function inviteForParameter(event, last) {
   const message = activity.table ? (control === 'breakpoint-slider' ? '分界点' : '观察点') + '从 ' + last + ' 移到了 ' + value + '。'
     : activity.setup;
   return { lab, prompt: message + '要一起看看这两次操作的结果吗？' };
+}
+
+export function labEvidence(unit, material, lab) {
+  const { setup, table } = comparePage(lab);
+  const rule = lab.control === 'breakpoint-slider' ? sideRule(lab.scenario) + '。' : '';
+  const readings = table ? table.header[0] + ' 依次是 ' + lab.pair.join(' 和 ') + '。' : '';
+  const point = material?.point ?? unit.version;
+  return { id: point + '/simulation/' + lab.control + '/' + lab.scenario, label: '拖动实验 · 本轮两次调整',
+    experiment: true, text: setup + readings + rule, chapter: unit.title, section: unit.section, url: unit.source.url };
 }
 
 export function courseActivity(lab) {

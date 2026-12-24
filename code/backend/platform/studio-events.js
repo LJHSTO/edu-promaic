@@ -9,6 +9,7 @@ const response = z.number().int().min(0).max(1);
 export const courseEvents = [
   z.strictObject({ action: z.literal('page'), scene: page }),
   z.strictObject({ action: z.literal('reveal'), scene: page, step: z.number().int().min(1).max(16) }),
+  z.strictObject({ action: z.literal('scenario'), scene: page, scenario: z.number().int().min(0).max(3) }),
   z.strictObject({ action: z.literal('parameter'), scene: page, index: z.number().int().min(0).max(24), value: z.number().finite(), scenario: z.number().int().min(0).max(3).default(0) }),
   z.strictObject({ action: z.literal('move'), value: z.number().int().min(-14).max(14) }),
   z.strictObject({ action: z.literal('explore') }),
@@ -30,12 +31,19 @@ function requireRange(scene, event) {
   return { ...event, control: slider.id };
 }
 
+function requireScenario(scene, data) {
+  const total = { 'GH-02-K01': 3, 'GH-02-K02': 4 }[scene.point] ?? 0;
+  requireThat(scene.kind === 'simulation' && data.scenario < total, '请先在当前实验里选择一种情形。');
+  return data;
+}
+
 function requireScene(run, event) {
   const scene = courseware(run.lesson)[event.scene];
   requireThat(scene, '这一页不在当前课件里。');
   const data = { ...event, pageTitle: scene.title, point: scene.point, kind: scene.kind };
   if (event.action === 'page') return data;
   requireThat((run.scene ?? 0) === event.scene && run.coursePage !== 'explore', '已切换课件。', 409);
+  if (event.action === 'scenario') return requireScenario(scene, data);
   if (event.action === 'parameter') return requireRange(scene, data);
   requireThat(scene.kind === 'worked', '当前页面没有分步推理。');
   requireThat(event.step <= 3 && event.step === (run.stepsSeen?.[event.scene] ?? 0) + 1, '推理进度已改变，请刷新课件。', 409);

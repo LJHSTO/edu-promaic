@@ -109,8 +109,24 @@ const adapter = '<script>(' + function classWidget(){
   window.addEventListener('load', listen, { once: true });
 }.toString() + ')()</script>';
 
-function instrument(source) {
-  return source.replace(/<\/body>/i, () => adapter + '</body>');
+// Only an explicit change of the teaching scenario invalidates the comparison.
+const scenarioAdapter = '<script>(' + function scenarioWidget() {
+  const { document, window } = globalThis;
+  document.addEventListener('click', event => {
+    if (!event.isTrusted) return;
+    const options = [...document.querySelectorAll('button[onclick^="setFunctionType("], .func-btn[data-func]')];
+    const scenario = options.indexOf(event.target.closest('button'));
+    if (scenario < 0 || options[scenario].classList.contains('active')) return;
+    window.setTimeout(() => {
+      if (options[scenario].classList.contains('active')) {
+        window.parent.postMessage({ type: 'promaic:scenario', scenario }, '*');
+      }
+    });
+  }, true);
+}.toString() + ')()</script>';
+
+function instrument(source, scenarios) {
+  return source.replace(/<\/body>/i, () => adapter + (scenarios ? scenarioAdapter : '') + '</body>');
 }
 
 function interaction(point, resource) {
@@ -122,7 +138,7 @@ function interaction(point, resource) {
     raw = raw.replace(' / (gx * 2);', ' / Math.max(2, gx * 2);');
   }
   const source = embedScripts(raw, path).replace(/,url\(about:invalid\) format\("[^"]+"\)/g, '');
-  const content = instrument(source);
+  const content = instrument(source, resource.type === 'simulation' && ['GH-02-K01', 'GH-02-K02'].includes(point.id));
   const key = point.id + '-' + resource.type + '.html';
   const file = asset(key, content, 'lab-' + point.id.slice(3, 5));
   const ranges = [...raw.matchAll(/<input\b[^>]*type=["']range["'][^>]*>/gi)].map(([tag]) => {

@@ -1,6 +1,6 @@
 import { acceptDraft, clearDrafts, listenDrafts, restoreText } from './drafts.js';
 import { api, box, button, by, notify, p, perform } from './ui.js';
-import { landing, settings } from './auth.js';
+import { landing, secureEntry, settings } from './auth.js';
 import { studentView } from './student.js';
 import { teacherView, initTeacher } from './teacher.js';
 import { studyView, updatePanel, releaseCue } from './study.js';
@@ -13,7 +13,7 @@ const app = {
   state: {}, selected: {}, current: null, home, open, start, send, refresh,
   switch: options => perform(() => home(options)),
   account: () => settings(app),
-  settings: () => openPreferences(app),
+  settings: origin => openPreferences(app, origin),
   observe: (run, event) => passiveEvent(app, run, event),
   updateStudy: async () => {
     const current = app.active;
@@ -40,6 +40,7 @@ async function render() {
   const { user } = app.state;
   const main = by('content');
   if (!user) main.replaceChildren(landing(app));
+  else if (user.security.restricted) main.replaceChildren(secureEntry(app));
   else if (user.role === 'teacher') {
     main.replaceChildren(await teacherView(app));
     initTeacher(app);
@@ -54,7 +55,7 @@ function updateHash(value) {
 function signedOut() {
   clearDrafts();
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-  app.state = { user: null, connected: app.state.connected };
+  app.state = { user: null, connected: app.state.connected, strict: app.state.strict };
   leave();
   app.selected = {};
   history.replaceState(null, '', location.pathname);
@@ -109,7 +110,7 @@ function refocus(run, action) {
   if (action === 'ask') return focusAnswer();
   if (action === 'erase') return notify('对话已移除。');
   if (action === 'note') return notify('私人笔记已保存');
-  if (['move', 'reveal', 'parameter', 'reconsider', 'settings', 'feedback'].includes(action)) return;
+  if (['move', 'reveal', 'parameter', 'scenario', 'reconsider', 'settings', 'feedback'].includes(action)) return;
   scrollPanel(run.coach);
 }
 
@@ -127,7 +128,8 @@ function screenChanged(run, next) {
 }
 
 function samePanel(run, next, action) {
-  return ['move', 'reveal', 'parameter'].includes(action) && run.coach?.status === next.coach?.status;
+  if (run.coach?.status === 'reflect' || next.coach?.status === 'reflect') return false;
+  return ['move', 'reveal', 'parameter', 'scenario'].includes(action) && run.coach?.status === next.coach?.status;
 }
 
 async function update(run, next, event) {
@@ -160,6 +162,10 @@ async function refresh() {
   const state = await api('/state');
   app.state = state;
   if (!state.user) return signedOut();
+  if (state.user.security.restricted) {
+    leave();
+    return render();
+  }
   shell(app);
   const target = location.hash.match(/^#learn\/([\da-f-]{36})$/);
   if (target && state.user.role === 'student') {

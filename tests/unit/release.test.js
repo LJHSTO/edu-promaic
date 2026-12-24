@@ -1,0 +1,32 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { generatePair, signTree, verifyTree } from '../../deployment/linux/release.mjs';
+
+test('UT-REL01 发布清单签名校验版本、精确文件集合和内容，仅在隔离临时目录测试', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'classroom-signed-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const commit = '1234567890'.repeat(4);
+  const path = join(dir, commit);
+  const file = join(path, 'code.js');
+  mkdirSync(path);
+  const key = join(dir, 'identity');
+  generatePair(key);
+  assert.throws(() => generatePair(key), { code: 'EEXIST' });
+  writeFileSync(file, 'export const value = 1;');
+  signTree(path, key, commit);
+  const verify = () => verifyTree(path, key + '.pub');
+  assert.deepEqual(verify(), { commit, count: 1, verified: true });
+  assert.throws(() => verifyTree(path, key + '.pub', '1'.repeat(40)), /版本/);
+  writeFileSync(join(path, 'extra'), 'data');
+  assert.throws(verify, /完整性/);
+  rmSync(join(path, 'extra'));
+  writeFileSync(file, 'export const value = 2;');
+  assert.throws(verify, /完整性/);
+  rmSync(file);
+  assert.throws(verify, /完整性/);
+  writeFileSync(join(path, 'release-manifest.json'), '{}');
+  assert.throws(verify, /签名/);
+});

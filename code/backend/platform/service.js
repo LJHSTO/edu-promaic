@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { accessGranted, accessDenied } from './access-audit.js';
+import { authPolicy } from './identity.js';
 import { provider } from './runtime.js';
 import { catalog } from '../../core_engine/tutor/curriculum.js';
 import { inputSchema, previewStrategy } from '../strategy-preview.js';
@@ -28,8 +30,12 @@ async function updateSettings({ store, user, now }, values) {
   return { saved: true };
 }
 
-async function state({ store, user, now, connected }) {
-  if (!user) return { user: null, connected };
+async function state({ store, user, now, connected, policy }) {
+  if (!user) return { user: null, connected, strict: policy === 'campus' };
+  if (user.security.restricted) {
+    const { handle, role, security } = user;
+    return { user: { handle, role, security }, connected: false };
+  }
   const groups = await rooms.myRooms(store, user);
   const plan = user.role === 'student' ? await study.studyDashboard(store, user, groups, now) : null;
   const { id, ...profile } = user;
@@ -57,10 +63,11 @@ function atomic(fn) {
 
 const routes = new Map([
   ['/state', [noArgs, state]],
-  ['/register', [accounts.signUp, (ctx, data) => accounts.register(ctx.store, data, rooms.addMember, ctx.now)]],
-  ['/recover', [accounts.recovery, (ctx, data) => accounts.recover(ctx.store, data, ctx.now)]],
-  ['/login', [accounts.login, (ctx, data) => accounts.signIn(ctx.store, data, ctx.now)]],
-  ['/password', [accounts.change, handler(accounts.changePassword)]],
+  ['/register', [accounts.signUp, (ctx, data) => accounts.register(ctx.store, data, rooms.addMember, ctx.now, ctx.policy)]],
+  ['/recover', [accounts.recovery, (ctx, data) => accounts.recover(ctx.store, data, ctx.now, ctx.policy)]],
+  ['/login', [accounts.login, (ctx, data) => accounts.signIn(ctx.store, data, ctx.now, ctx.policy)]],
+  ['/password', [accounts.change, accounts.changePassword]],
+  ['/factor', [accounts.factorRequest, accounts.factor]],
   ['/logout', [z.strictObject({ all: z.boolean().default(false) }),
     atomic((ctx, data) => accounts.signOut(ctx.store, ctx.user, ctx.token, data.all, ctx.now))]],
   ['/settings', [accounts.preferences, updateSettings]],
@@ -152,18 +159,32 @@ async function locked(run, ctx, input) {
   }
 }
 
-export function createService({ store, infer, clock = Date.now, daily = 600 }) {
+const onboarding = new Set(['/state', '/factor', '/password', '/logout']);
+
+async function dispatch(ctx, path, data) {
+  requireThat(ctx.user || publicRoutes.has(path), '登录已过期，请重新登录。', 401);
+  if (ctx.user?.security.restricted) requireThat(onboarding.has(path), '请先完成账号安全设置。', 403);
+  await limit(ctx, path);
+  const { run, input } = parse(path, data);
+  const result = path === '/study/submit' ? await locked(run, ctx, input) : await run(ctx, input);
+  await accessGranted(ctx, path, input);
+  return result;
+}
+
+export function createService({ store, infer, clock = Date.now, daily = 600, policy = 'classroom' }) {
+  authPolicy(policy);
   const inference = provider(store, infer, clock, daily);
   const locks = new Map();
   async function invoke(path, data, token, signal, { requestId, progress } = {}) {
-    const current = () => accounts.sessionAccount(store, token, clock());
+    const current = () => accounts.sessionAccount(store, token, clock(), policy);
     const user = await current();
-    requireThat(user || publicRoutes.has(path), '登录已过期，请重新登录。', 401);
-    const ctx = { requestId, progress, locks, user, current, inference, store, token, clock, now: clock(), signal, connected: Boolean(infer) };
-    await limit(ctx, path);
-    const { run, input } = parse(path, data);
-    if (path !== '/study/submit') return run(ctx, input);
-    return locked(run, ctx, input);
+    const ctx = { requestId, progress, locks, user, current, inference, store, token, policy, clock, now: clock(), signal, connected: Boolean(infer) };
+    try {
+      return await dispatch(ctx, path, data);
+    } catch (error) {
+      await accessDenied(ctx, path, data, error, routes.has(path));
+      throw error;
+    }
   }
   const drain = signal => drainOne({ store, clock, locks, inference }, planning.generate, signal);
   return Object.assign(invoke, { drain });

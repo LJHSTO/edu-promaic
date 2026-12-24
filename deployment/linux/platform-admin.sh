@@ -7,6 +7,17 @@ prefix=/opt/$name
 node=/usr/bin/node
 if [[ -x "$prefix/runtime/node" ]]; then node="$prefix/runtime/node"; fi
 unit="promaic-task-$(openssl rand -hex 5)"
+[[ $EUID == 0 ]] || { echo '请通过获准的系统管理入口调用。' >&2; exit 1; }
+operator="${SUDO_USER:-$(id -un)}"
+operators="/etc/$name/operators.json"
+role_args=(-p "Environment=PROMAIC_OPERATOR=$operator")
+if [[ -f "$operators" ]]; then
+  [[ ! -L "$operators" && "$(stat -c '%u:%a' "$operators")" == 0:600 ]] || { echo '管理名单权限异常。' >&2; exit 1; }
+  role_args+=(-p "LoadCredential=operators:$operators" -p "Environment=PROMAIC_OPERATORS_FILE=/run/credentials/$unit.service/operators")
+elif grep -qs '^PROMAIC_AUTH_POLICY=campus$' "/etc/$name/site.env"; then
+  echo '校园策略需要独立的管理名单。' >&2
+  exit 1
+fi
 
 manage_classroom() {
   local -a db=()
@@ -19,7 +30,7 @@ manage_classroom() {
   systemd-run -q --wait --collect --pipe --unit="$unit" \
     -p User="$name" -p DynamicUser=yes -p StateDirectory="$name" -p StateDirectoryMode=0700 \
     -p NoNewPrivileges=yes -p UMask=0077 -p PrivateTmp=yes -p ProtectSystem=strict \
-    "${db[@]}" -p WorkingDirectory="$prefix/current" -p LoadCredential="master:/etc/$name/master" \
+    "${db[@]}" "${role_args[@]}" -p WorkingDirectory="$prefix/current" -p LoadCredential="master:/etc/$name/master" \
     -p "Environment=PROMAIC_MASTER_FILE=/run/credentials/$unit.service/master" \
     -p "Environment=PROMAIC_DATA=/var/lib/$name" "$node" code/backend/platform/manage.js "$@"
 }
@@ -32,8 +43,12 @@ case "${1-}" in
     [[ $# == 2 && "$2" =~ ^[a-zA-Z0-9_-]+\.sqlite$ ]] || { echo '请指定服务数据目录内的 SQLite 快照文件名。' >&2; exit 2; }
     manage_classroom migrate-pg "/var/lib/$name/$2"
     ;;
-  verify)
-    manage_classroom verify
+  suspend|resume|allow-export|block-export)
+    [[ $# == 2 && "$2" =~ ^[a-zA-Z][a-zA-Z0-9_.-]{3,31}$ ]] || { echo '请提供自选账号。' >&2; exit 2; }
+    manage_classroom "$1" "$2"
+    ;;
+  verify|audit-summary)
+    manage_classroom "$1"
     ;;
   codes)
     [[ $# == 2 && $2 =~ ^([1-9][0-9]?|100)$ ]] || { echo '请指定 1 到 100 枚开班码。' >&2; exit 2; }
@@ -52,7 +67,7 @@ case "${1-}" in
     sha256sum "$target/campus.sqlite"
     ;;
   *)
-    echo '用法: platform-admin.sh verify | codes N | backup | init-pg | migrate-pg 备份名.sqlite' >&2
+    echo '支持 verify | audit-summary | codes N | backup | init-pg | migrate-pg 备份名.sqlite | suspend、resume、allow-export、block-export 账号' >&2
     exit 2
     ;;
 esac

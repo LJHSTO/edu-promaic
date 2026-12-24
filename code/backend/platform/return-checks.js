@@ -105,6 +105,13 @@ function applyStep(record, data, now) {
   record.revision++;
 }
 
+// The teacher can publish the exact same unopened task while its result card
+// is still on screen. No student action may be silently rebased.
+function justAssigned(record, data) {
+  return data.action === 'start' && data.revision === 0 && record.revision === 1
+    && record.assigned != null && record.stage === 'ready' && record.events.length === 0;
+}
+
 export async function submitCheck(store, user, data, now) {
   requireRole(user, 'student');
   return store.tx(async () => {
@@ -120,7 +127,7 @@ export async function submitCheck(store, user, data, now) {
         '请勿用同一请求编号提交不同操作。', 409);
       return view(row, record);
     }
-    requireThat(data.revision === record.revision, '另一台设备已经更新了回访。', 409);
+    requireThat(data.revision === record.revision || justAssigned(record, data), '另一台设备已经更新了回访。', 409);
     await activeVersion(store, row, user, record, now);
     applyStep(record, data, now);
     await save(store, row.id, record, now, data.action);

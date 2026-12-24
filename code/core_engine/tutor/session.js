@@ -66,8 +66,8 @@ function advance(run, event) {
 }
 
 function addMessage(run, role, text, response = {}) {
-  const { model, source, tool, fallback, guide, example, clip, concept, following, bound } = response;
-  run.messages.push({ task: run.task, role, text, model, source, tool, fallback, guide, example, clip, concept, following, bound });
+  const { model, source, tool, fallback, guide, example, clip, concept, following, bound, calculation, table } = response;
+  run.messages.push({ task: run.task, role, text, model, source, tool, fallback, guide, example, clip, concept, following, bound, calculation, table });
 }
 
 function afterProbe(run, event, receipt, activity) {
@@ -89,6 +89,14 @@ function sampleStatus(coach, activity) {
 
 function activityTitle(activity) {
   return activity.title + (activity.step ? ' · 间隔 ' + activity.step : '');
+}
+
+function recordTurn({ run, event, alternate }, response, level) {
+  if (event.text) addMessage(run, 'student', event.text);
+  addMessage(run, 'tutor', response.text, response);
+  if (alternate) run.messages.at(-1).alternate = true;
+  run.level = level;
+  event.hintLevel = level;
 }
 
 function afterTutor(input, output) {
@@ -116,12 +124,7 @@ function afterTutor(input, output) {
   run.lastHelp = now;
   run.feedback = null;
   const { focus, status, reason, diagnosis } = receipt;
-  if (response) {
-    if (event.text) addMessage(run, 'student', event.text);
-    addMessage(run, 'tutor', response.text, response);
-    run.level = receipt.level;
-    event.hintLevel = run.level;
-  }
+  if (response) recordTurn(input, response, receipt.level);
   if (activity?.id === 'courseware') run.courseLab = run.coach.lab;
   run.coach = { status, focus, reason, diagnosis, activity, step: 1 };
   if (activity) event.activity = activityTitle(activity);
@@ -159,11 +162,16 @@ function erase(run, scope) {
   run.notice = '对话已移除。已提交的作答和帮助次数仍然保留。';
 }
 
+function replaceTurn(run, data) {
+  if (!data.replace) return false;
+  const [question, reply] = run.messages.splice(-2);
+  return question?.text === data.text && !reply?.alternate;
+}
+
 export async function transition(context, data) {
   const { run, now } = context;
   const event = { ...data, at: now, task: run.task, phase: run.phase };
-  const input = { ...context, event, unit: courseFor(run) };
-  if (data.replace) run.messages.splice(-2);
+  const input = { ...context, event, unit: courseFor(run), alternate: replaceTurn(run, data) };
   if (!handleConversationControl(input) && !studioEvent(input)) await learningEvent(input);
   if (event.receipt && context.profile) event.settings = context.profile;
   delete event.text;
@@ -241,7 +249,7 @@ function observedChoices(run, unit) {
   const choices = attempts.slice(-3);
   if (run.task === 1 && prediction && choices.length < 3) choices.unshift(prediction);
   return choices.map(item => ({
-    label: item.action === 'predict' ? '原先预测' : '练习选择',
+    label: item.action === 'predict' ? '原先预测' : attempts.length > 1 ? '第 ' + (attempts.indexOf(item) + 1) + ' 次选择' : '练习选择',
     text: unit.questions[item.task].options[item.choice]
   }));
 }

@@ -57,6 +57,7 @@ img {vertical-align:middle}
 .outline-light:hover {background:#384a72}
 .wide {width:100%}
 .skip {position:fixed;top:0;left:20px;transform:translateY(-120%);z-index:10;background:white;padding:10px}
+.skip:not(:focus) {clip-path:inset(50%)}
 .skip:focus {transform:none}
 .row,.apart,.section-heading,.header-inner,.footer-inner,.teacher-heading,.course-top,.brand,.lesson-actions,.switcher,.examples,.rate {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .apart,.section-heading,.header-inner,.footer-inner,.teacher-heading,.course-top {justify-content:space-between}
@@ -414,3 +415,12 @@ dialog details button {margin-top:12px}
 .sample-step {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .sample-step button[aria-pressed=true] {background:var(--pine);color:#fff;cursor:default;opacity:1}
 .sample-step .quiet {font-size:.86rem;padding:5px 7px;min-height:37px}
+
+.factor-panel {display:grid;gap:10px;border-bottom:1px solid var(--line);padding:16px 0;margin-bottom:16px}
+.factor-panel p {line-height:1.7}
+.factor-panel>button {justify-self:start}
+.factor-qr {display:block;max-width:100%;height:auto;margin:10px auto;image-rendering:pixelated}
+.factor-list {display:grid;gap:4px;text-align:center;background:var(--mist);padding:15px 4px;border-radius:12px}
+.factor-list code {font:600 .9rem/1.6 ui-monospace,monospace;user-select:all;overflow-wrap:anywhere}
+.secure-entry {max-width:540px;margin:8vh auto}
+.secure-entry .card {display:grid;gap:16px}
