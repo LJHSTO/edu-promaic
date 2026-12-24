@@ -1,12 +1,12 @@
 # 知点 Edu ProMAIC
 
-[进入微积分课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [观看产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2) · [填写交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [课程总结报告](docs/retrospection/课程总结报告.md) · [下载 PDF](docs/retrospection/知点课程总结.pdf) · [答辩讲稿](docs/slides/答辩讲稿.md)
+[进入微积分课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [观看产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2) · [填写交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [课程总结报告](docs/retrospection/课程总结报告.md) · [12 月 23 日课程报告 PDF](docs/retrospection/知点课程总结.pdf) · [12 月 24 日验收 PDF](docs/retrospection/知点公网复验与安全整改.pdf) · [答辩讲稿](docs/slides/答辩讲稿.md)
 
 知点是面向微积分翻转课堂的主动学习智能体。学生做题前在 OpenMAIC 课件上预测，做题时知点把两次判断放在一起，决定继续等待、先征求同意，还是启动一项小检查。老师也可以预先指定关注人数。同类误选达到设定人数时，系统会准备一份带课件原声的开场建议，交给老师审核。
 
 ## 12 月 24 日交叉测试
 
-[公网黑盒复验](tests/公网黑盒交叉测试-20261224.md) · [安全整改与等保对照](docs/software/等保三级软件整改与复验.md) · [发布与回归数据](docs/software/media/engineering/20261224/verification.json)
+[33 项复验](tests/公网黑盒交叉测试-20261224.md) · [观察员计时页](tests/首次使用计时.html) · [安全整改与等保对照](docs/software/等保三级软件整改与复验.md) · [发布与回归数据](docs/software/media/engineering/20261224/verification.json)
 
 本组在公网用独立测试账号模拟跨组验收。33 项中，首测 16 项通过，复测 32 项通过。I2 留给第一次使用的同学无提示计时。填写正式互评时请使用空表，先完成独立体验。
 
