@@ -98,12 +98,15 @@ async function start(lesson, room, reviewOf) {
 }
 
 function focusAnswer() {
+  const field = document.querySelector('.ask textarea');
+  if (!field || field.closest('[hidden]')) return;
+  const jump = field.form.querySelector('.jump-answer');
   const reply = document.querySelector('.companion > .messages > .reply, .beside > .messages > .reply');
-  if (!reply) return;
-  const target = reply.querySelector('summary') ?? reply;
-  if (target === reply) target.tabIndex = -1;
-  target.focus({ preventScroll: true });
-  reply.scrollIntoView({ block: 'nearest' });
+  jump.hidden = !reply;
+  if (reply) jump.textContent = reply.querySelector('summary') ? '查看回答与依据' : '查看刚才的回答';
+  if (document.activeElement !== document.body && document.activeElement !== field) return;
+  field.focus({ preventScroll: true });
+  field.scrollIntoView({ block: 'nearest' });
 }
 
 function refocus(run, action) {
@@ -186,8 +189,13 @@ async function refresh() {
 
 function connectionChanged(online) {
   const note = by('entry-connection');
-  if (note) note.hidden = online;
-  else notify(online ? '网络已恢复，可以继续提交。' : '网络已断开。请恢复连接后再提交。', !online);
+  if (note) {
+    note.hidden = online;
+    return;
+  }
+  const retry = online && document.querySelector('.question-alert[data-type=network]:not([hidden])');
+  if (retry) return notify('网络已恢复，可以点“重试发送”。问题仍在输入框里。');
+  notify(online ? '网络已恢复，可以继续提交。' : '网络已断开。请恢复连接后再提交。', !online);
 }
 
 function setup() {

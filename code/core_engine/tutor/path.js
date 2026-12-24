@@ -49,11 +49,15 @@ function score(item, user, now) {
   const { run, room, due } = item;
   if (!item.active) return -1;
   if (checking(run)) return 130;
-  if (run && !run.result) return 130;
-  const urgent = Number(due) > now && due < now + 86_400_000;
-  if (run) return reviewScore(user, upcomingResult(run), now);
-  if (!room) return 30;
-  return urgent ? 120 : 90;
+  if (run && !run.result && run.attempted !== false) return 130;
+  if (run?.result) return reviewScore(user, upcomingResult(run), now);
+  if (room) return assignmentScore(due, now);
+  // A browsed self-study lesson stays available, below assignments and due reviews.
+  return run ? 40 : 30;
+}
+
+function assignmentScore(due, now) {
+  return Number(due) > now && due < now + 86_400_000 ? 120 : 90;
 }
 
 function upcomingResult(run) {
@@ -75,6 +79,9 @@ function why(item, user) {
   }
   if (!item.run.result) {
     if (item.run.phase === 'verification') return '两步准备已经做完。这道新题留给你独立判断。';
+    if (item.run.attempted === false) return item.run.questions
+      ? '上次提过问题，还没有提交作答。可以回到课件接着看。'
+      : '已保留上次的位置。提交第一次作答后，这节课才计入进行中。';
     return '上次还没做完，已保存你的作答和当前进度。';
   }
   return reviewReason(item.run, user);

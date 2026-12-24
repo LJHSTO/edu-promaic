@@ -189,7 +189,8 @@ function frameSurface(scene, actions) {
     allow: 'autoplay', referrerpolicy: 'no-referrer', 'data-kind': scene.kind
   });
   const state = box('frame-state', p('正在加载 OpenMAIC 课件…'));
-  const holder = box('maic-frame-holder', frame, state);
+  const holder = h('div', { class: 'maic-frame-holder', role: 'region', tabindex: 0,
+    'aria-label': '课件画面 · ' + scene.title }, frame, state);
   const voice = narration(frame, scene, actions);
   const ready = () => {
     state.hidden = true;

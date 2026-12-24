@@ -1,0 +1,225 @@
+{
+  "code": "081ac20e9787cd32c699816c04b1e24210402d20",
+  "crossReview": "https://github.com/Cloudlove93/SkillStudio/blob/f5e205c1166505d9f2243725545657d3eaa833ff/tests/Edu-ProMAIC_agent_demo_user_test/%E7%94%A8%E6%88%B7%E6%B5%8B%E8%AF%95%E8%A1%A8-%E5%AD%A6%E7%94%9F%E7%89%88.md",
+  "browser": "159.0.8154.113",
+  "checkedAssets": 51,
+  "stagedFiles": 6277,
+  "publicWorkflow": "invite → accept → switch → withdraw",
+  "independentHelpControls": 0,
+  "checks": {
+    "before": {
+      "viewportCssPx": [
+        820,
+        686
+      ],
+      "footerBottom": 778,
+      "searchWidth": 361,
+      "pagerBottom": 667,
+      "focus": "SUMMARY",
+      "afterAsk": "已学 0 / 9 节\n1 节进行中",
+      "afterAnswer": "已学 0 / 9 节\n1 节进行中"
+    },
+    "public": {
+      "viewportCssPx": [
+        820,
+        686
+      ],
+      "footerBottom": 674,
+      "searchWidth": 745,
+      "pagerBottom": 636,
+      "focus": "向知点提问",
+      "afterAsk": "已学 0 / 9 节",
+      "afterAnswer": "已学 0 / 9 节\n1 节进行中"
+    }
+  },
+  "online": {
+    "errors": [],
+    "waitToRecheckMs": 46035,
+    "recheckReason": "QUIET_RECHECK",
+    "guardRequests": 0,
+    "stopSeen": true,
+    "afterStop": {
+      "draft": true,
+      "reply": 0
+    },
+    "persistedAfterStop": 0,
+    "replyMs": 1290,
+    "source": "在线讲解 · deepseek-flash",
+    "focus": true,
+    "hasEvidence": true,
+    "done": true,
+    "statuses": [
+      [
+        "study/submit",
+        409
+      ]
+    ]
+  },
+  "localEmptyCards": {
+    "errors": [],
+    "reviews": [
+      "15px",
+      "rgba(21, 42, 72, 0.01) 0px 3px 8px 0px",
+      "rgb(255, 255, 255)",
+      "15.04px",
+      "9px",
+      "打开我的课程"
+    ],
+    "notes": [
+      "15px",
+      "rgba(21, 42, 72, 0.01) 0px 3px 8px 0px",
+      "rgb(255, 255, 255)",
+      "15.04px",
+      "9px",
+      "打开我的课程"
+    ],
+    "done": true
+  },
+  "screenshots": [
+    {
+      "file": "drawer.png",
+      "environment": "public",
+      "sha256": "c3b7e339816ea98c345d15a95e509068a5b6980dc5cf679369f25b5fd04d95cc"
+    },
+    {
+      "file": "resources.png",
+      "environment": "public",
+      "sha256": "238827cbb50f147ee503c9a23a6bb42621860943c9c3a8890fead7d03520a55c"
+    },
+    {
+      "file": "material.png",
+      "environment": "public",
+      "sha256": "eb4715c442010ed42916ff12d8187f52fc46c3d17199075896dd45b66e8731bf"
+    },
+    {
+      "file": "blank.png",
+      "environment": "public",
+      "sha256": "96dc309257fe0284a293b4ee3ce0a7f32f93d50e7f97ba7f8d8952b31fa9228f"
+    },
+    {
+      "file": "invite.png",
+      "environment": "public",
+      "sha256": "5c92750c796d59c35ebb87c3e4eb0dc12c8f254a427ee26b658bc7d27bf13971"
+    },
+    {
+      "file": "no-choice.png",
+      "environment": "public",
+      "sha256": "beea8bb51be57c515a5873d0d9fde9ec6eb7d2e808f8766c0ae44efd75d1fcb2"
+    },
+    {
+      "file": "math.png",
+      "environment": "public",
+      "sha256": "681fdb96f3747fe8d64a76be2a0fcad30e8187fc65cc8722b5367671fde936e5"
+    },
+    {
+      "file": "long.png",
+      "environment": "public",
+      "sha256": "125c85ec4b2bec6b22267bfebe8640ec8c33e5d5427cb94a847a19563e1cd8e8"
+    },
+    {
+      "file": "source.png",
+      "environment": "public",
+      "sha256": "1bd57e10a0d51fbec6e8df7be4c9e58e2d5cacebd789bd8dfd1e8a058a2d2688"
+    },
+    {
+      "file": "sent.png",
+      "environment": "public",
+      "sha256": "8772d6cdee5894e0e96de343948c822c72d029a2055c6bfa0a5fff65de5f2aa4"
+    },
+    {
+      "file": "asked.png",
+      "environment": "public",
+      "sha256": "635e7d5123392f1297e266d4d7cfadd282dcb00d5e15f632a4e1bec8b3984c8b"
+    },
+    {
+      "file": "progress.png",
+      "environment": "public",
+      "sha256": "cb39a9843de5ba4b5432681973b347f1d56c0ddb27a4ae9456c9b3cbbed17c2e"
+    },
+    {
+      "file": "invite-coach.png",
+      "environment": "public",
+      "sha256": "ae362e37f8c7c3e8ea614a2ae4d4a9472eb45acec89e9e8584fca724c3e30042"
+    },
+    {
+      "file": "mobile-cue.png",
+      "environment": "public",
+      "sha256": "acda639ab6c53b92042b18df4c6c01beb7997ab9f098b4b7ce89049b27bb8908"
+    },
+    {
+      "file": "mobile-offer.png",
+      "environment": "public",
+      "sha256": "0d20333abb9c8956debf395b9de38005371364e6a51b2f87418a5e4837005996"
+    },
+    {
+      "file": "switched.png",
+      "environment": "public",
+      "sha256": "af94718922697623ca45fc43c0fa42cf788529e88eb20c61ec8eda2fe20709c1"
+    },
+    {
+      "file": "withdraw.png",
+      "environment": "public",
+      "sha256": "5b503de64be4584e9c1c3897cc00e8bc1894f903e79d79dcd7b940a9b0b7346d"
+    },
+    {
+      "file": "independent.png",
+      "environment": "public",
+      "sha256": "35c9fd475a2c3817dd7d9380bf7b01ddea934743e43649f6d7cf29b7b300c0ef"
+    },
+    {
+      "file": "risk.png",
+      "environment": "public",
+      "sha256": "cf039165762a9dec04c89feb784c71a95bb778a50365721ed156bc005b2075df"
+    },
+    {
+      "file": "finance.png",
+      "environment": "public",
+      "sha256": "0d713d2278f189737dedc3976621f7f8760f8f1ad864dee5e08306a15bd58871"
+    },
+    {
+      "file": "restricted.png",
+      "environment": "public",
+      "sha256": "d443a2b6acf4cac2bdebdf8f505e0333cb18c63ca3b8bd6a461dba95865703e8"
+    },
+    {
+      "file": "quiet-invite.png",
+      "environment": "public-online",
+      "sha256": "1765bca6ba619693f5dfa6f66983f76d9a71642afbef0af02d8a545dc7b87271"
+    },
+    {
+      "file": "online-stop.png",
+      "environment": "public-online",
+      "sha256": "2176ff3de9291fe78878157ac888a44fd74f3002cd91a7cdb0087a8a6f29ab2b"
+    },
+    {
+      "file": "online-after-stop.png",
+      "environment": "public-online",
+      "sha256": "1fd1944f08fecc79b2493ebafba7d400e5557f6f0b497f9b1334d1633239c19f"
+    },
+    {
+      "file": "evidence.png",
+      "environment": "public-online",
+      "sha256": "b313120cd3802c54c050caee50c466b07614cf92c745dcb882c34f9404cc61db"
+    },
+    {
+      "file": "slow.png",
+      "environment": "slow",
+      "sha256": "d6c540c87a8cdf717f8364ef8206c0024ab61ee875765310e35b17f1861c8540"
+    },
+    {
+      "file": "note-empty.png",
+      "environment": "style",
+      "sha256": "64b3705cacfbcc02cd6b8811c31f24e24980be5a1c341f56524a3dd18afc4391"
+    },
+    {
+      "file": "review-empty.png",
+      "environment": "style",
+      "sha256": "23b63370df58c40963da540caa70d697fd9d51903d876506c1249dd89051068c"
+    },
+    {
+      "file": "clear-confirm.png",
+      "environment": "style",
+      "sha256": "f979a17697848ca51e75d59757ae6f722a189afa69f15ac5d325e8f3b5f3bb7d"
+    }
+  ]
+}

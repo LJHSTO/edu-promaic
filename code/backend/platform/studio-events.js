@@ -71,7 +71,7 @@ export function validateStudioEvent(user, run, event, now) {
       requireThat(run.result && !run.challengeResult, '挑战需在独立题后完成，每轮一次。', 409);
       break;
     case 'reconsider':
-      requireThat(canReconsider(run, now, user) && user.goal !== 'independent', '当前应先保留独立尝试。', 409);
+      requireThat(canReconsider(run, now, user), '当前应先保留独立尝试。', 409);
       break;
     case 'snooze':
       requireThat(run.phase === 'practice' && run.coach?.status === 'invite', '没有正在等待的邀请。', 409);

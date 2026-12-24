@@ -93,11 +93,22 @@ function listenOnly(profile) {
   return ['off', 'manual'].includes(profile.mode) || profile.evidence === 'repeat' || profile.pace === 'more-time';
 }
 
-export function canReconsider(run, now, profile) {
-  if (!quietAttempt(run) || listenOnly(profile)) return false;
+const minimumReflection = 45_000;
+const freshness = 180_000;
+
+// Send a relative lifetime so a slow client or a different device clock cannot revive a stale mistake.
+export function recheckWindow(run, now, profile) {
+  if (!quietAttempt(run) || listenOnly(profile) || profile.goal === 'independent') return null;
   const last = run.events.at(-1);
-  if (last?.action !== 'answer' || last.correct || last.task !== run.task) return false;
-  return now - last.at >= 45_000 && now - last.at <= 180_000;
+  if (last?.action !== 'answer' || last.correct || last.task !== run.task) return null;
+  const age = now - last.at;
+  if (age < 0 || age > freshness) return null;
+  return { delayMs: minimumReflection + 1000, expiresMs: freshness - age };
+}
+
+export function canReconsider(run, now, profile) {
+  const window = recheckWindow(run, now, profile);
+  return window !== null && window.expiresMs <= freshness - minimumReflection;
 }
 
 export function challenge(unit, seed) {

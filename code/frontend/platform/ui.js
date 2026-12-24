@@ -110,6 +110,42 @@ export function form(callback, ...items) {
   } }, items);
 }
 
+// Native validation bubbles are easy to miss in an embedded panel. Keep the reason by the control.
+export function requireEntry(container, name, instruction) {
+  const fields = [...container.querySelectorAll('[name="' + name + '"]')];
+  const warning = h('p', { hidden: true, class: 'field-warning', id: 'required-' + name, role: 'alert' }, instruction);
+  container.querySelector('[type=submit]').before(warning);
+  function clear() {
+    warning.hidden = true;
+    fields.forEach(field => field.removeAttribute('aria-invalid'));
+  }
+  fields.forEach(field => {
+    field.setAttribute('aria-describedby', warning.id);
+    field.addEventListener('input', clear);
+  });
+  function warn(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    warning.hidden = false;
+    fields.forEach(field => field.setAttribute('aria-invalid', 'true'));
+    fields[0].focus({ preventScroll: true });
+    warning.scrollIntoView({ block: 'nearest' });
+  }
+  // A radio group emits one invalid event per input.
+  container.addEventListener('invalid', e => {
+    if (fields.includes(e.target) && e.target.validity.valueMissing) warn(e);
+  }, true);
+  container.addEventListener('submit', e => {
+    if (!String(new FormData(container).get(name) ?? '').trim()) warn(e);
+  }, true);
+  return container;
+}
+
+export function emptyStudy(app, headline, description) {
+  return box('card empty-study', title(headline), p(description, 'muted'),
+    button('打开我的课程', () => app.home(), 'secondary'));
+}
+
 export const submit = (text, kind = 'primary') => h('button', { type: 'submit', class: kind }, text);
 
 export async function api(path, payload) {

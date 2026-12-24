@@ -25,7 +25,16 @@ body:not(.anonymous) .secondary {color:#2b3b5b;border-color:#d8dfed}
 body:not(.anonymous) .secondary:hover {color:var(--teal);border-color:#9baaf4}
 body:not(.anonymous) button svg:not(.plot svg) {flex:none}
 .sidebar,.rail {background:var(--nav);color:#c1cde5}
-.rail {position:fixed;inset:0 auto 0 0;width:var(--rail);display:flex;flex-direction:column;padding:22px 14px 14px;z-index:14;overflow:auto;overscroll-behavior:contain}
+.rail {position:fixed;inset:0 auto 0 0;width:var(--rail);display:flex;flex-direction:column;padding:22px 14px 14px;z-index:14;overflow:hidden;overscroll-behavior:contain;height:100dvh;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.rail-scroll {min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;scrollbar-width:thin}
+.rail > .brand-button,.rail-foot {flex:none}
+@media(max-height:540px) {
+  .rail {padding-top:10px}
+  .rail .brand-button {margin-bottom:7px!important}
+  .rail-foot {display:flex;align-items:center;padding-top:4px!important}
+  .rail-foot .rail-item {width:auto!important;padding:5px!important;gap:6px!important}
+  .rail-foot .exit {margin-left:auto}
+}
 .rail .brand-button {align-self:flex-start;margin:0 0 24px 13px;min-height:40px}
 .rail .brand {color:white;font-size:1.48rem}
 .rail .brand img {width:35px;height:35px}
@@ -529,9 +538,9 @@ body:not(.anonymous) .return-room {padding:clamp(18px,3.4vw,48px)}
 .library-dialog {width:min(905px,95vw);max-height:94dvh;padding:22px 25px}
 .library-dialog:has(.maic) {width:min(1100px,96vw)}
 .library-body {display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
-.library-filters {display:grid;gap:10px;grid-template-columns:minmax(0,1fr) 210px 136px}
+.library-filters {display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(155px,27%) 136px}
 .library-filters :is(select,input) {min-width:0;height:44px;font-size:.91rem}
-.library-index {overflow:auto;max-height:min(61dvh,660px);overscroll-behavior:contain;padding:4px}
+.library-index {min-height:0;overflow:auto;max-height:min(61dvh,660px);overscroll-behavior:contain;padding:4px}
 .library-index .material-row {display:flex;gap:16px;width:100%;text-align:left;border-radius:10px;min-width:0;padding:13px 12px;color:#1d2f50}
 .material-row + .material-row {border-top:1px solid var(--line)}
 .material-row strong,.material-row small {display:block}
@@ -555,6 +564,10 @@ body:not(.anonymous) .return-room {padding:clamp(18px,3.4vw,48px)}
 .suggestion button {font-size:.88rem}
 .companion .suggestion {display:grid}
 .companion .suggested {justify-self:start}
+@media(max-width:920px) {
+  .library-filters {grid-template-columns:minmax(0,1fr) minmax(0,.75fr)}
+  .library-filters input {grid-column:1/-1}
+}
 @media(max-width:760px){
   .library-dialog {padding:14px;width:96vw}
   .library-filters {grid-template-columns:minmax(0,1fr) minmax(0,.7fr)}
@@ -871,4 +884,67 @@ body:not(.anonymous) .board-main .board-stem {font-size:clamp(1.15rem,1.95vw,1.7
   .maic-toolbar .maic-actions {justify-self:end}
   .maic-tabs :is(.quiet,.current) {font-size:.855rem;padding:5px}
   .narrator {padding:6px 7px}
+}
+/* In a split window only the material scrolls. Keep the close and page controls in view. */
+.library-dialog[open] {display:flex;flex-direction:column;overflow:hidden}
+.library-dialog .library-body {min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
+.library-body > :not(.maic,.library-index) {flex:none}
+.library-dialog .maic:not(:fullscreen,.window-full) {min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:70px}
+.library-dialog .maic:not(:fullscreen,.window-full) .maic-frame-holder {min-height:112px;overflow:auto}
+.library-dialog .maic-footer {position:sticky;bottom:0;z-index:2;background:white}
+.library-dialog .maic-footer .row {min-width:0;flex-wrap:wrap}
+.library-dialog .lecture-text {max-height:min(27dvh,240px)}
+@media(max-height:740px) {
+  .library-dialog[open] {padding:12px 16px;max-height:96dvh}
+  .library-body {margin-top:5px;gap:7px}
+  .library-body .maic-toolbar {padding:5px 9px}
+  .library-body .maic-footer {padding-block:5px}
+}
+@media(max-height:520px) {
+  .library-dialog[open] {padding:6px 10px}
+  .library-dialog > .section-heading h2 {font-size:1rem}
+  .library-dialog .library-body:has(.maic) > .row {gap:5px}
+  .library-dialog .library-body:has(.maic) h3 {font-size:.92rem}
+  .library-dialog .maic:not(:fullscreen,.window-full) .maic-frame-holder {flex:none;height:46dvh}
+}
+
+/* The same entry tools are available on the local figure and on the signed-in lesson. */
+.math-tools {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.formula-keys {display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.formula-keys button.quiet {color:#374e83;background:#f1f4fc;border:1px solid #dce5f6;font:500 16px/1.1 Georgia,serif;border-radius:7px;min-width:32px;min-height:32px;padding:5px 7px}
+.formula-keys button.quiet:hover {color:#263fab;border-color:#93a8e9;background:#e8edff}
+.math-tools .question-count {margin-left:auto;color:#52637b;font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.math-tools .question-count[data-full=true],small.length-notice,.figure-ask small.length-notice {color:#943318;font-weight:600}
+.field-warning {margin:0;padding:9px 12px;border-left:3px solid #b95b25;border-radius:6px;color:#713711;background:#fff4e6;font-size:.94rem}
+.ask textarea {resize:vertical;min-height:74px;max-height:36dvh}
+.user-speech {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.ask .aside-actions {margin-left:auto;gap:6px}
+.ask .send-line {min-height:40px;gap:6px;flex-wrap:wrap}
+.send-line:has(.waiting) .jump-answer {display:none}
+.send-line .waiting {position:static;transform:none;width:100%;max-width:100%;gap:8px;padding:5px 6px 5px 10px;border-radius:10px;box-shadow:none;background:#eaf0ff;color:#243f88}
+.send-line .waiting p {color:inherit;line-height:1.45;flex:1;min-width:0}
+.send-line .waiting button {padding:6px 10px;min-height:36px}
+.question-alert[data-level=caution],.figure-answer[data-level=caution] {border-left-color:#ae630b;color:#69380a;background:#fff3dc}
+.question-alert[data-level=urgent],.figure-answer[data-level=urgent] {border-left:5px solid #b02634;background:#ffeded;color:#891326}
+[data-level=urgent] strong {font-size:1rem}
+.question-alert strong,.figure-answer strong {color:inherit!important}
+.question-alert[data-type=network] {color:#783511}
+.empty-study {display:grid;gap:12px;justify-items:start}
+.empty-study h2 {font-size:1.08rem}
+@media(max-width:460px) {
+ .formula-keys {gap:3px}
+ .formula-keys button.quiet {min-width:30px;min-height:34px;padding:5px}
+ .ask .jump-answer {padding:4px 0}
+ .ask textarea {font-size:1rem}
+}
+.jump-coach {display:none}
+@media(max-width:890px) {
+  .course-top .jump-coach {display:inline-flex;flex:none;padding:7px 11px;font-size:.86rem}
+}
+.maic-frame-holder:focus-visible {outline:3px solid var(--teal);outline-offset:-3px}
+#invite-anchor {display:contents}
+.pane-tabs[data-invited=yes] [data-pane=coach][aria-pressed=false]::after {content:' · 有邀请';font-weight:650;color:#344bc3}
+@media(max-width:890px) {
+  .course-top:has(.invitation-cue:not([hidden])) .jump-coach {display:none}
+  .course-top .invitation-cue {position:static;box-shadow:none;max-width:100%;padding:8px 10px;font-size:.86rem}
 }

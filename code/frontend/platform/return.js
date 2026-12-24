@@ -1,4 +1,4 @@
-import { api, box, button, date, form, h, notify, p, submit, tag, title } from './ui.js';
+import { api, box, button, date, emptyStudy, form, h, notify, p, submit, tag, title } from './ui.js';
 import { glyph } from './symbols.js';
 
 const label = {
@@ -160,7 +160,6 @@ export function revisionPlan(app) {
     rows.map(item => planRow(app, item))) : null;
   return box('page records return-list', title('复习计划', 1), p('换个条件，先选结论再选理由。每轮回访都和原来的独立题分开记录。', 'muted'),
     !app.state.user.memory && p('已关闭跨课记忆。这里保留老师安排的回访和已经开始的题目。', 'highlight'),
-    !list.length && box('card return-card', title('还没有待回访的课节'), p('完成独立检查后，可以在回顾里换一道题试试。'),
-      button('打开我的课程', () => app.home(), 'secondary')),
+    !list.length && emptyStudy(app, '还没有待回访的课节', '完成独立检查后，可以在回顾里换一道题试试。'),
     group('接着学', ready), group('接下来', later), group('已经核对', done));
 }

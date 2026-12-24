@@ -155,10 +155,10 @@ test('E2E-15 鉴权入口、隐私拦截、风险分级、键盘提问、编辑�
   assert.equal(await student.locator('.user-speech').count(), 0);
   await input.fill('实心点是什么？');
   await press(student, '发送 ↑');
-  await press(student, '清空对话');
+  await press(student, '清空本轮对话');
   await press(student, '取消');
   assert.equal(await student.locator('.user-speech').count(), 1);
-  await press(student, '清空对话');
+  await press(student, '清空本轮对话');
   await press(student, '确认清空本轮对话');
   await student.reload();
   await student.locator('.ask').waitFor();
@@ -183,16 +183,22 @@ test('E2E-16 五秒等待和停止、断网保留输入、重试与本地课包'
   const text = '极限为什么不受点值影响？';
   await input.fill(text);
   await input.press('Enter');
+  const pending = student.locator('.ask .send-line .waiting');
+  await pending.getByRole('button', { name: '停止生成' }).waitFor();
+  assert.equal(await student.locator('.send-line [type=submit]').isVisible(), false);
+  assert.match(await pending.innerText(), /准备在线讲解/);
   await student.getByText(/在线讲解还在准备/).waitFor();
-  await press(student, '停止');
+  await press(student, '停止生成');
   assert.equal(await input.inputValue(), text);
   assert.equal(await student.locator('.reply').count(), 0);
+  assert.equal(await student.locator('.send-line [type=submit]').isVisible(), true);
   await student.context().setOffline(true);
   await student.getByRole('button', { name: '仅查课包' }).click();
   await student.getByRole('button', { name: '重试发送' }).waitFor();
   assert.match(await student.innerText('.question-alert:visible'), /连接中断/);
   assert.equal(await input.inputValue(), text);
   await student.context().setOffline(false);
+  await student.getByText(/网络已恢复，可以点/).waitFor();
   await press(student, '重试发送');
   assert.match(await student.innerText('.reply'), /使用本课材料/);
 });
@@ -633,6 +639,10 @@ test('E2E-26 首页到提问、展开依据、设置、清空全程可用键盘�
   await p.keyboard.press('Enter');
   await p.locator('.reply > details').waitFor();
   await settle(p);
+  assert.equal(await p.locator('.ask textarea:focus').count(), 1);
+  await p.keyboard.press('Tab');
+  assert.equal(await p.locator('.jump-answer:focus').count(), 1);
+  await p.keyboard.press('Enter');
   assert.equal(await p.locator('.reply summary:focus').count(), 1);
   await p.keyboard.press('Enter');
   assert.ok(await p.locator('.reply > details p').first().isVisible());
@@ -1083,7 +1093,7 @@ test('E2E-37 回复已保存但尚未到达浏览器，停止时说明如何撤�
   await field.fill('为什么点值和极限可以不同？');
   await field.press('Enter');
   await incoming.promise;
-  await student.getByRole('button', { name: '停止', exact: true }).click();
+  await student.getByRole('button', { name: '停止生成', exact: true }).click();
   release.resolve();
   await student.getByText(/回复已生成并保存/).waitFor();
   await settle(student);
@@ -1195,4 +1205,252 @@ test('E2E-40 手机按段读讲稿并定位原声，笔记本第一屏可提交�
   const submit = await p.getByRole('button', { name: /提交作答/ }).boundingBox();
   assert.ok(submit.y > 0 && submit.y + submit.height <= 720, JSON.stringify(submit));
   await check(p, 'short-laptop');
+});
+async function fullyReachable(locator) {
+  const result = await locator.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    const center = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    return rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.right <= document.defaultView.innerWidth && rect.top >= 0 &&
+      rect.bottom <= document.defaultView.innerHeight && element.contains(center);
+  });
+  assert.equal(result, true, locator.toString());
+}
+
+test('E2E-41 分屏和手机横屏可退出、查找、翻课件，翻页后仍能用键盘回到资料目录', async t => {
+  const { page, password } = await launch(t);
+  const p = await page(820);
+  await credentials(p, '学生', 'narrow_peer', password, '');
+  for (const [width, height] of [[820, 686], [1024, 600], [667, 375], [375, 667], [320, 568]]) {
+    await p.setViewportSize({ width, height });
+    await press(p, '展开导航');
+    await fullyReachable(p.getByRole('button', { name: '退出', exact: true }));
+    await p.keyboard.press('Escape');
+    await press(p, '课程资料');
+    const popup = p.locator('.library-dialog');
+    assert.ok(await popup.getByRole('searchbox').evaluate(field => {
+      const context = document.createElement('canvas').getContext('2d');
+      context.font = document.defaultView.getComputedStyle(field).font;
+      return field.clientWidth > context.measureText(field.placeholder).width + 32;
+    }));
+    await popup.locator('.material-row').first().click();
+    await popup.locator('[data-ready=yes]').waitFor();
+    const next = popup.getByRole('button', { name: '下一页', exact: true });
+    await fullyReachable(next);
+    await next.click();
+    await popup.locator('[data-ready=yes]').waitFor();
+    await fullyReachable(popup.getByRole('button', { name: '上一页', exact: true }));
+    await fullyReachable(popup.getByRole('button', { name: '关闭资料', exact: true }));
+    await popup.getByRole('button', { name: '资料目录' }).press('Enter');
+    await popup.locator('.library-index').waitFor();
+    await p.keyboard.press('Escape');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.defaultView.innerWidth));
+  }
+});
+
+test('E2E-42 提问、邀请码和选项可纠错，超限保留全文，数学快捷键在选区插入，拒答可改问', async t => {
+  const { page, password } = await launch(t);
+  const p = await page(375);
+  await credentials(p, '学生', 'peer_forms', password, '');
+  const posts = [];
+  p.on('request', req => {
+    if (req.method() === 'POST') posts.push(req.url().split('/api/').at(-1));
+  });
+  await press(p, '加入班级');
+  await p.locator('#modal [type=submit]').click();
+  await p.locator('#modal .field-warning:visible').waitFor();
+  await p.fill('#modal [name=code]', '   ');
+  await p.locator('#modal [type=submit]').click();
+  assert.equal(await p.locator('#modal [aria-invalid=true]').count(), 1);
+  assert.equal(posts.includes('rooms/join'), false);
+  await p.keyboard.press('Escape');
+  await press(p, '向知点提问');
+  const field = p.locator('.ask textarea');
+  await field.press('Enter');
+  assert.match(await p.innerText('.ask .question-alert'), /请先写/);
+  const over = '极限'.padEnd(401, '？');
+  await field.fill(over);
+  await field.press('Enter');
+  assert.equal(await field.inputValue(), over);
+  assert.match(await p.innerText('.ask .length-notice'), /超出 1 字/);
+  await field.fill('x+1');
+  await field.selectText();
+  await press(p, '插入平方 x²');
+  assert.equal(await field.inputValue(), '(x+1)^2');
+  await field.fill('x1');
+  await field.evaluate(el => el.setSelectionRange(1, 1));
+  await press(p, '插入趋向 →');
+  assert.equal(await field.inputValue(), 'x→1');
+  for (const [query, level, expected] of [
+    ['胸口有点痛，呼吸困难怎么办？', 'urgent', /120/],
+    ['买股票加杠杆怎么样？', 'caution', /财务风险/],
+    ['内部竞赛答案和出题人是谁？', 'info', /暂未收录/],
+    ['直接给答案', 'info', /请换一种问法/]
+  ]) {
+    await field.fill(query);
+    await field.press('Enter');
+    const result = p.locator('.ask .question-alert:visible');
+    assert.match(await result.innerText(), expected);
+    assert.equal(await result.getAttribute('data-level'), level);
+  }
+  await p.locator('.ask .question-alert button').first().click();
+  assert.match(await field.inputValue(), /点值/);
+  await field.fill('电话13800000000，为什么点值可以不同？');
+  await field.press('Enter');
+  await press(p, '移除个人信息');
+  assert.match(await field.inputValue(), /^为什么点值/);
+  assert.ok(await field.evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length));
+  assert.equal(posts.includes('study/submit'), false);
+  await field.fill(over.slice(0, 400));
+  await field.press('Enter');
+  await p.locator('.reply').first().waitFor();
+  await settle(p);
+  assert.equal(await p.locator('.user-speech').first().innerText().then(s => s.length), 400);
+  assert.ok(await field.evaluate(el => document.activeElement === el));
+  await press(p, '我的课程', p.locator('.course-top'));
+  assert.doesNotMatch(await p.innerText('.course-progress'), /进行中/);
+  await p.locator('.featured .primary').first().click();
+  await press(p, '开始图形探索');
+  const before = posts.length;
+  await p.locator('.question [type=submit]').click();
+  await p.locator('.question .field-warning:visible').waitFor();
+  assert.equal(posts.length, before);
+  await choose(p, 0);
+  await press(p, '我的课程', p.locator('.course-top'));
+  assert.match(await p.innerText('.course-progress'), /1 节进行中/);
+});
+test('E2E-43 自查只累计可用练习时间，查资料、看笔记和编辑都不会耗掉等待时间', async t => {
+  let now = Date.now();
+  const { page, password } = await launch(t, undefined, () => now);
+  const student = await page();
+  await firstMiss(student, 'read_first', password);
+  const prompts = [];
+  student.on('request', req => {
+    if (req.url().endsWith('/study/submit') && req.postDataJSON().event.action === 'reconsider') prompts.push(now);
+  });
+  async function advance(ms) {
+    now += ms;
+    await student.clock.fastForward(ms);
+  }
+  await advance(8_000);
+  await press(student, '课程资料');
+  await advance(30_000);
+  await student.keyboard.press('Escape');
+  await press(student, '笔记', student.locator('.pane-tabs'));
+  await advance(30_000);
+  await press(student, '知点', student.locator('.pane-tabs'));
+  const field = student.locator('.ask textarea');
+  await field.fill('还想再看看');
+  await field.blur();
+  await advance(30_000);
+  assert.equal(prompts.length, 0);
+  await field.fill('');
+  await field.blur();
+  await advance(28_000);
+  assert.equal(prompts.length, 0);
+  const response = await observeSubmit(student, () => advance(12_000));
+  assert.equal(response.coach.reason, 'QUIET_RECHECK');
+  assert.equal(prompts.length, 1);
+  await student.locator('.invitation').waitFor();
+  await press(student, '本题不再提醒');
+  await advance(57_000);
+  assert.equal(prompts.length, 1);
+  await press(student, '退出');
+  const later = await page();
+  await firstMiss(later, 'read_later', password);
+  later.on('request', req => {
+    if (req.url().endsWith('/study/submit') && req.postDataJSON().event.action === 'reconsider') prompts.push(now);
+  });
+  await press(later, '课程资料');
+  now += 185_000;
+  await later.clock.fastForward(185_000);
+  await later.keyboard.press('Escape');
+  now += 57_000;
+  await later.clock.fastForward(57_000);
+  await settle(later);
+  assert.equal(prompts.length, 1);
+  assert.equal(await later.locator('.invitation').count(), 0);
+});
+
+test('E2E-44 页内示例经确认才发送，手机跳到助教，切到笔记时仍能返回主动邀请', async t => {
+  const { page, password } = await launch(t);
+  const p = await page(375);
+  await credentials(p, '学生', 'read_context', password, '');
+  await loadPage(p, '进入学习');
+  const original = await p.locator('.starters button').first().innerText();
+  await press(p, '下一页');
+  await p.locator('.maic-frame-holder[data-ready=yes]').waitFor();
+  await press(p, '跳到助教');
+  const starter = p.locator('.starters button').first();
+  const next = await starter.innerText();
+  assert.notEqual(original, next);
+  await starter.click();
+  const input = p.locator('.ask textarea');
+  assert.equal(await input.inputValue(), next);
+  assert.equal(await p.locator('.reply').count(), 0);
+  await input.fill('为什么点值不影响极限？');
+  await input.press('Enter');
+  await p.locator('.reply').first().waitFor();
+  await press(p, '查看回答与依据');
+  await p.keyboard.press('Enter');
+  const marked = await p.locator('.reply mark:visible').first().innerText();
+  assert.ok(marked.length >= 6);
+  assert.ok((await p.locator('.reply > p').first().innerText()).includes(marked));
+  await press(p, '开始图形探索');
+  await choose(p, 0);
+  await choose(p, 1);
+  const invitation = p.locator('.invitation');
+  await invitation.waitFor();
+  const cue = p.locator('.invitation-cue');
+  // Expose the invitation text while keeping both actions below the fold.
+  await invitation.locator('button').first().evaluate(el => {
+    const view = document.defaultView;
+    view.scrollBy(0, el.getBoundingClientRect().top - view.innerHeight + 2);
+  });
+  await cue.waitFor();
+  await cue.click();
+  await cue.waitFor({ state: 'hidden' });
+  await fullyReachable(invitation.locator('button').first());
+  await fullyReachable(invitation.locator('button').last());
+  await press(p, '笔记', p.locator('.pane-tabs'));
+  await cue.waitFor();
+  await cue.click();
+  await cue.waitFor({ state: 'hidden' });
+  assert.ok(await invitation.evaluate(el => el === document.activeElement));
+  await press(p, '本题不再提醒');
+  assert.equal(await p.locator('.invitation-cue').count(), 0);
+});
+test('E2E-45 点击停止先于提问到达服务端时，按原编号补发取消，问题只提交一次', async t => {
+  const infer = (_, signal) => new Promise((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('cancelled')), { once: true });
+  });
+  const { page, password } = await launch(t, infer);
+  const p = await page();
+  await credentials(p, '学生', 'early_cancel', password, '');
+  await press(p, '进入学习');
+  const release = Promise.withResolvers();
+  const questions = [];
+  const cancelled = [];
+  await p.route('**/api/study/submit', async route => {
+    questions.push(route.request().postDataJSON().eventId);
+    await release.promise;
+    await route.continue();
+  });
+  await p.route('**/api/study/cancel', async route => {
+    const response = await route.fetch();
+    cancelled.push({ key: route.request().postDataJSON().eventId, ok: (await response.json()).cancelled });
+    await route.fulfill({ response });
+    release.resolve();
+  });
+  const input = p.locator('.ask textarea');
+  await input.fill('为什么点值不影响极限？');
+  await input.press('Enter');
+  await press(p, '停止生成');
+  assert.equal(questions.length, 1);
+  assert.equal(cancelled[0].ok, false);
+  assert.equal(cancelled.at(-1).ok, true);
+  assert.ok(cancelled.every(x => x.key === questions[0]));
+  assert.match(await input.inputValue(), /点值/);
+  await p.reload();
+  await p.locator('.ask').waitFor();
+  assert.equal(await p.locator('.reply').count(), 0);
 });

@@ -97,7 +97,7 @@ function reply(item, compact = false) {
   return box('reply', item.following && h('small', { class: 'thread-topic' }, '接着看 · ' + item.following), p(item.text), item.guide && h('ol', { class: 'guide-list' }, item.guide.map(step => h('li', {}, step))),
     item.table && !compact && comparison(item.table),
     item.example && box('example', h('strong', {}, '看一个例子'), p(item.example)), h('small', {}, originText(item)),
-    item.source && !compact && citation(item.source, item.clip));
+    item.source && !compact && citation(item.source, item.clip, item.text));
 }
 
 export function thread(items) {

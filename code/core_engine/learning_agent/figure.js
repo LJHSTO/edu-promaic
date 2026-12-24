@@ -14,7 +14,7 @@ const missing = {
 
 function atPoint(question, point) {
   const match = question.match(/(?:f\(|x(?:=|等于|取))([+-]?\d+(?:\.\d+)?)/i);
-  if (!match || /极限|连续|趋|靠近|附近|两侧|移动|间断|变成|改为/u.test(question)) return;
+  if (!match || /极限|lim|→|连续|趋|靠近|附近|两侧|移动|间断|变成|改为/u.test(question)) return;
   const x = Number(match[1]);
   if (x === 1) return 'f(1) 现在是 ' + point + '，读图上橙色实心点的高度。x + 1 只用于 x ≠ 1 的位置。';
   if (x < 0 || x > 2) return;
@@ -73,18 +73,18 @@ function respond(question, point, places) {
 function trend(question, value, places, prefix) {
   if (comparesReadings(question) && !/连续|移动|极限不同|极限不等/u.test(question)) return compareReadings(places);
   if (/靠近|读数|表格|数表|左边|右边|左右|两边|两侧|单侧|左极限|右极限|间隔|小数/.test(question)) return nearbyText(places);
-  if (/极限|趋向|趋近|limit|移动|变化|改变|会变|不变|改一|改成/.test(question)) return prefix + limit(value);
+  if (/极限|趋向|趋近|lim|x→1|移动|变化|改变|会变|不变|改一|改成/.test(question)) return prefix + limit(value);
   if (/实心|空心|橙点|橙色|蓝色|蓝线|点值|函数值|小圆|圆点|这张图|取值|f\(1\)/.test(question)) {
     return prefix + pointText(value);
   }
 }
 
 function unsupported(question) {
-  if (/导数|积分|定理|证明|天气|股票|新闻|正弦|sin|cos|级数|矩阵|x[2²^]|f\(x\)=|方程|洛必达|历史|来源|页码|无穷|复合函数|数列/u.test(question)) return true;
+  if (/导数|积分|∫|定理|证明|天气|股票|新闻|正弦|sin|cos|级数|矩阵|x[2²^]|f\(x\)=|方程|洛必达|历史|来源|页码|无穷|复合函数|数列/u.test(question)) return true;
   const approach = question.match(/x(?:→|趋向|趋近于?|趋于|接近|靠近|到)([+-]?\d+(?:\.\d+)?)/);
   if (approach && Number(approach[1]) !== 1) return true;
   const position = question.match(/x(?:=|等于|取)([+-]?\d+(?:\.\d+)?)/);
-  if (position && Number(position[1]) !== 1 && /连续|极限|间断/.test(question)) return true;
+  if (position && Number(position[1]) !== 1 && /连续|极限|lim|间断/.test(question)) return true;
   const move = question.match(/(?:f\(1\)=|移到|调到|改成|改为|变成|移至|设为)([+-]?\d+(?:\.\d+)?)/);
   return move && !/^[1-5]$/.test(move[1]);
 }
@@ -92,7 +92,7 @@ function unsupported(question) {
 export function figureAnswer(raw, point, places) {
   const result = reviewInput(raw, 'values', false, true);
   if (result.block === 'restricted' && /天气|菜谱|电影|足球|编程|烹饪|彩票|翻译/.test(raw)) return missing;
-  if (result.block) return { block: result.block, text: result.message };
+  if (result.block) return { block: result.block, text: result.message, label: result.label, level: result.level };
   const question = result.compact.toLowerCase();
   if (unsupported(question)) return missing;
   const body = whyPoint(question, point, places) ?? atPoint(question, point) ?? respond(question, point, places);

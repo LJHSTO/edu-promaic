@@ -15,7 +15,7 @@ import { openConfigured } from './postgres.js';
 const ui = new URL('../../frontend/', import.meta.url);
 const scripts = ['app', 'ui', 'auth', 'security', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation',
   'symbols', 'workspace', 'player', 'preferences', 'editor', 'record', 'replay', 'guidance', 'return', 'teacher-return', 'library', 'drafts', 'discussion', 'planning', 'operations', 'agent-stream', 'spans', 'watch', 'agent-flow',
-  'trace-reader', 'trace-samples', 'trace-view', 'figure-question'];
+  'trace-reader', 'trace-samples', 'trace-view', 'figure-question', 'math-entry', 'page-questions'];
 const assets = new Map([
   ['/', 'platform/index.html'], ['/trace.html', 'platform/trace.html'], ['/trace.css', 'platform/trace.css'],
   ['/app.css', 'platform/app.css'], ['/studio.css', 'platform/studio.css'], ['/agent.css', 'platform/agent.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],

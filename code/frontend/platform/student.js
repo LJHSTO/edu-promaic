@@ -3,20 +3,22 @@ import { revisionPlan, nextCheck } from './return.js';
 import { glyph } from './symbols.js';
 import { chapterMark, graph } from './graph.js';
 import { preferences } from './preferences.js';
-import { api, box, button, by, date, form, h, input, label, number, p, showDialog, stages, submit, tag, title } from './ui.js';
+import { api, box, button, by, date, emptyStudy, form, h, input, label, number, requireEntry, p, showDialog, stages, submit, tag, title } from './ui.js';
 
 function join(app) {
-  showDialog('加入班级', form(async data => {
+  const panel = form(async data => {
     const result = await api('/rooms/join', data);
     by('modal').close();
     await app.home({ room: result.room });
   }, label('班级邀请码', input('code', { placeholder: '输入老师发来的邀请码', maxlength: 64, autocomplete: 'off' }),
-    '加入后，任课老师可以看到你在这个班的作答和提示记录。自主学习记录仍然归你自己。'), submit('加入班级')));
+    '加入后，任课老师可以看到你在这个班的作答和提示记录。自主学习记录仍然归你自己。'), submit('加入班级'));
+  showDialog('加入班级', requireEntry(panel, 'code', '请先填写老师发给你的班级邀请码。'));
 }
 
 export function statusText(run) {
   if (!run) return '未开始';
   if (['answer', 'why'].includes(run.check?.stage)) return '回访中';
+  if (!run.result && !run.attempted) return run.questions ? '已提问 · 未作答' : '未作答';
   if (!run.result) return stages[run.phase];
   return run.result.firstPass ? '独立题通过' : '待巩固';
 }
@@ -202,7 +204,7 @@ function removeData(app) {
 function progressFor(app) {
   const { plan, catalog } = app.state;
   const ready = plan.reviews.filter(row => row.suggest || row.ongoing).length;
-  const active = plan.items.filter(row => row.active && row.run && !row.run.result).length;
+  const active = plan.items.filter(row => row.active && row.run?.attempted && !row.run.result).length;
   return box('course-progress', h('span', {}, '已学 ', h('b', {}, plan.completed), ' / ' + catalog.length + ' 节'),
     h('progress', { max: catalog.length, value: plan.completed, 'aria-label': '课节完成进度' }),
     active > 0 && h('span', {}, active + ' 节进行中'),
@@ -226,8 +228,7 @@ async function notebook(app) {
     box('section-heading', title(lessonTitle(app, note.lesson)), h('small', {}, date(note.updated))),
     p(note.text), button(['回到课程', glyph('arrow')], () => app.open(note.id), 'plain')));
   return box('page records', title('我的笔记', 1), p('仅你可见。独立检查期间会暂时收起这一轮笔记。', 'muted'),
-    cards.length ? cards : box('card', p('还没有笔记。学习时可以在“笔记”页签记下你的想法。'),
-      button('打开我的课程', () => app.home(), 'plain')));
+    cards.length ? cards : emptyStudy(app, '还没有笔记', '学习时可以在“笔记”页签记下你的想法。'));
 }
 
 export function studentView(app) {

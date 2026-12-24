@@ -6,9 +6,11 @@
 
 ## 12 月 24 日交叉测试
 
-[33 项复验](tests/公网黑盒交叉测试-20261224.md) · [观察员计时页](tests/首次使用计时.html) · [安全整改与等保对照](docs/software/等保三级软件整改与复验.md) · [发布与回归数据](docs/software/media/engineering/20261224/verification.json)
+[TanTeam 反馈与 29 张复验截图](tests/TanTeam互测整改.md) · [先前组内预检](tests/公网黑盒交叉测试-20261224.md) · [观察员计时页](tests/首次使用计时.html) · [安全整改与等保对照](docs/software/等保三级软件整改与复验.md) · [发布与回归数据](docs/software/media/engineering/20261224/verification.json)
 
-本组在公网用独立测试账号模拟跨组验收。33 项中，首测 16 项通过，复测 32 项通过。I2 留给第一次使用的同学无提示计时。填写正式互评时请使用空表，先完成独立体验。
+[TanTeam 的原始互测表](https://github.com/Cloudlove93/SkillStudio/blob/f5e205c1166505d9f2243725545657d3eaa833ff/tests/Edu-ProMAIC_agent_demo_user_test/%E7%94%A8%E6%88%B7%E6%B5%8B%E8%AF%95%E8%A1%A8-%E5%AD%A6%E7%94%9F%E7%89%88.md)记录了 21 项通过、12 项部分通过，推荐分 8/10。[本次发布](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20)修复分屏下的退出和翻页、输入截断、发送后焦点丢失等问题。学生只提问时保留记录，第一次提交预测后才计入进行中。
+
+验证主动性时，试着只改变前一次预测。两条选择都指向同一误解时，知点会先展示证据并询问。只有一条误选时，知点留出自查时间。此时查阅资料或写笔记，等待计时会暂停。
 
 | 目的 | 从这里开始 |
 |---|---|
@@ -104,7 +106,7 @@ npm start
 
 ## 工程验证
 
-[12 月 24 日运行版本](https://github.com/LJHSTO/edu-promaic/actions/runs/51471587532)通过 213 项单元和接口测试、73 项专项评测、40 项浏览器测试、9 项 PostgreSQL 专项测试。教师后台观察、停顿复核、可选二次验证、跨设备续答与发布前校验均有独立用例。新版提供 40 条 API 路径。登录保护可在“账号设置 → 账号与安全”下开启，账号恢复码和二次验证备用码请分开保管。
+[12 月 24 日互测修订版](https://github.com/LJHSTO/edu-promaic/actions/runs/51500934600)通过 220 项单元和接口测试、73 项专项评测、45 项浏览器测试、9 项 PostgreSQL 专项测试。教师后台观察、停顿复核、可选二次验证、跨设备续答与发布前校验均有独立用例。新版提供 40 条 API 路径。登录保护可在“账号设置 → 账号与安全”下开启，账号恢复码和二次验证备用码请分开保管。
 
 12 月 23 日通过 198 项单元与集成测试、73 项专项评测、36 项浏览器测试、8 项 PostgreSQL 专项测试。30 个已登录合成账号持续 10 分钟操作 9 节课，[3,600 次请求](docs/software/media/engineering/pg-classroom-17aaf95.json)全部成功，P95 为 53.288 ms。该项使用本机 HTTP，关闭模型。[公网合成班](docs/software/media/engineering/pg-model-17aaf95.json)另测到教师退出后一次三轮工具调用，2,019.43 ms 生成待审提案。
 
