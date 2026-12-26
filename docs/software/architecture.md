@@ -4,7 +4,9 @@
 
 [交互架构](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [节点时间轴](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept) · [公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [运行记录样本](media/engineering/runtime-85db29d.json) · [接口说明](接口说明.md) · [OpenAPI 3.1](openapi.json) · [测试报告](code_quality.md)
 
-[12 月 26 日公网实例](media/engineering/20261226/public-runtime.json)可以在运行分析页本地加载。一次学生邀请没有调用模型。学生接受后，模型选择 `check_point`。另一名学生在教师退出后触发了备课，服务端依次执行 `search_openmaic`、`preview_conditions` 和 `propose_lesson`。[教师复算](media/engineering/20261226/compare.png) · [本机重复操作](../slides/README.md)
+[周四一班的公开回放](../../tests/lesson/README.md)区分三个动作。学生受邀核对时，课堂根据预测和作答判断时机。教师提前授权的观察达到人数条件后，后台请求模型准备提案。教师布置的两步回访交齐后，课堂程序按选择生成匿名辨析题。最后一步不调用模型，也不需要发布新课件。
+
+[学生接受后的工具与参数](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept) · [教师离线后两轮备课](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#automatic) · [另一班三轮备课](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#prepared) · [移除预测的判断](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#evidence) · [本机操作](../slides/README.md)
 
 ## 一次课堂事件如何走完两条路径
 
@@ -85,9 +87,11 @@ flowchart TB
 | 事件 | 这次执行的决定 | 记录耗时 | 模型请求 |
 |---|---|---:|---:|
 | 图形预测选 5，算式练习选 4 | 两次选择指向点值，先询问 | 7.96 ms | 0 |
-| 学生接受 | 检索课包，选择 `check_point` 和观察提示，生成移点活动 | 2,066.18 ms | 1 |
+| 学生接受 | 只开放 `check_point`，模型选材料和提示，课堂执行移点 | 2,066.18 ms | 1 |
 | 小检查仍选跟着移动 | 换成两行数表 | 5.51 ms | 0 |
 | 指出只有中间一列变化 | 收起引导，回到原题 | 4.73 ms | 0 |
+
+这里“接受”针对已经识别的点值疑问。[课堂学习图](../../code/core_engine/tutor/coach.js)将本次可用活动限制为当前重点。[活动参数](../../code/core_engine/tutor/activity-call.js)要求引用来自候选集，观察方式为定位、对比或先预测。实际返回 `source=values-v1/0` 与 `cue=predict`。学生从三个候选片段中得到第一段的提示。新的追问或换个例子有各自适用的工具范围。
 
 这四步的计时是服务端的单次样本。学生可以暂缓、纠正判断或暂停本题。教师在“智能体运行”里切换同一次帮助的步骤，还可以对照三种介入时机。对照复用原观察值，调用同一个决策函数，保留原有授权和冷却条件。
 
@@ -127,11 +131,21 @@ sequenceDiagram
 | `preview_conditions` | 用教学控件的计算规则返回前后两行读数，标出变化项或不变量 | 根据真实结果决定如何提问。“动手比较”要求先执行这一步 |
 | `propose_lesson` | 只允许引用已返回的片段。校验起始页、问题格式、观察主题和活动开关 | 合格后进入待审核。问题偏题或格式不合要求时，在剩余轮次内重提 |
 
-两次公网联调走了不同的路径。一次自动观察选中第 7 段原声，直接提交开场问题。教师手动选择“动手比较”时多做了一次计算，起始页换成拖动实验。教师可听原声、检查表格、放弃建议或写入草稿。
+两次自动观察都以澄清概念为目标。第一轮的检索必须指向触发观察的疑点。第二轮可以在预演条件和直接提案中选择。12 月 20 日[检索后提交](../../tests/lesson/trace-automatic.png)，12 月 26 日另一个班[先算条件再提交](../../tests/lesson/trace-prepared.png)。手动选择动手比较时，预演属于教师指定的约束。
+
+本次自动观察中的开场问题引用第 7 段原声。另一次手动“动手比较”的起始页换成了拖动实验。教师可听原声、检查表格、放弃建议或写入草稿。
 
 ![自动备课的两轮工具调用](media/engineering/live-plan-graph.png)
 
 [两轮备课界面](media/engineering/live-plan.png) · [三轮备课对照](media/engineering/campus-loop.png) · [手动建议与引用](media/engineering/campus-proposal.png)
+
+## 回访反馈和匿名投屏
+
+学生提交数值时先写入这一项，第二次提交理由时才判分。检查后续题目时，程序只看每人最近一轮的完整结果。按理由需核对、数值需核对、两项需核对的顺序处理人数并列。组内再依次按疑点、题型条件与具体选项聚合。最近一轮尚未交齐的学生暂不进入选题。
+
+[题库](../../code/core_engine/tutor/return-check.js)的第 1 版记录保留题干和打乱后的选项。按课节和重点建立原例索引，查回所选项对应的含义。变式使用另一组数字，左右极限课保留两侧是否相等。无法还原的旧题使用本课默认变式。没有完整回访不出题，全对时换新情形练举反例。
+
+[选题服务](../../code/core_engine/tutor/discussion.js)分开返回教师依据与投屏内容。班级人数、并列提示留在教师概览，展示页只用新题、备选解释、解析和追问。结论、理由与独立题首答分开保存。[同题换理由](../../tests/lesson/contrast.json) · [两窗口彩排](../../scripts/rehearse.js)
 
 ## 记忆、权限和恢复
 
@@ -145,11 +159,11 @@ sequenceDiagram
 
 ## 教师如何独立核对一次调用
 
-从首屏“智能体工作原理”进入[运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#invite)。页面自带的七条样本取自两个测试班。[样本构建脚本](../../scripts/trace-samples.js)只读取仓库里的去标识联调文件。公开页面不会向教师端请求班级记录。
+从首屏“智能体工作原理”进入[运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#invite)。页面自带的十条样本取自三个测试班，前七条为 12 月 20 日的公开示例，后三条为 12 月 26 日的等待、询问及自动备课。[样本构建脚本](../../scripts/trace-samples.js)只读取仓库里的去标识联调文件。公开页面不会向教师端请求班级记录。
 
 教师在“智能体运行”导出本班数据后，点“分析导出文件”即可在本机打开。每份文件限 1 MB，最多 100 条记录。[解析器](../../code/frontend/platform/trace-reader.js)只保留节点、时机、调用和来源等必要字段，按照节点开始时间和时长绘制[时间轴](../../code/frontend/platform/trace-view.js)，按实际发起的推理请求求和。缺失的用量标为未报告或部分。关闭文件、离开页面或刷新都会清除已解析内容。
 
-分析页以 `connect-src 'none'` 禁止脚本连接数据服务。教师端导出仍然要核对任课权限。对统计值有疑问时，可先用[公开记录](media/engineering/runtime-85db29d.json)比对。原始九条记录重算后，P95 为 2,447.62 ms，五次推理共 4,652 tokens。七条精选记录还包含另一班的手动备课，统计范围不同。
+分析页以 `connect-src 'none'` 禁止脚本连接数据服务。教师端导出仍然要核对任课权限。对统计值有疑问时，可先用[公开记录](media/engineering/runtime-85db29d.json)比对。原始九条记录重算后，P95 为 2,447.62 ms，五次推理共 4,652 tokens。另用[12 月 26 日文件](media/engineering/20261226/public-runtime.json)可重算为七条、3,897 tokens。只在原记录保存了单条线索对照时显示相应选项。
 
 ## 选型与适用范围
 

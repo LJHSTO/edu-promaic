@@ -1,0 +1,282 @@
+{
+  "session": "2026-12-20",
+  "readOn": "2026-12-27",
+  "timezone": "Asia/Shanghai",
+  "release": "9068bf177bfd3310367b12aa1741b9137971557f",
+  "title": "函数值与极限",
+  "type": "公网隔离联调班的合成账号。按教师侧授权界面读回同一名学生的首轮和回访。省略账号、设备、时间戳、自由输入和内部标识。",
+  "revision": 0,
+  "classSummary": {
+    "enrolled": 3,
+    "attempted": 2,
+    "completed": 1,
+    "returns": {
+      "both": 0,
+      "reason": 1,
+      "calculation": 0,
+      "retry": 0
+    }
+  },
+  "events": [
+    {
+      "order": 1,
+      "action": "explore",
+      "phase": "predict"
+    },
+    {
+      "order": 2,
+      "action": "predict",
+      "phase": "predict",
+      "text": "预测一下。只把 f(1) 从 4 移到 5，x 趋近 1 时的极限会怎样？",
+      "selected": "跟着变成 5",
+      "correct": false
+    },
+    {
+      "order": 3,
+      "action": "answer",
+      "phase": "practice",
+      "text": "当 x 趋近 1 时，f(x) 的极限是多少？",
+      "selected": "4",
+      "correct": false,
+      "status": "invite",
+      "reason": "CROSS_TASK_MATCH"
+    },
+    {
+      "order": 4,
+      "action": "accept",
+      "phase": "practice",
+      "status": "deliver",
+      "reason": "REQUESTED_HELP"
+    },
+    {
+      "order": 5,
+      "action": "probe",
+      "phase": "practice",
+      "selected": "会跟着移动",
+      "correct": false,
+      "status": "switch"
+    },
+    {
+      "order": 6,
+      "action": "probe",
+      "phase": "practice",
+      "selected": "只有 x = 1 这一列",
+      "correct": true,
+      "status": "withdraw"
+    },
+    {
+      "order": 7,
+      "action": "ask",
+      "phase": "practice",
+      "status": "deliver",
+      "reason": "REQUESTED_HELP"
+    },
+    {
+      "order": 8,
+      "action": "ask",
+      "phase": "practice",
+      "status": "deliver",
+      "reason": "REQUESTED_HELP"
+    },
+    {
+      "order": 9,
+      "action": "answer",
+      "phase": "practice",
+      "text": "当 x 趋近 1 时，f(x) 的极限是多少？",
+      "selected": "2",
+      "correct": true
+    },
+    {
+      "order": 10,
+      "action": "answer",
+      "phase": "practice",
+      "text": "现在把 f(1) 移到 5，其他位置保持不变。极限是多少？",
+      "selected": "2",
+      "correct": true
+    },
+    {
+      "order": 11,
+      "action": "answer",
+      "phase": "verification",
+      "text": "当 x ≠ 1 时，g(x) = 2x + 1，另给 g(1) = 5。当 x 趋近 1 时，g(x) 的极限是多少？",
+      "selected": "3",
+      "correct": true,
+      "status": "wait",
+      "reason": "PROTECTED_ASSESSMENT"
+    }
+  ],
+  "followUp": {
+    "teacherAssigned": true,
+    "report": {
+      "text": "在 t ≠ 3 时，p(t) = 2t + 3。另给 p(3) = 12。当 t 趋近 3 时，p(t) 的极限是多少？",
+      "answer": {
+        "selected": "9",
+        "expected": "9"
+      },
+      "reason": {
+        "selected": "单独规定的值决定附近的趋势。",
+        "expected": "点外的直线决定两侧趋近的高度。"
+      },
+      "explanation": "在 3 左右都用 2t + 3，两侧都趋向 9。单点值 12 不参与这一步。"
+    },
+    "result": {
+      "correct": true,
+      "justified": false,
+      "judgement": "reason",
+      "focus": "point"
+    }
+  },
+  "discussion": {
+    "basis": "已交 1 人中，有 1 人“结论对，理由还需核对”。建议用新题检验“单独规定的值决定附近的趋势。”",
+    "board": {
+      "lesson": "函数值与极限",
+      "title": "你支持哪一种解释？",
+      "instruction": "先选能解释现象的理由，再用题目中的数据验证。",
+      "exercise": {
+        "text": "在 t ≠ 12 时，p(t) = 2t + 4。另给 p(12) = 31。当 t 趋近 12 时，p(t) 的极限是多少？",
+        "options": [
+          "单独规定的值决定附近的趋势。",
+          "点外的直线决定两侧趋近的高度。"
+        ],
+        "key": 1,
+        "answer": "28",
+        "explanation": "在 12 左右都用 2t + 4，两侧都趋向 28。单点值 31 不参与这一步。"
+      },
+      "extension": "让一位学生只报实心点高度，另一位学生只报曲线两侧的趋势。改变一个点，再听他们各自的判断。"
+    }
+  },
+  "lessonPlan": {
+    "status": "pending",
+    "stale": false,
+    "focus": "point",
+    "opener": "只移动实心点，两侧靠近的高度会改变吗？",
+    "source": "GH-02-K02/slide/7",
+    "fromWatch": true,
+    "watchCount": 1,
+    "requests": 2,
+    "model": "deepseek-flash"
+  },
+  "observations": [
+    {
+      "status": "pending",
+      "origin": "teacher",
+      "route": "online",
+      "ms": 2447.62,
+      "modelRequests": 2,
+      "source": "GH-02-K02/slide/7",
+      "steps": [
+        "read_class",
+        "choose_tool",
+        "search_openmaic",
+        "choose_tool",
+        "propose_lesson"
+      ]
+    },
+    {
+      "status": "invite",
+      "origin": "observe",
+      "route": "local",
+      "reason": "CROSS_TASK_MATCH",
+      "ms": 3.95,
+      "modelRequests": 0,
+      "steps": [
+        "understand",
+        "observe"
+      ]
+    },
+    {
+      "status": "wait",
+      "origin": "protected",
+      "route": "protected",
+      "reason": "PROTECTED_ASSESSMENT",
+      "ms": 1.24,
+      "modelRequests": 0,
+      "steps": []
+    },
+    {
+      "status": "deliver",
+      "origin": "requested",
+      "route": "online",
+      "reason": "REQUESTED_HELP",
+      "ms": 1406.16,
+      "modelRequests": 1,
+      "source": "values-v1/0",
+      "steps": [
+        "understand",
+        "observe",
+        "retrieve",
+        "plan",
+        "execute"
+      ]
+    },
+    {
+      "status": "deliver",
+      "origin": "requested",
+      "route": "online",
+      "reason": "REQUESTED_HELP",
+      "ms": 1424.04,
+      "modelRequests": 1,
+      "source": "values-v1/1",
+      "steps": [
+        "understand",
+        "observe",
+        "retrieve",
+        "plan",
+        "execute"
+      ]
+    },
+    {
+      "status": "withdraw",
+      "origin": "feedback",
+      "route": "local",
+      "ms": 4.73,
+      "modelRequests": 0,
+      "steps": [
+        "understand",
+        "observe",
+        "probe"
+      ]
+    },
+    {
+      "status": "switch",
+      "origin": "feedback",
+      "route": "local",
+      "ms": 5.51,
+      "modelRequests": 0,
+      "steps": [
+        "understand",
+        "observe",
+        "probe"
+      ]
+    },
+    {
+      "status": "deliver",
+      "origin": "accepted",
+      "route": "online",
+      "fn": "check_point",
+      "reason": "REQUESTED_HELP",
+      "ms": 2066.18,
+      "modelRequests": 1,
+      "source": "values-v1/0",
+      "steps": [
+        "understand",
+        "observe",
+        "retrieve",
+        "plan",
+        "execute"
+      ]
+    },
+    {
+      "status": "invite",
+      "origin": "observe",
+      "route": "local",
+      "reason": "CROSS_TASK_MATCH",
+      "ms": 7.96,
+      "modelRequests": 0,
+      "steps": [
+        "understand",
+        "observe"
+      ]
+    }
+  ]
+}

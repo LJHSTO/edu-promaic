@@ -59,6 +59,13 @@ article {overflow:hidden}
 .piece {padding:23px 29px 22px;background:#192c53;color:white}
 .eyebrow {color:#d6dfff;font-size:.88rem;gap:8px}
 .eyebrow span {margin-left:auto;color:#bbf4e1}
+.counterpart {display:inline-block;color:#c6fcf1;font-size:.9rem;margin-top:9px;text-decoration:underline;text-underline-offset:3px}
+.counterpart:focus-visible {outline-color:white}
+.omissions {padding-bottom:15px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.omissions .muted {font-size:.9rem;margin-block:6px}
+.omissions details {padding:8px 0}
+.omissions summary {color:var(--blue);font-weight:580;cursor:pointer}
+.omissions details p {margin-top:5px;font-weight:580}
 .piece h2 {font-size:clamp(1.33rem,1.65vw,1.65rem);margin:14px 0 6px;letter-spacing:-.018em}
 .piece p {color:#e8eefe;font-size:.95rem;max-width:49em;line-height:1.77}
 .metrics,.totals {display:grid;margin-top:17px;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff30;padding-top:15px}

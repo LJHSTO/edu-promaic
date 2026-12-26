@@ -893,7 +893,7 @@ test('E2E-32 备课中可以停止；停用模型后使用课内建议，舍弃�
   assert.match(await teacher.locator('.proposal').innerText(), /已放弃/);
 });
 
-test('E2E-33 从课堂首页核对两种编排范式，切换七条记录，展开节点并在窄屏查看时机', async t => {
+test('E2E-33 从课堂首页核对两种编排范式，切换十条记录，展开节点并在窄屏查看时机', async t => {
   const { page } = await launch(t);
   const browser = await page();
   await browser.getByRole('link', { name: '智能体工作原理' }).click();
@@ -906,6 +906,12 @@ test('E2E-33 从课堂首页核对两种编排范式，切换七条记录，展�
   await browser.getByText('检索 OpenMAIC', { exact: true }).click();
   assert.match(await browser.innerText('.step[open]'), /候选集合/);
   await check(browser, 'trace-auto');
+  await browser.locator('.counterpart').click();
+  await browser.getByText('3,168', { exact: true }).waitFor();
+  assert.equal(await browser.locator('.model').count(), 3);
+  assert.equal(await browser.locator('.step').count(), 7);
+  await browser.locator('.counterpart').click();
+  await browser.getByText('1,941', { exact: true }).waitFor();
   await browser.locator('#queue a[href="#manual"]').click();
   await browser.getByText('2,910', { exact: true }).waitFor();
   assert.equal(await browser.locator('.step').count(), 7);
@@ -922,6 +928,16 @@ test('E2E-33 从课堂首页核对两种编排范式，切换七条记录，展�
     }
   }
   assert.equal(await browser.locator('.model,.step').count(), 0);
+  await browser.selectOption('#selector', '8');
+  await browser.getByText('只去掉本次预测').click();
+  assert.match(await browser.innerText('.omissions'), /先询问.*改为“继续等待”/);
+  await check(browser, 'trace-evidence');
+  await browser.locator('.counterpart').click();
+  await browser.getByText('只去掉本次预测').click();
+  assert.match(await browser.innerText('.omissions'), /仍为“继续等待”/);
+  await browser.selectOption('#selector', '1');
+  await browser.getByText('先预测再核对', { exact: true }).waitFor();
+  assert.equal(await browser.locator('.omissions').count(), 0);
 });
 
 test('E2E-34 教师导出后断网读取，重算统计，不上传，错误文件保留上一次记录，关闭后清除', async t => {
@@ -960,7 +976,7 @@ test('E2E-34 教师导出后断网读取，重算统计，不上传，错误文�
   await press(viewer, '关闭文件');
   assert.equal(await viewer.isVisible('#stats'), false);
   assert.equal(await viewer.locator('#stats').innerText(), '');
-  assert.equal(await viewer.locator('#queue .item').count(), 7);
+  assert.equal(await viewer.locator('#queue .item').count(), 10);
   assert.equal(await viewer.inputValue('#localFile'), '');
   assert.deepEqual(sent, []);
   await viewer.close();

@@ -2,6 +2,14 @@
 
 [公网测试环境](https://edu-foundation.ecnu.edu.cn/promaic/) · [健康检查](https://edu-foundation.ecnu.edu.cn/promaic/api/health) · [运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)
 
+## 12 月 27 日　投屏选题和运行分析
+
+[课堂测试站](https://edu-foundation.ecnu.edu.cn/promaic/)现运行 [9068bf1](https://github.com/LJHSTO/edu-promaic/commit/9068bf177bfd3310367b12aa1741b9137971557f)。[前次更新](https://github.com/LJHSTO/edu-promaic/commit/3d1d875daa89abddc52f109d78c7143904ebc6bd)先完成投屏配题修复，本次应用更新只涉及运行分析前端和样本。两次切换前均校验签名，检查专用库，恢复备份到隔离环境并核对 20 张表和审计记录。最终制品验证 6,277 个文件。服务切换到就绪检查成功用时 1,321 ms。
+
+逐个核对 51 个公开资源。课堂健康和就绪接口可用，访客状态没有登录用户，产品视频范围请求返回 206。原班 11 步课堂作答、回访两项选择、独立题与提案均可读回。[复验结果](../../tests/lesson/verification.json) · [应用检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51978763714) · [复现方式](../../tests/lesson/README.md)
+
+## 12 月 23 日　迁入 PostgreSQL
+
 12 月 23 日，[公网测试环境](https://edu-foundation.ecnu.edu.cn/promaic/)使用 Ubuntu 24、Node.js 24、PostgreSQL 16.16 和 systemd。Caddy 把 `/promaic/` 下的请求转给回环地址上的[课堂服务](../../code/backend/platform/server.js)。[课堂版本 17aaf95](https://github.com/LJHSTO/edu-promaic/commit/17aaf9538cac61f9ada42ab0b410b410d36afebe) · [数据库初始化、迁移与恢复](PostgreSQL.md) · [安全与合规事项](security.md)
 
 发布前用旧库的隔离快照演练迁移、回迁和原生恢复。停写后从最终快照迁入 20 张目标表，原有学习事件补齐回执。切换后检查[数据库就绪](https://edu-foundation.ecnu.edu.cn/promaic/api/ready)、旧教师和四个合成学生账号、课件音轨、未完成邀请和待审核建议。48 个前端文件与本地一致，产品视频分段返回 206。
@@ -12,7 +20,7 @@
 
 ## 12 月 26 日复核
 
-公网应用仍为 [081ac20](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20)。就绪与健康检查通过，匿名状态无用户，51 个公开资源与当前版本内容一致。产品视频分段返回 206。在独立答辩班，教师退出后新增一名符合条件的学生，生成一份待审建议。教师重新登录能播放原声、展开两条预测复算、查看真实工具路径。学生端保留一条未接受的邀请。[资源摘要与回归](media/engineering/20261226/verification.json) · [运行记录](media/engineering/20261226/public-runtime.json)
+当日公网应用为 [081ac20](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20)。就绪与健康检查通过，匿名状态无用户，51 个公开资源与当前版本内容一致。产品视频分段返回 206。在独立答辩班，教师退出后新增一名符合条件的学生，生成一份待审建议。教师重新登录能播放原声、展开两条预测复算、查看真实工具路径。学生端保留一条未接受的邀请。[资源摘要与回归](media/engineering/20261226/verification.json) · [运行记录](media/engineering/20261226/public-runtime.json)
 
 12 月 31 日计划重查入口、两种登录、跨设备接续、视频分段、班级权限和恢复记录。答辩前在临时班运行 [E2E-46](../../tests/e2e/rehearsal.test.js)，核对线上演示班时保留待审状态。
 

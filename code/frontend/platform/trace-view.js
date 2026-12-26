@@ -6,12 +6,15 @@ import { readRecords, statistics } from './trace-reader.js';
 
 const stories = [
   ['invite', '先征求同意', '预测和作答指向同一处误解', '学生预测极限会跟着点值变成 5，回到原图后又在练习中选了 4。两次都读了点值。知点先问是否愿意核对，等学生回应。'],
-  ['accept', '选择移点工具', '学生同意后，模型选择移点检查', '程序先检索材料。DeepSeek 从本课允许的活动中选出 check_point，要求先预测，再移动实心点。程序校验参数并计算图形和选项。'],
+  ['accept', '移点前先预测', '接受邀请后，先预测再核对', '这次邀请针对点值，程序只开放 check_point。DeepSeek 从三段材料中选了第一段，提示学生先预测。图形、选项和读数由课堂程序生成。'],
   ['switch', '切换为数表', '第一次检查没有解决疑点', '学生仍认为两侧会跟着实心点移动。知点换成前后两行数表，保留函数和取样位置，只改变中间一点。'],
   ['withdraw', '收起引导', '学生指出了唯一变化的一列', '学生指出只有 x = 1 这一列变化。知点结束这次小检查，交还原题。后面的独立题另行计分。'],
   ['independent', '独立作答', '独立题由课堂服务直接判分', '进入独立题后，服务端停用讲解、材料推荐和模型工具。首次作答会单独保留，复习和回访不会覆盖它。'],
-  ['automatic', '自动备课', '教师退出后，同类误选触发备课', '另一名学生出现点值误选，达到教师授权的 1 人阈值。后台读取班情，检索本课第 7 段讲解，返回待审核的开场问题。'],
-  ['manual', '动手比较', '先算两组数据，再提出问题', '另一测试班的教师要求“动手比较”。检索后，模型需要再调用一次工具，读取两行真实计算结果后才能提案。教师确认后保存到草稿，另行发布。']
+  ['automatic', '自动备课', '教师退出后，同类误选触发备课', '另一名学生出现点值误选，达到教师授权的 1 人阈值。后台先检索本课讲解。模型读过候选片段，直接引用第 7 段提交开场问题，等教师审核。'],
+  ['manual', '动手比较', '先算两组数据，再提出问题', '另一测试班的教师要求“动手比较”。检索后，模型需要再调用一次工具，读取两行真实计算结果后才能提案。教师确认后保存到草稿，另行发布。'],
+  ['wait', '预测 2 · 先等一等', '预测极限仍是 2，练习却选了 4', '学生先判断挪动实心点不影响极限，回到原图却选了点值。只有这次误选指向点值，课堂先留出自查时间。'],
+  ['evidence', '预测 5 · 先询问', '同样选了 4，这次先问学生', '这名学生预测极限会随实心点变成 5，回到原图又选了 4。两次判断都跟着点值走。展开下方对照，可以单独检查这次预测起了什么作用。'],
+  ['prepared', '自动备课 · 加做预演', '老师离线后，模型多做了一步计算', '12 月 26 日的另一个联调班也由 1 名新增误选触发。检索原声后，模型先请求条件预演，读到计算结果才提交建议，引用例题的第 2 段讲解。']
 ];
 const outcomes = {
   deliver: '提供帮助', withdraw: '收起引导', invite: '先询问', switch: '换个方法', wait: '继续等待', pause: '暂停',
@@ -41,6 +44,19 @@ const desc = {
   probe: '根据本次检查的回答，决定换一种检查方式还是收起引导。',
   measure: '按新的取样间隔重算两侧读数。'
 };
+
+const counterparts = {
+  wait: ['evidence', '换成预测 5 的另一名学生'],
+  evidence: ['wait', '看预测 2 的另一名学生'],
+  automatic: ['prepared', '另一个班的自动备课多做了哪一步？'],
+  prepared: ['automatic', '对照直接提案的两轮自动备课'],
+  invite: ['evidence', '另一次邀请中，去掉预测会怎样？']
+};
+
+function comparisonLink(index) {
+  const pair = counterparts[stories[index][0]];
+  return pair ? h('a', { class: 'counterpart', href: '#' + pair[0] }, pair[1] + ' →') : null;
+}
 
 function timingBar(step, total) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -103,8 +119,21 @@ function heading(row, index, imported) {
     box('eyebrow', glyph('nodes', 19), paradigm, h('span', {}, routes[row.route])),
     h('h2', { id: 'eventTitle' }, imported ? next : stories[index][2]),
     imported ? description && p(description) : p(stories[index][3]),
+    !imported && comparisonLink(index),
     h('dl', { class: 'metrics' }, metrics('服务端用时', ms(row.ms)), metrics('模型请求', summary.calls + ' 次'),
       metrics('已报告 tokens', countTokens(summary))));
+}
+
+function evidenceInfo({ timing, status }) {
+  if (!timing?.signals?.length) return null;
+  const names = { prediction: '本次预测', rationale: '这次理由', prior: '往次学习记录', confidence: '信心选择' };
+  const action = value => text(outcomes, value, '其他操作');
+  return box('omissions', title('少一条线索，会怎样？', 3),
+    p('作答时逐项移除一条线索，保留其余条件。展开查看当时保存的结果。', 'muted'),
+    timing.signals.map(item => h('details', {},
+      h('summary', {}, '只去掉' + names[item.signal]),
+      p('原判断为“' + action(status) + '”，去掉后' + (status === item.status ? '仍为' : '改为') + '“' + action(item.status) + '”。'),
+      item.reason && h('code', {}, item.reason))));
 }
 
 function policyInfo({ timing }) {
@@ -119,7 +148,9 @@ function policyInfo({ timing }) {
 
 function references(row) {
   const items = [];
+  const cues = { predict: '先预测再核对', locate: '定位观察对象', contrast: '比较条件' };
   if (row.fn) items.push(p('调用工具'), h('code', {}, row.fn));
+  if (row.cue) items.push(p('观察方式'), h('code', {}, cues[row.cue]));
   if (row.source) items.push(p('引用材料'), h('code', {}, row.source));
   if (row.trigger != null) items.push(p('观察触发'), h('code', {}, row.trigger + ' 人'));
   return items.length ? box('refs', items) : null;
@@ -133,7 +164,7 @@ function label(row, index, imported) {
 
 function detail(row, index, imported) {
   by('record').replaceChildren(heading(row, index, imported),
-    box('measurements', timeline(row), policyInfo(row), references(row), callInfo(row)));
+    box('measurements', evidenceInfo(row), timeline(row), policyInfo(row), references(row), callInfo(row)));
   by('announcement').textContent = by('eventTitle').textContent + '，服务端用时 ' + ms(row.ms);
 }
 
@@ -145,7 +176,8 @@ function listItem(row, index, imported) {
 }
 function sampleHeading(index) {
   if (index === 0) return '学生端 · 从预测到独立作答';
-  if (index === 5) return '教师端 · 两次备课';
+  if (index === 5) return '教师端 · 自动与手动备课';
+  if (index === 7) return '12 月 26 日 · 另一个班';
   return null;
 }
 
@@ -189,7 +221,7 @@ function draw() {
   by('stats').hidden = !imported;
   by('stats').replaceChildren(...(imported ? [showStats(local)] : []));
   by('scope').textContent = imported ? '本机文件 · 按导出顺序排列，统计由当前文件重算'
-    : '2026.12.20 · 两个测试班的实测记录，使用模拟账号';
+    : '2026 年 12 月 20 日与 26 日 · 三个联调班的模拟账号记录';
   table(local ?? samples, imported);
   pick(imported ? 0 : last);
 }

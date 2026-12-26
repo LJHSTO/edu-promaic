@@ -1,0 +1,81 @@
+{
+  "verifiedOn": "2026-12-27",
+  "timezone": "Asia/Shanghai",
+  "app": "9068bf177bfd3310367b12aa1741b9137971557f",
+  "classroom": "https://edu-foundation.ecnu.edu.cn/promaic/",
+  "ci": "https://github.com/LJHSTO/edu-promaic/actions/runs/51978763714",
+  "decisionBenchmark": "https://github.com/LJHSTO/edu-promaic/actions/runs/51974433749",
+  "passed": {
+    "unitAndIntegration": 223,
+    "evaluation": 73,
+    "browser": 47,
+    "postgres16": 9,
+    "browserRepeatedOnPostgres": 33,
+    "protected": 2
+  },
+  "coverage": {
+    "scope": "code/core_engine 与 code/backend，单元与集成运行，浏览器套件单列",
+    "lines": 96.13,
+    "branches": 93.27,
+    "functions": 96.77
+  },
+  "deploy": {
+    "signedFileCount": 6277,
+    "signatureVerified": true,
+    "restoredTables": 20,
+    "auditVerified": true,
+    "readyAfterSwitchMs": 1321
+  },
+  "publicChecks": {
+    "health": true,
+    "ready": true,
+    "guestHasNoUser": true,
+    "videoByteRange": 206,
+    "matchedFiles": 51
+  },
+  "readBack": {
+    "previous": "081ac20",
+    "classType": "合成班级，使用原有授权重新读回。比较范围为 lesson.json 所列字段。",
+    "same": [
+      "events",
+      "followUp",
+      "discussion.board",
+      "classSummary",
+      "lessonPlan",
+      "observations"
+    ],
+    "changed": {
+      "discussion.basis": {
+        "before": "已交 1 人中，有 1 人“结论对，理由还需核对”。建议讨论“把点值当成极限”。",
+        "after": "已交 1 人中，有 1 人“结论对，理由还需核对”。建议用新题检验“单独规定的值决定附近的趋势。”"
+      }
+    }
+  },
+  "performanceSource": {
+    "commit": "3d1d875daa89abddc52f109d78c7143904ebc6bd",
+    "difference": "性能样本在选题修订后采集。后续发布只调整运行分析前端及其样本，对比范围内的服务器和判定逻辑不变。"
+  },
+  "secondRead": {
+    "sameAfterFrontendUpdate": true,
+    "views": 10,
+    "widths": [
+      320,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "imports": [
+      {
+        "records": 9,
+        "tokens": 4652
+      },
+      {
+        "records": 7,
+        "tokens": 3897
+      }
+    ]
+  },
+  "loadClassroom": "0d87777f7fe4f4bab47c082522473ab65acdd8cabc2649ad152b17a187ffcc6a",
+  "loadEntry": "37b922c0b251251de07c8c0a9aa308a8bc779add388819e974a28640e50dcdd3"
+}

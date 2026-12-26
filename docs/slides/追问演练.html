@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>知点 · 答辩追问练习</title>
+<style>
+:root{color-scheme:light;--ink:#172947;--blue:#2541a6;--muted:#496080;--hair:#c7d4e8}
+*{box-sizing:border-box}
+body{background:#f5f7fc;color:var(--ink);font:17px/1.74 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;margin:0}
+header,main,footer{width:min(1000px,92vw);margin:auto}
+header,footer,.actions,.clock,.group,.pick{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:18px 0}
+header{border-bottom:1px solid var(--hair)}
+header b{font-size:21px}
+header b i{font:italic 28px Georgia;color:var(--blue)}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:8px 15px;border:1px solid #abbada;background:white;color:var(--blue);border-radius:6px;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #bd5e11;outline-offset:3px}
+button:disabled{color:#667692;background:#eef1f7;cursor:default}
+button:hover:not(:disabled){background:#eef3ff}
+button.primary{background:var(--blue);color:white;border-color:var(--blue)}
+button.primary:hover:not(:disabled){background:#172e8b}
+.clock{gap:9px}
+#timer{font:bold 26px/1 Arial;font-variant-numeric:tabular-nums;margin-right:5px;min-width:61px}
+#timer.low,#cost.low{color:#993512}
+.clock button{font-size:15px;min-height:39px;padding:6px 10px}
+main{padding:clamp(15px,3vh,34px) 0 22px}
+.pick{justify-content:space-between}
+.group{flex:1}
+select{max-width:100%;min-width:0;text-overflow:ellipsis;font-size:17px;color:var(--ink);width:min(495px,100%)}
+#stage{border-bottom:1px solid var(--hair);margin-bottom:22px;padding:clamp(18px,4vh,44px) 0 clamp(24px,5vh,55px)}
+#position{font-size:16px;color:var(--blue);font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#cost{font:normal 16px/1.7 system-ui;color:var(--muted)}
+h1{font-size:clamp(27px,4vw,44px);line-height:1.46;max-width:975px;margin:16px 0 30px;text-wrap:pretty;overflow-wrap:anywhere}
+#solution{border-left:3px solid #3d59c0;padding-left:20px;margin:0 0 8px}
+#answer{font-size:clamp(20px,2.4vw,26px);line-height:1.8;margin:0 0 11px;overflow-wrap:anywhere}
+#support{font-size:16px;color:var(--muted);margin:0}
+#placeholder{margin:16px 0 0;color:var(--muted);font-size:18px}
+#badge{font-variant-numeric:tabular-nums}
+.actions{gap:10px}
+#marked{margin-left:auto}
+button[aria-pressed=true]{background:#fff1d8;color:#803d04;border-color:#d59140}
+footer{border-top:1px solid var(--hair);font-size:14px;color:var(--muted)}
+footer button{font-size:15px;min-height:40px}
+#status{margin:15px 0 0;min-height:29px;font-size:15px;color:var(--muted)}
+@media(max-width:690px){
+header{gap:9px;padding:12px 0}header b{font-size:19px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.group label{display:none}
+select,button{font-size:15px;padding:8px 10px}
+#marked{margin-left:0}
+#position,#cost{font-size:14px}
+#solution{padding-left:13px}#support{font-size:15px}
+.actions{display:grid;grid-template-columns:1fr 1fr}
+#stage{padding-top:24px}
+}
+</style></head>
+<body>
+<header><b><i>∂</i> 知点　答辩追问练习</b>
+<div class="clock"><span id="timer" role="timer">5:00</span><button id="start">开始计时</button><button id="reset">重新计时</button></div></header>
+<main>
+<div class="pick"><div class="group"><label for="topic">话题</label><select id="topic" aria-label="选择话题"></select></div><button id="random">随机换题</button></div>
+<div id="stage">
+<div id="position"><span id="badge"></span><span id="cost"></span></div>
+<h1 id="question" aria-live="polite"></h1>
+<p id="placeholder">先用自己的话回答。想想能给老师看哪张图，或改哪一个条件。</p>
+<div id="solution" hidden><p id="answer"></p><p id="support"></p></div>
+</div>
+<div class="actions"><button id="show" class="primary" aria-expanded="false" aria-controls="solution">核对回答</button><button id="back">上一问</button><button id="next">继续追问</button><button id="marked" aria-pressed="false">稍后再练</button></div>
+<p role="status" id="status"></p>
+</main>
+<footer><span>空格核对回答，左右键换题。只记本页练习，刷新清空。</span><button id="again" disabled>复习标记的题</button></footer>
+<script>
+const groups=[{"topic":"这节课到底给谁用","idea":"先把老师和学生手上的事各说一件。","cue":"第 2、3、7 页。指着原题的两项选择再说课堂追问。","questions":[{"q":"一句话说说你们的产品。","a":"知点给上高数的大一学生和任课教师用。学生课前做题，预测和练习都选了点值，学伴先来问一句。老师上课前能看到哪些答案和理由对不上，可以拿一道新题当场问。","idx":1},{"q":"为什么选翻转课堂？普通课能用吗？","a":"这个流程需要学生先交一点东西，教师还有时间调整上课的内容。翻转课堂正好有这段间隔。普通课也能把它放在课后练习和下一次课之间。开课前没有作答，老师就直接用原课件。","idx":2},{"q":"老师平时怎么决定要不要重讲？","a":"在我们的场景里，老师先看有多少人交齐，再看他们怎样选。零星一两份可以私下追问，多人集中在同一处才值得拿到全班。第 7 页是一种省时的试法，先用一道题听听大家怎么解释。","idx":3},{"q":"需求是谁提的？有老师真的这样上过课吗？","a":"这是我们为这门课提出的教学场景。设计参考了用课前作答调整授课的做法。外组实际测过学生入口和使用体验，教师流程用合成班联调过。下一步要请任课老师拿一次真实的预习作业来选开场题，观察他最后用了什么。","idx":4}]},{"topic":"用现成作业系统能不能做","idea":"老师要的是一个可以当堂使用的问题，学生要的是一次及时的自查。","cue":"第 4、5、8 页。可现场换理由，观察投屏换了哪句话。","questions":[{"q":"问卷多放一题理由，不也能做到吗？","a":"能收集这两个选择。我们还要用前面的预测决定要不要在练习途中帮忙，学生答完小检查再决定换方法还是退出。老师后来看到的是同一轮的帮助、独立题和回访，可以查这道讨论题怎么来的。","idx":5},{"q":"学生为什么不直接问通用聊天助手？","a":"这里学生一直在点选，第三步收到邀请之前一句话也没问。系统已经拿到他刚才预测的五和练习选的四，可以直接调出正在看的那幅图。愿意自己问的同学，也能指着课件和已做过的实验问。","idx":6},{"q":"老师为什么不直接看错题榜？","a":"这份回访里九是对的，按数值排错题就漏掉了。提问的方向也变了。选了点值就让他改动一个点，选了曲线断开就请他找一个不连续但极限存在的例子。","idx":7},{"q":"课前多做一轮，会不会增加两边的负担？","a":"会多出一次提交和一次筛选。教师可以先看名单、题目和人数，只布置给需要核对的人。是否值得，要记录备课用时、回访完成率和最后采纳了哪些追问。若老师还是得逐条重读，汇总界面就需要改。","idx":8}]},{"topic":"一个人的选择能说明多少","idea":"能定位两次选择的矛盾，学生真正怎么想要听他解释。","cue":"第 2、6、7 页。公网班 3 人加入、2 人作答、1 人交齐回访。","questions":[{"q":"选了 9，又选了这条理由，难道不能是手滑？","a":"完全可能。记录只说明这一句理由解释不了九。可以请他指出用的是哪一段公式，再把单点值改成零。听他怎么解释，比按一次选择给他下结论更有用。","idx":9},{"q":"只交了一份就给全班出题，样本够吗？","a":"这个班只有一个人交齐，还是测试账号。我会把它当成一个可问的问题。上课先让大家独立想一想，同桌说出依据。大家都能说明，就接着讲。整体情况要结合提交人数和当堂回答来判断。","idx":10},{"q":"只回访受过帮助的人，结果有偏差吧？","a":"有。演示特意选“练习有过帮助或误选，独立题已过”这组，目的是查答对后理由是否一致。要了解全班，就得扩大布置范围，把缺交单列，再看不同组的完成情况。这个比例不能当全班错误率。","idx":11},{"q":"如果学生不做预习，或者只答了一半呢？","a":"教师能区分浏览、作答和交齐回访。只交数值还没选理由，系统不反馈正误，也不拿它选投屏题。没有完整结果，课堂仍可从原来的图开始。没有提交的人需要教师另行了解情况。","idx":12}]},{"topic":"把这道极限题讲清楚","idea":"读数帮助发现变化，结论要从点外的表达式推出。","cue":"第 2、5、7 页。需要时写出 |p(t) − 9| = 2|t − 3|，注意 t ≠ 3。","questions":[{"q":"凭两行数表就能证明极限等于 2？","a":"这两行只核对一件事，挪动实心点以后，左右两列各自有没有变。证明看定义。在 x ≠ 1 时，|f(x) − 2| 等于 |x − 1|，所以 x 靠近 1 时函数值趋近 2。","idx":13},{"q":"回访为什么选 9？请用极限定义讲。","a":"给任意 ε > 0，取 δ = ε/2。当 0 \u003c |t − 3| \u003c δ 时，用的是 p(t) = 2t + 3，所以 |p(t) − 9| = 2|t − 3| \u003c ε。条件排除了 t = 3，单独给的 12 不影响这个极限。","idx":14},{"q":"曲线断了，极限真的还存在吗？","a":"投屏题就是反例。在 12 两侧都按 2t + 4 计算，左右极限同为 28，点值 31，所以函数在这里不连续。把点值改成 0，极限仍是 28。把它改成 28，才补成连续。","idx":15},{"q":"会不会让学生背成，见到极限只管代入？","a":"会有这种风险。我会再给一个左右公式不同的例子。比如 t \u003c 0 时取 1，t > 0 时取 3。无论 t = 0 给什么值，都没有双侧极限。接着可以用课程里的左右极限课练习。","idx":16}]},{"topic":"怎样判断学生需要帮助","idea":"先说系统看到了什么，再说为什么这时值得询问。","cue":"第 4、5、15 页。用复算记录解释时机，用数表解释退出。","questions":[{"q":"主动性具体出现在哪一秒？","a":"在学生第一次把极限选成四、还没发过文字问题的时候。系统把前面预测五和现在选四联系起来，主动发出核对邀请。第二次主动行为发生在老师一侧，有新的学生符合预设条件，后台自行备课。","idx":17},{"q":"只看到一个错误会怎样？","a":"在默认设置、没有其他线索时先留出自查时间。页面在题目可用时累计，学生查材料、写笔记或切后台时暂停。服务端只接受 45 到 180 秒内仍有效的复核请求。一次公网走查约 46 秒收到询问。","idx":18},{"q":"两次都错了就弹窗，为什么需要复杂的策略？","a":"预测仍是二、练习选四，与预测五、练习选四，当前误选一模一样，前面的信息不同。系统还会看本题是否静默、是否在独立检查、近期是否已帮过忙。可以在第 15 页只拿掉预测，核对动作怎样变。","idx":19},{"q":"学生明明知道，只是不想被打断呢？","a":"他可以先自己试、改正学伴的猜测，或让本题不再提醒。偏好还能改成只在提问时回答。默认有冷却和次数限制，小检查通过会退出，连续两次没通过也会暂停，把原题还给学生。","idx":20}]},{"topic":"练习、独立题和回访怎么分","idea":"请老师看同一名学生在三个阶段分别能做什么。","cue":"第 5、6 页及演示 1:10。结论已保存，理由尚未提交。","questions":[{"q":"刚看过提示就答对，凭什么叫独立？","a":"这里独立指作答这道新题时关闭课内帮助，保留第一次选择。题目换成了另一个函数。刚才的练习当然可能影响答题，所以这一步只记录当下能不能做出来。要看是否记住了，可以隔一段时间再换题。","idx":21},{"q":"学生另开浏览器搜答案怎么办？","a":"服务器按轮次检查请求，换设备也不会提前发出本题解析。学生借用别的服务或请人代做，课堂软件无法排除。这套活动适合日常练习。正式考试需要另外的监考和考试环境。","idx":22},{"q":"为什么拆成两步，直接问一句理由不行吗？","a":"先把数值保存，避免后面三个理由提示他改掉原答案。选完理由再同时反馈。选项便于教师快速看一组作业，学生也可能靠排除法，所以到课堂上会让他用自己的话再说一遍。","idx":23},{"q":"这几道题数字太多，能不能现在讲明白？","a":"原图点值四、极限二。移点后点值五、极限仍是二。独立题换成 2x + 1，点值五、极限三。公网回访点值十二、极限九。投屏题点值三十一、极限二十八。现场重新开班要按当次题面算。","idx":24}]},{"topic":"一项缺陷怎样改变课堂讨论","idea":"按学生选择的含义来配题，保留原来的首答记录。","cue":"第 8 页。缺陷 #44 的对照记录在 tests/lesson/contrast.json。","questions":[{"q":"换几个数字，就能叫个性化吗？","a":"只换数字不够。这次改的是要对照的那句话。之前两个人选了不同的错误理由，下一题却总出现第一条。现在选择“曲线断开”，投屏上就能讨论这一条。全班共用一道题，个人反馈仍在各自的回访页。","idx":25},{"q":"选项顺序乱了，怎样认出选过的意思？","a":"旧记录保留题干、题型版本、打乱后的选项与选择位置。按原来那份题干找到题库中的例子，把选中的文字与原例匹配，再用对应的错误选项组新题。历史题无法匹配就用本课常规变式，原分数不动。","idx":26},{"q":"全班有人算错，有人理由错，谁的优先？","a":"每人只看最近一轮，交齐才统计。先在有疑问的三组里找人数最多的一组。人数一样时依次看理由不符、数值不符、两项都错。组内再按相同题型和具体误选选题。具体选项并列会提示老师。","idx":27},{"q":"九成人都对，一人选错，系统会怎么做？","a":"只要有未解决的一组，就还会给一道建议题，同时显示人数。是不是花全班时间，老师可以自己决定。若所有完成者两步都对，改用新情形练举反例。没人交齐就没有这道投屏题。","idx":28}]},{"topic":"哪里算得上智能体","idea":"把主动判断、模型选择、程序执行各指给老师看一次。","cue":"第 10、17 页。运行分析里看两轮和三轮自动备课，另一个手动比较任务有不同约束。","questions":[{"q":"你们用的是什么智能体范式？","a":"学生侧是事件驱动的条件状态图。教师侧是有次数和时间上限的工具调用循环，最后由教师审核。两边都用 LangGraph。长期进度存在数据库里，每次收到新动作再读出来。","idx":29},{"q":"邀请靠规则，为什么还要模型？","a":"课堂规则负责判断能否打断、什么时候退出。这个学生已经接受了点值检查，模型选引用和观察提示。课内自由提问需要它组织解释，教师备课要它参考课件起草问题。关闭推理后，固定的讲解、数值核对和判分仍然能用。","idx":30},{"q":"模型真的自己选过工具吗？还是固定脚本？","a":"学生接受这次邀请时，只开放 check_point，模型选了三段材料里的第一段和“先预测再核对”。能看出工具分岔的是两次自动备课。查完原声，一次直接提案，另一次先做条件预演。手动指定“动手比较”时，预演是必做的。","idx":31},{"q":"这是 ReAct、多智能体，还是普通工作流？","a":"备课这段符合观察结果、选择动作、再观察的工具循环。学习侧很多节点是确定的条件分支。两个角色通过课程和作答记录协作，运行图里能看到调用和返回结果。我们没有让多个模型角色互相讨论。","idx":32}]},{"topic":"模型读了什么，凭什么相信它","idea":"先确定出处，再核对问题是否问到了这一类误选。","cue":"第 9、18 页。打开原声，找复合函数第一次提问与修订结果。","questions":[{"q":"能现场说一下怎么检索课件吗？","a":"教师侧先限制到这一课，按原声音轨切段。把中文拆成相邻双字词组，用 BM25 排序，取前三段供模型选择。学生答疑还看当前页、概念和直接先修课。返回的片段可以定位回播放器。","idx":33},{"q":"为什么没有用向量库或 MCP？","a":"九节课只有七十二段讲解，备课还限定在一课内。现阶段可以逐条核对召回和引用。函数声明和执行都在一个应用里，复用同一套参数校验。若跨团队接工具或同义问法频繁漏检，再分别评估接口协议和语义检索。","idx":34},{"q":"引用是真的，回答也一定对吗？","a":"有一个反例。学生把复合函数的两层变化率相加，模型却问他是不是少求了一层。引用来自本课，问题问偏了。首轮九课至少发现两处偏题。我们补了十八类误选的概念检查，允许重提，老师最后审题。","idx":35},{"q":"模型说错了或者想直接发布呢？","a":"服务端按当前步骤给出工具，核对参数、引用编号和可用活动。模型拿不到发布动作。备课最多四轮，超限或返回不合要求会改用课包方案。数值、判分、选题和发布都有各自的业务逻辑。","idx":36}]},{"topic":"老师退出后，谁在备课","idea":"分清过往人数、新增人数、待审建议和已经发布的版本。","cue":"第 9、11、17 页。录像最后看旧建议为什么不能直接写入。","questions":[{"q":"老师已经点过授权，这还叫主动吗？","a":"老师提前交代观察什么、到几人时准备，允许后台在线推理还要单独选。实际哪一刻触发，取决于后续学生的首轮练习。老师离开后，系统仍会数新增人数、找材料、起草建议，完成一次就停止观察。","idx":37},{"q":"为什么阈值只设一人？同一个人错三次算几个？","a":"公网联调班设一人，是为了单独核对授权前后。已有的一人不算，之后新出现的一人才触发。同一人同一类误选只算一次。本机演示设两人。课上要按班级规模和想处理的情形选，授权最长七天。","idx":38},{"q":"回访投屏和教师备课会不会互相矛盾？","a":"它们回答不同时间的问题。早些时候，练习里的误选触发一份开场建议。后来交齐回访，可以按新的两项选择直接出辨析题。若原建议的依据已变，教师必须按新情况重新生成，才能写进草稿。","idx":39},{"q":"学生已经学了一半，发布新版本会怎样？","a":"老师先核原声和提案，可以放弃，也可以写入草稿。发布需要另一次操作。已开始的学习沿用开始时的版本，后来新开的学习使用新版。旧页面同时改稿时会提示冲突，避免覆盖别人刚做的修改。","idx":40}]},{"topic":"课堂系统为什么这样搭","idea":"用一条提交讲前端、服务、持久化、后台和权限。","cue":"第 11 页。追问数据库时看 PostgreSQL 专项的重传、抢占与回滚。","questions":[{"q":"学生点击提交，后端经过哪些模块？","a":"浏览器按顺序发事件，Caddy 把视频和课堂请求分开。Node.js 检查会话、班级权限和参数，学习服务读取当前轮次，运行决策图，再保存结果。手动备课时前端用 Fetch 读取 SSE 进度。","idx":41},{"q":"为什么用 PostgreSQL？本机彩排又怎么用了 SQLite？","a":"公网有多人同时提交，数据库事务能把作答、观察计数和待办一起保存。唯一键防重，行锁让不同处理器各领各的任务。彩排用内存 SQLite，关掉就能重来。真正的并发与恢复另在 PostgreSQL 16 验证。","idx":42},{"q":"断网重传，或者后台刚好崩了，会不会重复？","a":"同一事件编号重试只记一次。后台领取待办有 45 秒租约，中断后可以重领，保存前再核对租约和授权。极端情况下模型可能被调用两次，最终提案按任务去重。","idx":43},{"q":"为什么不把备课拆成微服务，再加消息队列？","a":"目前课堂和备课共用进程，任务和作答能放在一次事务里。等模型时已经释放写事务。代价是同一进程故障会同时影响两边。若积压时间开始影响课堂请求，我会先独立部署备课处理器，再看是否需要专门的队列。","idx":44}]},{"topic":"模型停了、网络慢了，课还能不能上","idea":"先说哪些功能还能用，再分别报模型和课堂请求的耗时。","cue":"第 10、13、17 页。模型数字来自公网单次观察，负载来自本机隔离库。","questions":[{"q":"大模型超时了，学生得等多久？","a":"单次推理限 12 秒，整次备课的推理预算 18 秒。连续三次上游传输故障或超时，会暂停 30 秒再试一个请求。课件、数值核对和判分仍能用。若整站断网，已加载的首页图还能本地算，登录和同步需要恢复连接。","idx":45},{"q":"备一次课要多少钱？配额怎么控制？","a":"这次自动备课两轮共 1,941 tokens。连同学生接受和两次主动提问，共 4,652 tokens。账号每分钟限六次，班级场景每人每天限三十六次，另有全站额度。实际金额需按输入、输出、缓存用量和当期账单核对。","idx":46},{"q":"你们说的几十毫秒包括模型吗？","a":"关闭推理后，30 个已登录账号十分钟发出 3,600 次课堂请求，P95 为 52.564 毫秒。公网记录里，发邀请用了 7.96 毫秒，接受后调用模型那一步用了 2.07 秒，后台两轮备课用了 2.45 秒。","idx":47},{"q":"那能支撑大课几百人同时登录吗？","a":"现有数据只能回答三十个账号的指定操作。登录涉及密码校验，视频走单独入口，模型另有并发限制。大班上线前应在获准的测试环境分别测集中登录、视频拉取、集中提交和推理排队，观察失败率和尾部延迟。","idx":48}]},{"topic":"学生资料、账号与学校准入","idea":"把老师能看的内容、模型会收到的内容和公开材料分开说。","cue":"第 19 页。需要时打开软件侧复验记录，说明申请主体和未完成项。","questions":[{"q":"教师和学生怎么开通？换设备重来吗？","a":"教师用一次性开班码注册，建班发布后发班级邀请码。学生用邀请码加入，再用同一账号登录其他设备，继续已保存的轮次。邀请码可以轮换。首页图下的提问在本机计算，刷新就清空。","idx":49},{"q":"老师能看到我问过什么，模型又收到了什么？","a":"本班教师能看结构化选择和求助动作，看不到私聊正文和私人笔记。学生启用在线讲解后，可能发送当前问题、题面、思路和本题最近四条相关对话。教师备课用课程材料、教学目标和班级汇总。","idx":50},{"q":"隐藏名字就足够了吗？只有一个人答错也能猜出来。","a":"小班里确实有被认出的风险。教师私下看统计，对外投屏只显示新题和教材选项，隐藏名单和人数。教学时别说是谁选过哪一条。若很容易辨认，就单独留言或使用一份与本班无关的例题。","idx":51},{"q":"现在算通过等保三级了吗？","a":"还没有正式测评结论。我们完成应用和专用库范围的权限检查、存储保护、发布验签、审计与恢复。账号可开启动态码和一次性备用码。校方仍需确定边界和等级，落实基础设施、备案和正式测评。","idx":52}]},{"topic":"软件测了什么，教学还缺什么","idea":"外组体验、脚本结果和真班教学是三类证据。","cue":"第 12、13、16 页。56 条按一节课统计，两节课各跑一遍。","questions":[{"q":"其他组到底给了多少分，还留下什么问题？","a":"TanTeam 测了 33 项，21 项通过，12 项部分通过，推荐分 8/10。分屏遮挡、提问计入进度等已逐项改过，复测由开发组完成。第一次使用的同学能多快发现邀请，仍要找新用户再测。","idx":53},{"q":"56 条路径怎么来的？为什么有两次六条？","a":"每课四种预测起点，配十四种误选顺序。对比连续错两次就提醒的基线，十四条提前，十二条推迟，六条仅基线提醒。其余二十四条动作相同，里面还有六条双方都没提醒。合计三十二条有变化。","idx":54},{"q":"这能证明你们选的介入时机更好吗？","a":"不能。复算能确认去掉哪条证据后动作改变，模拟能看到差在哪些路径。要判断时机是否合适，还要看学生有没有看见、愿不愿意接受、稍后能否在同难度新题上解释自己的答案。","idx":55},{"q":"上一轮都通过了，为什么还会有 #44？","a":"原用例核对投屏有题、答案正确、名单隐藏，第一条错误解释恰好也对上了。这次把数值固定，再换另一条解释才看到缺陷。我们补了选项乱序、并列、旧记录和完整师生流程，浏览器测试还检查旧建议会失效。","idx":56}]},{"topic":"团队交付与原研究的关系","idea":"拿一个完整变更说明团队做了什么，再说哪些问题留给研究。","cue":"第 20 页。个人贡献请结合自己参与的提交、评审或测试说明，计划认领只代表当时分工。","questions":[{"q":"哪些工作沿用已有项目？你们自己交付了什么？","a":"沿用了获准的 OpenMAIC 课件、帮助方式和学生控制权的设计。课程软件把它们接到跨设备作答、班级权限、后台观察、教师审核和版本发布。研究分组和参与者数据独立保存，课程站只复用获准的推理服务。","idx":57},{"q":"组员怎么分工？用 AI 写过哪些东西？","a":"组内把学习会话和事务放在 #8，把课包、授权和测量放在 #9。整合时一条重复的作答可能连带多算一次备课，所以要从页面一直测到数据库。开发用过 AI 协助改代码、写测试和整理材料。以 #44 为例，验收时固定题面，只换错误理由，再核对投屏。","idx":58},{"q":"再加一门课，换个提示词能上线吗？","a":"先准备讲解和实验，明确常见误选与能比较的条件，再配预测、练习、独立题、回访变式和判分。最后检查题目、引用和退出条件。现有四个单元九节课，共用三十五份课件和七十二段讲解。","idx":59},{"q":"如果回到 HCI 研究，最值得验证什么？","a":"我会先区分没看见邀请、看见后暂缓、接受后没有解决。分屏互测提醒我们，按钮看不见也会表现成沉默。下一步在单独获批的研究里控制题目难度和入口位置，比较打扰感、独立首答和延时解释。","idx":60}]},{"topic":"如果老师直接接手操作","idea":"当场改一个输入，说出预期，再看软件怎么走。","cue":"第 14、15 页。现场用临时班，公网样本保留作答和原声。","questions":[{"q":"我现在不按你们讲稿选，结果还会一样吗？","a":"可以试。第一题如果直接选二，刚才这次“点值”误选就没有出现。移点时判断正确，会收起检查，不必再做数表。回访里把两步都选对，只有这一人完成时，投屏会变成举反例的练习。","idx":61},{"q":"能不做错题就看到主动帮助吗？","a":"可以在有对应实验的课件里，连续提交两个不同的有效参数，观察题边是否出现比较邀请。接受后在副本中核对两次读数。偏好、暂停和冷却也会影响邀请。首页那张访客图只在本机算，不能用它验证班级策略。","idx":62},{"q":"系统猜错了，学生能改它的判断吗？","a":"我会在看到邀请、还没进入检查时先点更正，改选想核对的方向。已经进了小检查，可以收起它回原题。复算是在保存判断时另外算好，教师查看时不会更改当时的选择或重新调用模型。","idx":63},{"q":"本机演示没有请求模型，拿什么验证公网确实跑过？","a":"打开同时保存的工具记录和教师提案。周四一班接受后一次调用，后台两次，有返回的用量和第七段原声。现场若要再跑，要在获准的测试班启用在线选项，以这次实际返回的工具与提示为准。本机临时班用于反复改选项。","idx":64}]}]
+const el=id=>document.getElementById(id)
+const all=groups.flatMap((group,n)=>group.questions.map((q,j)=>({...q,n,j,cue:group.cue})))
+let index=0,marked=new Set(),seen=new Set(),acc=0,last=null,at=0,blind=null
+const num=x=>String(x).padStart(2,'0')
+const time=()=>acc+(last===null?0:(performance.now()-last)/1000)
+const clock=x=>Math.floor(x/60)+':'+num(x%60)
+const current=()=>all[index]
+groups.forEach((g,i)=>el('topic').add(new Option(num(i+1)+'　'+g.topic,i)))
+function update(){
+ const secs=Math.floor(time()),rem=300-secs,shown=blind===null?time():blind
+ el('timer').textContent=(rem<0?'+':'')+clock(Math.abs(rem))
+ el('timer').classList.toggle('low',rem<16)
+ el('start').textContent=last!==null?'暂停':acc>0?'继续':'开始计时'
+ el('cost').textContent=last===null&&acc===0?'共 64 问':(blind===null?'用时 ':'思考 ')+clock(Math.max(0,Math.floor(shown-at)))
+}
+function markState(){
+ const b=el('marked'),yes=marked.has(index)
+ b.textContent=yes?'取消标记':'稍后再练';b.setAttribute('aria-pressed',String(yes))
+ el('again').disabled=marked.size===0
+ el('again').textContent='复习标记的题（'+marked.size+'）'
+ el('status').textContent='已核对 '+seen.size+' / '+all.length+' 题　·　标记 '+marked.size+' 题'
+}
+function reveal(open){
+ if(open){seen.add(index);if(blind===null)blind=time()}
+ el('solution').hidden=!open;el('placeholder').hidden=open
+ el('show').setAttribute('aria-expanded',String(open));el('show').textContent=open?'收起回答':'核对回答'
+ markState();update()
+}
+function go(pos){
+ index=(pos+all.length)%all.length
+ const q=current()
+ el('topic').value=String(q.n)
+ el('question').textContent=q.q
+ el('answer').textContent=q.a;el('support').textContent=q.cue
+ el('badge').textContent='第 '+num(q.idx)+' 问　·　本组 '+(q.j+1)+' / 4'
+ el('back').disabled=index===0
+ el('next').textContent=q.j===3?(index===all.length-1?'回第一问':'下一话题'):'继续追问'
+ at=time();blind=null;reveal(false);window.scrollTo(0,0)
+}
+el('start').onclick=()=>{if(last===null)last=performance.now();else{acc=time();last=null}update()}
+el('reset').onclick=()=>{acc=at=0;last=blind=null;update()}
+el('topic').onchange=e=>go(4*Number(e.target.value))
+el('show').onclick=()=>reveal(el('solution').hidden)
+el('back').onclick=()=>go(index-1)
+el('next').onclick=()=>go(index+1)
+el('random').onclick=()=>{
+ let available=groups.map((_,i)=>i).filter(i=>current().n!==i&&!seen.has(i*4))
+ if(!available.length)available=groups.map((_,i)=>i).filter(i=>current().n!==i)
+ go(4*available[Math.floor(Math.random()*available.length)])
+}
+el('marked').onclick=()=>{if(!marked.delete(index))marked.add(index);markState()}
+el('again').onclick=()=>{
+ const ids=[...marked].sort((a,b)=>a-b)
+ if(ids.length)go(ids.find(i=>i>index)??ids[0])
+}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();el(e.key==='ArrowLeft'?'back':'next').click()}
+ if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();if(!e.repeat)el('show').click()}
+})
+document.addEventListener('click',e=>{if(e.detail&&e.target.matches('button'))e.target.blur()})
+go(0);setInterval(update,200)
+</script></body></html>

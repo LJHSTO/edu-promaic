@@ -14,13 +14,13 @@ import { requireThat } from './store.js';
 
 export const commentInput = z.strictObject({ run: id, text: z.string().trim().min(1).max(240) });
 
-async function roster(store, room, lesson) {
+async function roster(store, room, lesson, contrasts) {
   const members = await store.all('SELECT a.id,a.profile FROM accounts a JOIN members m ON a.id=m."user" WHERE m.room=? ORDER BY m.joined', room);
   const runs = await store.all('SELECT r."user",r.id,r.summary,r.updated,c.record FROM runs r LEFT JOIN return_checks c ON c.run=r.id WHERE r.room=? AND r.lesson=? ORDER BY r.round ASC', room, lesson);
   const groups = new Map();
   for (const row of runs) {
     if (!groups.has(row.user)) groups.set(row.user, []);
-    groups.get(row.user).push(readSummary(store, row));
+    groups.get(row.user).push(readSummary(store, row, contrasts));
   }
   return members.map(({ id, profile }) => {
     const attempts = groups.get(id) ?? [];
@@ -49,9 +49,10 @@ function counts(rows) {
 
 export async function classOverview(store, teacher, { room, lesson }) {
   await ownedRoom(store, teacher, room);
-  const rows = await roster(store, room, lesson);
+  const contrasts = new Map();
+  const rows = await roster(store, room, lesson, contrasts);
   const unit = lessonById(lesson);
-  const { board, totals, basis } = planDiscussion(unit, rows);
+  const { board, totals, basis } = planDiscussion(unit, rows, contrasts);
   return { rows, aggregate: { ...counts(rows), returns: totals }, board, basis, patterns: unit.patterns, prompt: unit.discussion };
 }
 

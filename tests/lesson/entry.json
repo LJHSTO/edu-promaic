@@ -1,0 +1,27 @@
+{
+  "host": {
+    "database": "postgres",
+    "os": "darwin",
+    "arch": "arm64",
+    "node": "v26.13.0",
+    "logicalCores": 10
+  },
+  "simultaneous": 30,
+  "registration": {
+    "counts": {
+      "200": 30
+    },
+    "p50": 571.283,
+    "p95": 1113.378,
+    "max": 1114.564
+  },
+  "login": {
+    "counts": {
+      "200": 30
+    },
+    "p50": 557.682,
+    "p95": 1109.604,
+    "max": 1110.036
+  },
+  "integrity": true
+}

@@ -19,3 +19,18 @@ test('E2E-46 答辩彩排 · 教师退出后观察两名学生，复算邀请并
     'comparison', 'graph', 'approved', 'independent'
   ]);
 });
+
+test('E2E-47 从首题误选到课堂讨论，缺少理由不投屏，班情更新后旧备课提案失效', async () => {
+  const stages = [];
+  const capture = async (page, stage) => {
+    stages.push(stage);
+    if (stage === 'before-answer') assert.equal(await page.locator('.invitation,.invitation-cue').count(), 0);
+    if (stage === 'unpaired') assert.equal(await page.locator('.teacher-return .board-proposal').count(), 0);
+    if (stage === 'board') assert.equal(await page.locator('.account-name:visible,.roster:visible').count(), 0);
+  };
+  await rehearse({ lesson: true, check: true, capture, viewport: { width: 1280, height: 720 } });
+  assert.deepEqual(stages, [
+    'watch', 'wait', 'before-answer', 'invite', 'probe', 'table', 'return', 'plan', 'independent',
+    'first-pass', 'preview', 'follow-up', 'reason', 'unpaired', 'paired', 'summary', 'board', 'explain', 'stale'
+  ]);
+});
