@@ -4,13 +4,15 @@
 
 [答辩 PPT](docs/slides/知点-主动智能体课程答辩.pptx) · [投屏 PDF](docs/slides/知点-主动智能体课程答辩.pdf) · [讲稿与问答](docs/slides/答辩讲稿.md) · [彩排入口与提词器](docs/slides/README.md)
 
-知点是面向微积分翻转课堂的主动学习智能体。学生做题前在 OpenMAIC 课件上预测，做题时知点把两次判断放在一起，决定继续等待、先征求同意，还是启动一项小检查。老师也可以预先指定关注人数。同类误选达到设定人数时，系统会准备一份带课件原声的开场建议，交给老师审核。
+大一学生课前预习，任课老师据此安排高数课上的讨论。看一份[联调作业](tests/lesson/pair.png)。学生独立题答对，第二次数值也选对了，选的理由却指向另一个数。老师决定要不要重讲时，可以往前看知点在学生开口前做了什么，也可以直接把[新题](tests/lesson/课堂辨析题.pdf)带进教室。
+
+[从预习到课堂讨论，1 分 53 秒](docs/slides/课前到上课.mp4) · [自己换一个选项试试](docs/slides/README.md) · [作业、选题缺陷与复验](tests/lesson/README.md) · [公网应用 9068bf1](https://github.com/LJHSTO/edu-promaic/commit/9068bf177bfd3310367b12aa1741b9137971557f)
 
 ## 交叉用户测试
 
 [TanTeam 反馈与 29 张复验截图](tests/TanTeam互测整改.md) · [先前组内预检](tests/公网黑盒交叉测试-20261224.md) · [观察员计时页](tests/首次使用计时.html) · [安全整改与等保对照](docs/software/等保三级软件整改与复验.md) · [12 月 24 日组内验收 PDF](docs/retrospection/知点公网复验与安全整改.pdf)
 
-[TanTeam 的原始互测表](https://github.com/Cloudlove93/SkillStudio/blob/f5e205c1166505d9f2243725545657d3eaa833ff/tests/Edu-ProMAIC_agent_demo_user_test/%E7%94%A8%E6%88%B7%E6%B5%8B%E8%AF%95%E8%A1%A8-%E5%AD%A6%E7%94%9F%E7%89%88.md)记录了 21 项通过、12 项部分通过，推荐分 8/10。[本次发布](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20)修复分屏下的退出和翻页、输入截断、发送后焦点丢失等问题。学生只提问时保留记录，第一次提交预测后才计入进行中。
+[TanTeam 的原始互测表](https://github.com/Cloudlove93/SkillStudio/blob/f5e205c1166505d9f2243725545657d3eaa833ff/tests/Edu-ProMAIC_agent_demo_user_test/%E7%94%A8%E6%88%B7%E6%B5%8B%E8%AF%95%E8%A1%A8-%E5%AD%A6%E7%94%9F%E7%89%88.md)记录了 21 项通过、12 项部分通过，推荐分 8/10。[12 月 24 日互测修订](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20)修复分屏下的退出和翻页、输入截断、发送后焦点丢失等问题。学生只提问时保留记录，第一次提交预测后才计入进行中。
 
 验证主动性时，试着只改变前一次预测。两条选择都指向同一误解时，知点会先展示证据并询问。只有一条误选时，知点留出自查时间。此时查阅资料或写笔记，等待计时会暂停。
 
@@ -31,9 +33,9 @@
 
 ## 从学生的一次误选到教师的下一节课
 
-[系统架构与中间件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [技术选型](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [公网课堂 081ac20](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20)
+[系统架构与中间件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [技术选型](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [9068bf1](https://github.com/LJHSTO/edu-promaic/commit/9068bf177bfd3310367b12aa1741b9137971557f)
 
-- 学生端用 LangGraph 条件路由决定时机。学生接受后，DeepSeek 可在本课工具和材料中选择活动。计算、判分和独立题禁助由课堂服务执行。
+- 学生端用 LangGraph 条件路由决定时机。接受本次邀请时，程序已限定移点检查。DeepSeek 从三段候选里选择引用和提示方式，课堂据此请学生先预测。计算、判分和独立题禁助由课堂服务执行。
 - 教师端采用有界工具循环。备课时可以检索 OpenMAIC 片段、计算两次操作的差异，再提交问题和课件建议。服务将触发证据、作答和待办一并写入 PostgreSQL 16，后台领取任务后再推理。
 - 教师可以沿同一次帮助查看触发依据、实际节点、模型请求和用量。对照三种介入偏好时不改动作答。确认提案后先存为草稿，发布的新版本只影响新开学习。
 
@@ -43,7 +45,7 @@
 
 教师打开“智能体运行”，选择一次主动邀请，展开“少一条线索，会怎样？”。服务端保留作答、偏好、间隔和提醒次数，逐条去掉预测、理由、信心或往次记录再运行决策函数。这个对照不会写入新作答，也不再请求模型。学生可以在拖动实验中追问“第一次呢？”，系统按同页、同种情形、同一控件的最近两次提交重算。
 
-[运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#invite)提供七条已脱敏的实测记录。先看同一次作答在三种提醒偏好下的判断，再看[学生接受邀请](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept)后，检索、选择和执行分别花了多少时间。对比[后台观察](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#automatic)与[教师要求动手比较](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#manual)，可以核对多出的一轮计算。
+[运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#invite)提供 10 条去标识的联调记录。先对照[预测 2 后等待](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#wait)和[预测 5 后先询问](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#evidence)，在后一条展开“只去掉本次预测”。再看[接受后的工具与引用](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept)。教师侧，两次自动观察都先查原声。模型一次[直接提交建议](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#automatic)，另一次[先做条件预演](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#prepared)。若是教师手动要求[动手比较](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#manual)，预演就是必做步骤。
 
 教师在本班的“智能体运行”中导出 JSON，点“分析导出文件”，再选择“打开本机记录”。分析页只在浏览器内读取文件，按记录重算 P95、模型用量和降级次数。关闭文件即可回到联调样本。
 
@@ -71,9 +73,9 @@
 
 ## 选对了，理由也成立吗？
 
-一次联调中，学生判断极限为 21，理由却选了“单独规定的值决定附近的趋势”。这两步分开记。教师点“课堂投屏”，全班看到一组新条件和两种解释。先讨论，再揭晓。投屏隐藏名单和原始作答。
+[周四一班的作业](tests/lesson/pair.png)中，极限选了 9，理由选了“单独规定的值决定附近的趋势。”可题里的单点值是 12。教师点“课堂投屏”，换一组数字，先听学生解释，再揭晓。若当时换选曲线断开的理由，投屏问题也会[随之变化](tests/lesson/contrast.json)。
 
-![课堂投屏中的新问题与两种理由](docs/software/media/defense/debate-room.png)
+![课堂投屏中的新问题与两种理由](tests/lesson/board-main.png)
 
 学生还可以直接说“用 0.01 的间隔列张表”，再说“再缩小十倍”。知点按当前课节和上一次间隔实际重算。选择“课程资料”能检索课件、听原声、跨设备收藏。进入独立题和回访时，当前答题页收起这些工具。
 
@@ -106,19 +108,23 @@ npm start
 
 需要复现公网存储行为时，参考 [PostgreSQL 快速启动](docs/software/PostgreSQL.md)，在独立测试环境运行 `bash tests/system/postgres.sh`。
 
-## 用两名学生复现主动判断
+## 亲手试一次课前预习和回访
 
-安装依赖并确认本机有 Chrome 后，在仓库根目录运行 `node scripts/rehearse.js`。脚本启动临时课堂，教师开观察后退出。两名学生预测不同，练习都选 4。第一人先自查，第二人收到邀请。此时可以自己操作师生两个窗口，查看数表、复算和待审建议。关闭窗口即可重新开始。临时班不连接公网数据库或模型。
+安装锁定依赖和 Chrome 后，在仓库根目录运行 `node scripts/rehearse.js --lesson`。学生窗口已做预测，第一道练习还没有提交。教师窗口停在学习概览。按[两分钟操作顺序](docs/slides/README.md)交完练习、独立题和两步回访，把理由换成“只要曲线在这一点断开，双侧极限就不存在。”检查匿名投屏上出现了哪一句解释。关掉两个窗口，下次可以重来。
 
-全程自动检查用 `node scripts/rehearse.js --check`。[两分钟操作顺序](docs/slides/README.md) · [E2E-46](tests/integration/测试用例.md#双人对照与教师离线备课)
+- `node scripts/rehearse.js --lesson --check` 自动检查从邀请到课堂讨论。单交数值时没有投屏题，交齐后保留所选解释，原首答不变。
+- `node scripts/rehearse.js --check` 自动检查教师退出后两名学生触发观察。教师重登复核，再将建议写入草稿。去掉 `--check` 可亲自接手审核。
+
+两种本机彩排都使用临时内存库和课包。真实模型运行见[公网联调](tests/lesson/README.md)。
 
 ## 工程验证
 
-[12 月 26 日回归](docs/software/media/engineering/20261226/verification.json)通过 220 项单元与集成测试、73 项专项评测、46 项浏览器测试、9 项 PostgreSQL 专项和 2 项受保护入口测试。33 项浏览器场景另在 PostgreSQL 复跑。核心引擎和后端的行覆盖率为 96.10%。[上一轮互测修订](https://github.com/LJHSTO/edu-promaic/pull/42)之后加入了双人对照彩排。
+[12 月 27 日回归](tests/lesson/verification.json)通过 223 项单元与集成、73 项专项、47 项浏览器、9 项 PostgreSQL 专项和 2 项受保护入口测试。33 项课堂浏览器场景在 PostgreSQL 上另跑一遍。核心引擎和后端行覆盖率 96.13%。[选题缺陷 #44](https://github.com/LJHSTO/edu-promaic/issues/44)通过改变错误理由复现，保留[十组前后对照](tests/lesson/contrast.json)。
 
 [40 条接口](docs/software/openapi.json)由 Zod 输入定义生成。登录保护可在“账号设置 → 账号与安全”下开启。账号恢复码和二次验证备用码请分开保管。
 
-在本机 PostgreSQL 16.16 上，30 个已登录的合成账号同步操作九课，关闭外部推理。10 分钟内 [3,600 次课堂请求](docs/software/media/engineering/20261226/classroom.json)全部成功，P95 为 46.408 ms。[另测集中入场](docs/software/media/engineering/20261226/entry.json)。公网用[独立联调班](docs/software/media/engineering/pg-model-17aaf95.json)观察到一次三轮工具调用，服务端在 2,019.43 ms 后生成待审提案。
+12 月 27 日，30 个已登录的合成账号在本机 PostgreSQL 16.16 上同步操作九课。关闭在线推理，十分钟内 [3,600 次课堂请求](tests/lesson/classroom.json)均成功，P95 为 52.564 ms。[另测集中入场](tests/lesson/entry.json) · [上一轮负载记录与测量方式](docs/software/code_quality.md)
+
 
 ```sh
 npm run check
