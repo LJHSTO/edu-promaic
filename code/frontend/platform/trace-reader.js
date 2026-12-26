@@ -45,6 +45,17 @@ function call({ attempted, ms, result, model, protocol, usage }) {
 const sources = ['teacher', 'observe', 'feedback', 'requested', 'accepted', 'protected'];
 const routes = ['online', 'local', 'fallback', 'protected'];
 
+function omissions(signals) {
+  if (signals == null) return;
+  const names = ['prediction', 'rationale', 'prior', 'confidence'];
+  const reduced = list(signals, names.length, item => {
+    check(typeof item.status === 'string');
+    return { signal: variant(item.signal, names), status: token(item.status), reason: token(item.reason) };
+  });
+  check(new Set(reduced.map(item => item.signal)).size === reduced.length);
+  return reduced;
+}
+
 function policy(timing) {
   if (!timing) return;
   const options = ['balanced', 'early', 'repeat'];
@@ -52,7 +63,7 @@ function policy(timing) {
     evidence: variant(item.evidence, options), status: token(item.status), reason: token(item.reason)
   }));
   check(new Set(variants.map(item => item.evidence)).size === 3);
-  return { current: variant(timing.current, options), variants };
+  return { current: variant(timing.current, options), variants, signals: omissions(timing.signals) };
 }
 
 function project(row) {
@@ -63,6 +74,7 @@ function project(row) {
     ms, spans, calls: list(row.calls, 12, call), timing: policy(row.timing),
     origin: variant(row.origin, sources), route: variant(row.route, routes),
     status: token(row.status), action: token(row.action), source: token(row.source), fn: token(row.fn),
+    cue: row.cue == null ? undefined : variant(row.cue, ['locate', 'contrast', 'predict']),
     fallback: token(row.fallback), trigger: row.trigger ? count(row.trigger.count) : null
   };
 }
