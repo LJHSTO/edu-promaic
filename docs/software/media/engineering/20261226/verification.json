@@ -1,0 +1,288 @@
+{
+  "date": "2026-12-26",
+  "application": "081ac20e9787cd32c699816c04b1e24210402d20",
+  "scope": "公网仅复核可用性、已授权联调班和公开静态文件。回归、彩排和负载均在本机隔离环境执行，合成账号，无外部推理。",
+  "environment": {
+    "database": "postgres",
+    "os": "darwin",
+    "arch": "arm64",
+    "node": "v26.13.0",
+    "logicalCores": 10,
+    "memoryGiB": 16,
+    "postgres": "16.16",
+    "browser": "Chrome"
+  },
+  "counts": {
+    "unitAndIntegration": 220,
+    "evaluation": 73,
+    "browser": 46,
+    "protectedEntry": 2,
+    "postgres": 9,
+    "postgresRerunSubsetOfBrowser": 33
+  },
+  "coverage": {
+    "scope": [
+      "code/backend/**/*.js",
+      "code/core_engine/**/*"
+    ],
+    "lines": 96.1,
+    "branches": 93.2,
+    "functions": 96.76
+  },
+  "checks": {
+    "syntax": "passed",
+    "lint": "passed",
+    "clones": 0,
+    "npmAuditReported": 0,
+    "rehearsal": "E2E-46",
+    "rehearsalStore": "in-memory SQLite",
+    "rehearsalViewport": "1280x720"
+  },
+  "performance": {
+    "commands": [
+      "node scripts/benchmark-platform.js --samples",
+      "node scripts/benchmark-entry.js"
+    ],
+    "storage": "isolated PostgreSQL 16.16",
+    "classroomMs": {
+      "requests": 3600,
+      "p50": 26.788,
+      "p95": 46.408,
+      "p99": 59.252,
+      "max": 63.514
+    },
+    "registrationMs": {
+      "counts": {
+        "200": 30
+      },
+      "p50": 593.616,
+      "p95": 1177.058,
+      "max": 1189.763
+    },
+    "loginMs": {
+      "counts": {
+        "200": 30
+      },
+      "p50": 574.888,
+      "p95": 1140.471,
+      "max": 1141.935
+    },
+    "sha256": {
+      "classroom.json": "8d8e7b46085c55523241c6c6b4a5d8e782064d6db4597332c395950c91e87d9a",
+      "entry.json": "489301c3f3a57873edc65560270c7e0f2fa2c3f7728eeff64b3ff859770a3981"
+    }
+  },
+  "publicSite": {
+    "url": "https://edu-foundation.ecnu.edu.cn/promaic/",
+    "health": true,
+    "ready": true,
+    "guestAccount": null,
+    "introByteRangeStatus": 206,
+    "assets": [
+      {
+        "path": "/",
+        "sha256": "faf91a5ede3d5f82d970efa6b042ca47834a2ed77b0cfda63b8791108146ab68"
+      },
+      {
+        "path": "/agent-flow.js",
+        "sha256": "875eba7c4b7a84540e661c770fcb7d252de5e14a01e699d55bdcad3a51cdc656"
+      },
+      {
+        "path": "/agent-stream.js",
+        "sha256": "df31cdd0e0ba86a4525600b621c401de63df554fae2a2cf9721639930bdbd7d1"
+      },
+      {
+        "path": "/agent.css",
+        "sha256": "5ef3d491ccba9c1bd947ab9b89cda7983777fc2242d0aabef9b08428d1ad09f2"
+      },
+      {
+        "path": "/app.css",
+        "sha256": "61bae2ecbff8eb1ca18b8b77280028243d66c6ddeaa9e0c6b3f6a22503cdc793"
+      },
+      {
+        "path": "/app.js",
+        "sha256": "bf6444a396c735b5b9e1be2ebc9f4a5ebad81e03b437b23876751714487bf151"
+      },
+      {
+        "path": "/auth.js",
+        "sha256": "14059ec453d42fbb5ca670c91f747f96fe46c7e974056cb46c1387a527f0b676"
+      },
+      {
+        "path": "/check.css",
+        "sha256": "855e1f7065ab1d4ee54596bf5db885f144a4702d19bd47abfbef5bb12cdb7401"
+      },
+      {
+        "path": "/check.html",
+        "sha256": "8231a48d703682a928e77de96027df9260eda8089e854dffa430cb29ef74f35c"
+      },
+      {
+        "path": "/check.js",
+        "sha256": "90c93e08e90e825f3a82a3beac7c34f7db0ba7d7d7c11b700135cdc3fa08151a"
+      },
+      {
+        "path": "/classroom-ui.js",
+        "sha256": "c876ffa1f54c238b5d1841168b0cc84f9b5fc52b2fe9d2e3005f46c496b60bc3"
+      },
+      {
+        "path": "/coach.js",
+        "sha256": "74ca62974166d432adbe224a031fd16ba1b81d917cb107941a4682dd8b864b0a"
+      },
+      {
+        "path": "/conversation.js",
+        "sha256": "636df5e9a4820b0deeb200163a57e3dd3daf99890dc089d4581e2c0b9cc883c3"
+      },
+      {
+        "path": "/course-cover.webp",
+        "sha256": "d0f307675d0f6ae50bb347745befd472b4cfdc6993354f0a2e32819eaf10eab9"
+      },
+      {
+        "path": "/discussion.js",
+        "sha256": "2b0ad8bc54347a7e25f72571504121c89bae0073282bef998a0c090cf584278f"
+      },
+      {
+        "path": "/drafts.js",
+        "sha256": "b5120756d329fe9b7bf018e10b680f7e8b71d0e0528bf88be33ccde048934cf8"
+      },
+      {
+        "path": "/editor.js",
+        "sha256": "14ecd3110b42ae496e9532caac4349f42eb5da7be0559700be3cf142b3c3b133"
+      },
+      {
+        "path": "/figure-question.js",
+        "sha256": "1c4a63617f2ecd0baec43307d84c4cd5ed93b89894b89f3e8d161fc39c1f8217"
+      },
+      {
+        "path": "/figure.js",
+        "sha256": "52e08ed925eb299512a72a2ae1fb85fdf409618bd4863a84e701182733f819cc"
+      },
+      {
+        "path": "/graph.js",
+        "sha256": "2aeef0dd3134c46313970fa6e65ef8465cf352bfdb77f8002285152fbe6cd6cb"
+      },
+      {
+        "path": "/guardrails.js",
+        "sha256": "9c705784092d3064c93adbb50d1f5cb22694e26535e443ddbc29d9074fd6008d"
+      },
+      {
+        "path": "/guidance.js",
+        "sha256": "413ca2ab8c758444c3031e2aeb8e0db4aa60f0fa3547219b315c1147246b397b"
+      },
+      {
+        "path": "/library.js",
+        "sha256": "c2fafe3d4cb691e308874f9e42e9577d47eff0dffc696b2194c030318874acd5"
+      },
+      {
+        "path": "/mark.svg",
+        "sha256": "ec9545625d805ebe17beffb729dd2d4625736ed5050f19cdb64085942d6e87c3"
+      },
+      {
+        "path": "/math-entry.js",
+        "sha256": "72839ca5bdb278850af0d68d431618d855b9a2ba588cd1c316187535e5003c9a"
+      },
+      {
+        "path": "/operations.js",
+        "sha256": "7a2f542e069637b6f6737422c12e883944157afe9f81757b80a123e1bfeaed34"
+      },
+      {
+        "path": "/page-questions.js",
+        "sha256": "4a7c23d1bb96bc32fdc4c3762721c8bffbffe26a74eeb03f26d63d3d823a9619"
+      },
+      {
+        "path": "/planning.js",
+        "sha256": "2de9720fb2327b7a16bb67f928e3b169636de9a31b05f130d482958e50ebb083"
+      },
+      {
+        "path": "/player.js",
+        "sha256": "4481ee7c72a87aa03fe7b78e47418267198c2050b2fe629159d69090a25de35e"
+      },
+      {
+        "path": "/preferences.js",
+        "sha256": "0e62342814f4f196cb25b31b238b2743206f2d3d898bb6cbc30ad5ee12bf3524"
+      },
+      {
+        "path": "/proactive.js",
+        "sha256": "1f437fdaeaf1bb5b558ce827fd9b71ac216650e08bc18932a2bb556dc5d0f302"
+      },
+      {
+        "path": "/record.js",
+        "sha256": "2a97c3278aa8fea9a34b79225f62eb7ba1476e8c44e0dd2fcbd8a95c95c9403c"
+      },
+      {
+        "path": "/replay.js",
+        "sha256": "774031ae80f4e150aa45d99b8ec9f75060483ae24c08a1abb7c1b2a3f21a7340"
+      },
+      {
+        "path": "/return.js",
+        "sha256": "dccde704cd0cdbf0c6b8b2a832fd86d51e516ceb843741aad279666855cc2401"
+      },
+      {
+        "path": "/security.js",
+        "sha256": "b124aa37a4af54d4ea1c8d91e07799f07d72536df598e0a2b62e67bc95dcbf42"
+      },
+      {
+        "path": "/spans.js",
+        "sha256": "d31486c6400167787e0f9c37377b401a3723e3b4ca9de3ff3a8a46ddd9a22d81"
+      },
+      {
+        "path": "/student.js",
+        "sha256": "b83f30abd99ad880946619f9efac4bc2dd33dad217b06c5bc9039158ded36e12"
+      },
+      {
+        "path": "/studio.css",
+        "sha256": "15d6c7a6ea7d7242e4ea57ad3d4e9a7159ebaf0af5f900adcf914e975836285a"
+      },
+      {
+        "path": "/study.js",
+        "sha256": "d85b12c5daf4d87266d7da749dad01f201042700343e39d29d5aff4053b5e2a4"
+      },
+      {
+        "path": "/symbols.js",
+        "sha256": "306b582550058779eec89e5781baaaa70c9fb5da5639573ad6d793e72da6b763"
+      },
+      {
+        "path": "/teacher-return.js",
+        "sha256": "bc60747f9cda1be824ff9d106d4af81b893ae82ce626637b37ec5a81c8d7be01"
+      },
+      {
+        "path": "/teacher.js",
+        "sha256": "c6f6e5fb8b12b1694ab13ee9f282ed7153d022dbc0c91f6c60026ad491614ec5"
+      },
+      {
+        "path": "/trace-reader.js",
+        "sha256": "2a5964fc7e96e28a639ae94d0a3a9ef6ca3909b44c7b1ff842226c2c312dfe22"
+      },
+      {
+        "path": "/trace-samples.js",
+        "sha256": "02bce54799aec40ff330495de8f65e3aecdfbd209ebfd4076e4d4058830593c6"
+      },
+      {
+        "path": "/trace-view.js",
+        "sha256": "b0035a2791335454fcafdbcc1b5bda5559003c34650e49838eb9debd498c6263"
+      },
+      {
+        "path": "/trace.css",
+        "sha256": "13e8cfb895cab8256a3da64e0536cf80e415d31f5b0cef0a8cc462c6af6d5a73"
+      },
+      {
+        "path": "/trace.html",
+        "sha256": "02a86913964fce2bdb5d1501e028ffd158bcb5a4ea6285159df90ab675695ddb"
+      },
+      {
+        "path": "/trace.js",
+        "sha256": "4391fd721ef62458c57b55f1ff3b1adcec6a8b5e5d7dc9ea54cb3d4256e3b99f"
+      },
+      {
+        "path": "/ui.js",
+        "sha256": "4e51fdc85a4ee6743d545c41b56843249288bd158a013077d26e737ebd67743f"
+      },
+      {
+        "path": "/watch.js",
+        "sha256": "d2c0f15644453508fb2b6b8edc127d97d06ce4a9ad66fd7605a2235e8e265939"
+      },
+      {
+        "path": "/workspace.js",
+        "sha256": "d96e0a5b006bc25d5f12c53c8440612cce30bd028aefd7b9a27c2bb021435344"
+      }
+    ]
+  }
+}

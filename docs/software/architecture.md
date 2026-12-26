@@ -4,6 +4,8 @@
 
 [交互架构](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [节点时间轴](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept) · [公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [运行记录样本](media/engineering/runtime-85db29d.json) · [接口说明](接口说明.md) · [OpenAPI 3.1](openapi.json) · [测试报告](code_quality.md)
 
+[12 月 26 日公网实例](media/engineering/20261226/public-runtime.json)可以在运行分析页本地加载。一次学生邀请没有调用模型。学生接受后，模型选择 `check_point`。另一名学生在教师退出后触发了备课，服务端依次执行 `search_openmaic`、`preview_conditions` 和 `propose_lesson`。[教师复算](media/engineering/20261226/compare.png) · [本机重复操作](../slides/README.md)
+
 ## 一次课堂事件如何走完两条路径
 
 ```mermaid

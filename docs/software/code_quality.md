@@ -1,5 +1,24 @@
 # 知点质量与性能记录
 
+## 2026 年 12 月 26 日　师生答辩班与课堂负载
+
+[公网版本 081ac20](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20) · [本次汇总](media/engineering/20261226/verification.json) · [交叉测试整改](../../tests/TanTeam互测整改.md) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions)
+
+**邀请依据。** 公网独立班使用合成账号。第一人预测 2 再选 4，服务返回等待。第二人预测 5 再选 4，课堂先询问。去掉预测后的动作是[保持安静](media/engineering/20261226/compare.png)。接受后，模型调用一次，选用 `check_point`。服务总时长 687.01 毫秒，其中模型调用 669.49 毫秒。误判后换数表和收起引导分别用时 7.53、5.83 毫秒，未再请求模型。
+
+**教师离线备课。** 教师在前两人提交后开启一次观察并退出。第三人误选达到一人阈值。处理器调用检索、条件预演、提交提案三个工具，服务端用时 1,801.41 毫秒。提案引用例题第 2 段，教师可听到原声，发布版保持 v1.0。[公开记录](media/engineering/20261226/public-runtime.json)仅保留教学工具、判断和耗时等字段，导入[运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html)可复核 7 条记录、4 次模型请求、3,897 tokens。[学生执行图](media/engineering/20261226/tutor-graph.png) · [教师执行图](media/engineering/20261226/teacher-graph.png) · [待审核建议](media/engineering/20261226/auto.png)
+
+**本机回归。** 220 项单元与集成、73 项专项评测、46 项浏览器、2 项受保护入口和 9 项 PostgreSQL 测试通过。33 项浏览器用例在 PostgreSQL 16.16 上复跑。行、分支、函数覆盖率分别为 96.10%、93.20%、96.76%，统计范围为后端与核心引擎。语法、静态检查、重复检查和依赖审计通过。新增 [E2E-46](../../tests/e2e/rehearsal.test.js) 用 3 个独立浏览器会话和内存 SQLite 跑完整彩排。
+
+| 负载范围 | 成功 / 请求 | P50 | P95 | P99 |
+|---|---:|---:|---:|---:|
+| 课堂全部操作 | 3,600 / 3,600 | 26.788 ms | 46.408 ms | 59.252 ms |
+| 其中提交答案 | 1,350 / 1,350 | 31.810 ms | 57.085 ms | 61.933 ms |
+| 另测集中注册 | 30 / 30 | 593.616 ms | 1,177.058 ms | 未汇总 |
+| 另测集中登录 | 30 / 30 | 574.888 ms | 1,140.471 ms | 未汇总 |
+
+macOS arm64，10 个逻辑核心，16 GiB，Node.js 26.13，PostgreSQL 16.16。使用本机 HTTP，关闭外部推理。课堂测量从登录后开始。30 个账号每 5 秒一批同步操作，10 分钟 120 批，首课十人阈值触发一次。耗时排序后取第 ⌈0.95 × 样本数⌉ 项。原始样本保留批次、操作、起始偏移和用时。复现时先按[数据库说明](PostgreSQL.md)指向隔离测试库，再分别执行 `node scripts/benchmark-platform.js --samples` 和 `node scripts/benchmark-entry.js`。[课堂样本](media/engineering/20261226/classroom.json) · [入场数据](media/engineering/20261226/entry.json)
+
 ## 2026 年 12 月 24 日　公网复验
 
 [发布提交 222adbf](https://github.com/LJHSTO/edu-promaic/commit/222adbf5311576f6f4d741ea7ec3b7e3811bfbc5) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51471587532) · [33 项复验](../../tests/公网黑盒交叉测试-20261224.md) · [运行数据](media/engineering/20261224/verification.json) · [安全整改](等保三级软件整改与复验.md)

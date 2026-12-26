@@ -1,12 +1,14 @@
 # 知点 Edu ProMAIC
 
-[进入微积分课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [观看产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2) · [填写交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [课程总结报告](docs/retrospection/课程总结报告.md) · [12 月 23 日课程报告 PDF](docs/retrospection/知点课程总结.pdf) · [12 月 24 日验收 PDF](docs/retrospection/知点公网复验与安全整改.pdf) · [答辩讲稿](docs/slides/答辩讲稿.md)
+[进入微积分课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [观看产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2) · [填写交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [课程报告](docs/report.md) · [报告 PDF](docs/retrospection/知点课程总结.pdf)
+
+[答辩 PPT](docs/slides/知点-主动智能体课程答辩.pptx) · [投屏 PDF](docs/slides/知点-主动智能体课程答辩.pdf) · [讲稿与问答](docs/slides/答辩讲稿.md) · [彩排入口与提词器](docs/slides/README.md)
 
 知点是面向微积分翻转课堂的主动学习智能体。学生做题前在 OpenMAIC 课件上预测，做题时知点把两次判断放在一起，决定继续等待、先征求同意，还是启动一项小检查。老师也可以预先指定关注人数。同类误选达到设定人数时，系统会准备一份带课件原声的开场建议，交给老师审核。
 
-## 12 月 24 日交叉测试
+## 交叉用户测试
 
-[TanTeam 反馈与 29 张复验截图](tests/TanTeam互测整改.md) · [先前组内预检](tests/公网黑盒交叉测试-20261224.md) · [观察员计时页](tests/首次使用计时.html) · [安全整改与等保对照](docs/software/等保三级软件整改与复验.md) · [发布与回归数据](docs/software/media/engineering/20261224/verification.json)
+[TanTeam 反馈与 29 张复验截图](tests/TanTeam互测整改.md) · [先前组内预检](tests/公网黑盒交叉测试-20261224.md) · [观察员计时页](tests/首次使用计时.html) · [安全整改与等保对照](docs/software/等保三级软件整改与复验.md) · [12 月 24 日组内验收 PDF](docs/retrospection/知点公网复验与安全整改.pdf)
 
 [TanTeam 的原始互测表](https://github.com/Cloudlove93/SkillStudio/blob/f5e205c1166505d9f2243725545657d3eaa833ff/tests/Edu-ProMAIC_agent_demo_user_test/%E7%94%A8%E6%88%B7%E6%B5%8B%E8%AF%95%E8%A1%A8-%E5%AD%A6%E7%94%9F%E7%89%88.md)记录了 21 项通过、12 项部分通过，推荐分 8/10。[本次发布](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20)修复分屏下的退出和翻页、输入截断、发送后焦点丢失等问题。学生只提问时保留记录，第一次提交预测后才计入进行中。
 
@@ -16,8 +18,8 @@
 |---|---|
 | 第一次使用 | [打开知点](https://edu-foundation.ecnu.edu.cn/promaic/)，在函数图下选示例或自己提问。Enter 发送，Shift+Enter 换行。问题只在当前页面计算。 |
 | 其他组测知点 | [给测试组的说明](tests/给测试组的说明.md) · [填写知点报告](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [Markdown 空表](tests/ProMAICagent_demo_user_test.md) |
-| 我们测其他组 | [按 33 题操作](tests/交叉测试操作指南.md) · [填写其他组报告](https://edu-foundation.ecnu.edu.cn/promaic/check.html#peer) · [通用空表](tests/XXXagent_demo_user_test.md) |
-| 复核工程实现 | [系统架构](docs/software/architecture.md) · [PostgreSQL 迁移与恢复](docs/software/PostgreSQL.md) · [原始测量与缺陷](docs/software/code_quality.md) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51471587532) |
+| 我们测其他组 | [已交回的 SkillStudio 报告](tests/SkillStudioagent_demo_user_test.md) · [按 33 题操作](tests/交叉测试操作指南.md) · [填写其他组报告](https://edu-foundation.ecnu.edu.cn/promaic/check.html#peer) · [通用空表](tests/XXXagent_demo_user_test.md) |
+| 复核工程实现 | [系统架构](docs/software/architecture.md) · [PostgreSQL 迁移与恢复](docs/software/PostgreSQL.md) · [原始测量与缺陷](docs/software/code_quality.md) · [自动检查](https://github.com/LJHSTO/edu-promaic/actions) |
 
 班级协作需要组织者私发学生邀请码，教师独立开班需一次性开班码。请先独立试用，再看下面的演示路径。
 
@@ -29,7 +31,7 @@
 
 ## 从学生的一次误选到教师的下一节课
 
-[系统架构与中间件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [技术选型](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [课堂版本 222adbf](https://github.com/LJHSTO/edu-promaic/commit/222adbf5311576f6f4d741ea7ec3b7e3811bfbc5)
+[系统架构与中间件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [技术选型](docs/software/architecture.md) · [真实调用与故障复验](docs/software/code_quality.md) · [OpenAPI 契约](docs/software/openapi.json) · [公网课堂 081ac20](https://github.com/LJHSTO/edu-promaic/commit/081ac20e9787cd32c699816c04b1e24210402d20)
 
 - 学生端用 LangGraph 条件路由决定时机。学生接受后，DeepSeek 可在本课工具和材料中选择活动。计算、判分和独立题禁助由课堂服务执行。
 - 教师端采用有界工具循环。备课时可以检索 OpenMAIC 片段、计算两次操作的差异，再提交问题和课件建议。服务将触发证据、作答和待办一并写入 PostgreSQL 16，后台领取任务后再推理。
@@ -104,11 +106,19 @@ npm start
 
 需要复现公网存储行为时，参考 [PostgreSQL 快速启动](docs/software/PostgreSQL.md)，在独立测试环境运行 `bash tests/system/postgres.sh`。
 
+## 用两名学生复现主动判断
+
+安装依赖并确认本机有 Chrome 后，在仓库根目录运行 `node scripts/rehearse.js`。脚本启动临时课堂，教师开观察后退出。两名学生预测不同，练习都选 4。第一人先自查，第二人收到邀请。此时可以自己操作师生两个窗口，查看数表、复算和待审建议。关闭窗口即可重新开始。临时班不连接公网数据库或模型。
+
+全程自动检查用 `node scripts/rehearse.js --check`。[两分钟操作顺序](docs/slides/README.md) · [E2E-46](tests/integration/测试用例.md#双人对照与教师离线备课)
+
 ## 工程验证
 
-[12 月 24 日互测修订版](https://github.com/LJHSTO/edu-promaic/actions/runs/51500934600)通过 220 项单元和接口测试、73 项专项评测、45 项浏览器测试、9 项 PostgreSQL 专项测试。教师后台观察、停顿复核、可选二次验证、跨设备续答与发布前校验均有独立用例。新版提供 40 条 API 路径。登录保护可在“账号设置 → 账号与安全”下开启，账号恢复码和二次验证备用码请分开保管。
+[12 月 26 日回归](docs/software/media/engineering/20261226/verification.json)通过 220 项单元与集成测试、73 项专项评测、46 项浏览器测试、9 项 PostgreSQL 专项和 2 项受保护入口测试。33 项浏览器场景另在 PostgreSQL 复跑。核心引擎和后端的行覆盖率为 96.10%。[上一轮互测修订](https://github.com/LJHSTO/edu-promaic/pull/42)之后加入了双人对照彩排。
 
-12 月 23 日通过 198 项单元与集成测试、73 项专项评测、36 项浏览器测试、8 项 PostgreSQL 专项测试。30 个已登录合成账号持续 10 分钟操作 9 节课，[3,600 次请求](docs/software/media/engineering/pg-classroom-17aaf95.json)全部成功，P95 为 53.288 ms。该项使用本机 HTTP，关闭模型。[公网合成班](docs/software/media/engineering/pg-model-17aaf95.json)另测到教师退出后一次三轮工具调用，2,019.43 ms 生成待审提案。
+[40 条接口](docs/software/openapi.json)由 Zod 输入定义生成。登录保护可在“账号设置 → 账号与安全”下开启。账号恢复码和二次验证备用码请分开保管。
+
+在本机 PostgreSQL 16.16 上，30 个已登录的合成账号同步操作九课，关闭外部推理。10 分钟内 [3,600 次课堂请求](docs/software/media/engineering/20261226/classroom.json)全部成功，P95 为 46.408 ms。[另测集中入场](docs/software/media/engineering/20261226/entry.json)。公网用[独立联调班](docs/software/media/engineering/pg-model-17aaf95.json)观察到一次三轮工具调用，服务端在 2,019.43 ms 后生成待审提案。
 
 ```sh
 npm run check
@@ -128,4 +138,4 @@ npm audit
 - [老师的 33 个检查项与复现路径](tests/交叉测试预检.md) · [模型问句与实际回复核对](tests/eval/问答复核.md) · [答辩讲稿](docs/slides/答辩讲稿.md)
 - [单元测试用例](tests/unit/测试用例.md) · [集成测试用例](tests/integration/测试用例.md) · [交叉测试空表](tests/ProMAICagent_demo_user_test.md)
 - [系统架构](docs/software/architecture.md) · [接口](docs/software/接口说明.md) · [决策依据](docs/algorithm/research.md) · [质量记录](docs/software/code_quality.md)
-- [提交与 GitHub 检查](https://github.com/LJHSTO/edu-promaic/pull/21) · [缺陷记录](https://github.com/LJHSTO/edu-promaic/issues?q=is%3Aissue%20%E7%BC%BA%E9%99%B7) · [许可证](LICENSE)
+- [提交与 GitHub 检查](https://github.com/LJHSTO/edu-promaic/actions) · [缺陷记录](https://github.com/LJHSTO/edu-promaic/issues?q=is%3Aissue%20%E7%BC%BA%E9%99%B7) · [许可证](LICENSE)
