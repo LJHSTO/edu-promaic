@@ -39,12 +39,12 @@ const events = z.discriminatedUnion('action', [
 export const submit = byRun.extend({ eventId: id, revision: z.number().int().nonnegative(), event: events });
 export const stale = '学习进度已在另一处更新，请刷新后继续。';
 
-export function readSummary(store, row) {
+export function readSummary(store, row, contrasts) {
   const data = { ...store.open('summary:' + row.id, row.summary), updated: row.updated };
   // Older summaries did not distinguish opening a lesson from submitting the first prediction.
   data.attempted ??= data.phase === 'complete' || data.phase === 'verification'
     || (data.phase === 'practice' && (!data.round || data.wrong > 0 || data.pendingNext));
-  return Object.hasOwn(row, 'record') ? attachCheck(store, data, row.record) : data;
+  return Object.hasOwn(row, 'record') ? attachCheck(store, data, row.record, contrasts) : data;
 }
 
 function feedbackOf(store, row) {

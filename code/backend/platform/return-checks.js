@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { buildReturnCheck, gradeReturnCheck, selectReturnFocus } from '../../core_engine/tutor/return-check.js';
+import { buildReturnCheck, gradeReturnCheck, returnContrast, selectReturnFocus } from '../../core_engine/tutor/return-check.js';
 import { day, id, requireRole } from './accounts.js';
 import { checkAssignment, selectTask } from './classes.js';
 import { requireThat } from './store.js';
@@ -46,8 +46,11 @@ function brief(row, record) {
   return { evidence, topic, stage, assigned, revision, due: later ?? assigned ?? due, completed, result };
 }
 
-export function attachCheck(store, row, encrypted) {
-  if (row.result) row.check = brief(row, openCheck(store, row.id, encrypted));
+export function attachCheck(store, row, encrypted, contrasts) {
+  if (!row.result) return row;
+  const record = openCheck(store, row.id, encrypted);
+  row.check = brief(row, record);
+  if (contrasts && record?.result) contrasts.set(row.id, returnContrast(row.lesson, record));
   return row;
 }
 

@@ -592,7 +592,11 @@ test('IT-R01 预览与布置核对教师、名单和进度，回访各步可接�
   assert.deepEqual(await student('study/return', confirm), done);
   assert.equal((await student('study/read', { run })).summary.result.firstPass, true);
   assert.equal((await student('study/notes')).notes.length, 1);
-  assert.equal((await teacher('teacher/overview', data)).rows[0].first.check.result.judgement, 'reason');
+  const snapshot = await teacher('teacher/overview', data);
+  assert.equal(snapshot.rows[0].first.check.result.judgement, 'reason');
+  const { exercise } = snapshot.board;
+  assert.equal(exercise.options[1 - exercise.key], done.report.reason.selected);
+  assert.doesNotMatch(JSON.stringify(snapshot.rows), /alternate|contrasts/);
   const report = await teacher('teacher/export', data);
   const row = Object.fromEntries(report.heading.map((name, i) => [name, report.rows[0][i]]));
   assert.deepEqual([row.回访结论, row.回访理由, row.首轮已作答], ['正确', '需核对', '是']);

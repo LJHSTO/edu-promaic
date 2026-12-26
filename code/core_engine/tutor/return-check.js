@@ -136,15 +136,47 @@ export function gradeReturnCheck(task, answer, why) {
   return { correct, justified, judgement, focus: correct && justified ? null : task.focus };
 }
 
+// Version 1 stored shuffled labels. Recover their authored meaning from the original
+// question, without exposing the answer key, persisting new fields or changing a mark.
+const bank = new Map();
+
+function authoredExample(lesson, focus, text) {
+  const key = lesson + '/' + focus;
+  if (!bank.has(key)) {
+    const entries = new Map();
+    for (let i = 0; i < 42; i++) {
+      const x = 3 + i % 7;
+      const example = builders[lesson](x, 2 + Math.floor(i / 7), focus === 'gap');
+      // In the sides lesson, even x with point focus has matching one-sided limits.
+      const shape = lesson === 'sides' && focus === 'point' ? x % 2 : null;
+      entries.set(example.text, { example, shape });
+    }
+    bank.set(key, entries);
+  }
+  return bank.get(key).get(text);
+}
+
+export function returnContrast(lesson, record) {
+  if (!record?.result || record.result.judgement === 'both' || record.task?.version !== 1) return;
+  const { task, selected, why, result } = record;
+  const template = authoredExample(lesson, task.focus, task.text);
+  if (!template) return;
+  const { example, shape } = template;
+  const alternate = result.justified ? example.answers.indexOf(task.answer.options[selected])
+    : example.reasons.indexOf(task.why.options[why]);
+  if (alternate > 0) return { focus: task.focus, alternate, shape };
+}
+
 // Discussion uses fresh parameters outside the independent question bank (where x is 3–9).
 const secondIdea = { sides: true, integral: true, tangent: true, chain: true, derivative: true, limits: true };
 
-export function discussionProblem(lesson, focus, kind, sequence) {
-  const x = 10 + (sequence % 4), k = 2 + (sequence % 5);
+export function discussionProblem(lesson, focus, kind, sequence, contrast) {
+  const raw = 10 + (sequence % 4), k = 2 + (sequence % 5);
+  const x = contrast?.shape == null ? raw : raw - raw % 2 + contrast.shape;
   const data = builders[lesson](x, k, focus === 'gap');
   const numbers = kind === 'calculation';
   const options = numbers ? data.answers : data.reasons;
-  const alternate = focus === 'gap' && secondIdea[lesson] ? 2 : 1;
+  const alternate = contrast?.alternate ?? (focus === 'gap' && secondIdea[lesson] ? 2 : 1);
   const key = (sequence + alternate) % 2;
   const pair = [String(options[0]), String(options[alternate])];
   return { text: data.text, options: key ? pair.reverse() : pair, key, answer: String(data.answers[0]), explanation: data.explanation };
