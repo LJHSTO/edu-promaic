@@ -1,0 +1,423 @@
+{
+  "release": "081ac20e9787cd32c699816c04b1e24210402d20",
+  "date": "2026-12-26",
+  "scope": "公网独立联调班，三名合成学生，记录按时间倒序。毫秒为服务端耗时。已移除账号、标识符、时间戳、课内消息和私人内容。",
+  "threshold": 1,
+  "online": true,
+  "opener": "只移动实心点，两侧靠近的高度会改变吗？",
+  "source": "GH-02-K02/worked/2",
+  "rows": [
+    {
+      "ms": 1801.41,
+      "origin": "teacher",
+      "status": "pending",
+      "action": "prepare",
+      "route": "online",
+      "revision": 0,
+      "source": "GH-02-K02/worked/2",
+      "trigger": {
+        "count": 1,
+        "focus": "point"
+      },
+      "spans": [
+        {
+          "start": 0.01,
+          "ms": 2.07,
+          "name": "read_class",
+          "status": "ok"
+        },
+        {
+          "start": 4.62,
+          "ms": 685.59,
+          "name": "choose_tool",
+          "status": "ok"
+        },
+        {
+          "start": 691.42,
+          "ms": 1.22,
+          "name": "search_openmaic",
+          "status": "ok"
+        },
+        {
+          "start": 694.79,
+          "ms": 586.53,
+          "name": "choose_tool",
+          "status": "ok"
+        },
+        {
+          "start": 1282.36,
+          "ms": 0.15,
+          "name": "preview_conditions",
+          "status": "ok"
+        },
+        {
+          "start": 1284.08,
+          "ms": 514.44,
+          "name": "choose_tool",
+          "status": "ok"
+        },
+        {
+          "start": 1799.57,
+          "ms": 0.96,
+          "name": "propose_lesson",
+          "status": "ok"
+        }
+      ],
+      "calls": [
+        {
+          "attempted": true,
+          "ms": 684.01,
+          "model": "deepseek-flash",
+          "protocol": "tools",
+          "usage": {
+            "input": 662,
+            "output": 34
+          },
+          "result": "ok",
+          "mode": "functions"
+        },
+        {
+          "attempted": true,
+          "ms": 584.75,
+          "model": "deepseek-flash",
+          "protocol": "tools",
+          "usage": {
+            "input": 1142,
+            "output": 34
+          },
+          "result": "ok",
+          "mode": "functions"
+        },
+        {
+          "attempted": true,
+          "ms": 512.41,
+          "model": "deepseek-flash",
+          "protocol": "tools",
+          "usage": {
+            "input": 1193,
+            "output": 103
+          },
+          "result": "ok",
+          "mode": "functions"
+        }
+      ]
+    },
+    {
+      "ms": 5.54,
+      "origin": "observe",
+      "status": "invite",
+      "reason": "CROSS_TASK_MATCH",
+      "action": "answer",
+      "route": "local",
+      "revision": 0,
+      "phase": "practice",
+      "steps": [
+        "guard",
+        "evidence",
+        "timing"
+      ],
+      "spans": [
+        {
+          "start": 1.62,
+          "ms": 0.02,
+          "name": "understand",
+          "status": "ok"
+        },
+        {
+          "start": 2.34,
+          "ms": 0.09,
+          "name": "observe",
+          "status": "ok"
+        }
+      ],
+      "calls": [],
+      "timing": {
+        "current": "balanced",
+        "variants": [
+          {
+            "evidence": "balanced",
+            "status": "invite",
+            "reason": "CROSS_TASK_MATCH"
+          },
+          {
+            "evidence": "early",
+            "status": "invite",
+            "reason": "EARLY_PREFERENCE"
+          },
+          {
+            "evidence": "repeat",
+            "status": "wait",
+            "reason": "WAIT_FOR_RETRY"
+          }
+        ],
+        "signals": [
+          {
+            "signal": "prediction",
+            "status": "wait",
+            "reason": "SINGLE_ATTEMPT",
+            "changesAction": true
+          }
+        ]
+      }
+    },
+    {
+      "ms": 5.83,
+      "origin": "feedback",
+      "status": "withdraw",
+      "action": "probe",
+      "route": "local",
+      "revision": 0,
+      "phase": "practice",
+      "steps": [
+        "guard",
+        "evidence",
+        "timing",
+        "recheck",
+        "withdraw"
+      ],
+      "spans": [
+        {
+          "start": 1.5,
+          "ms": 0.02,
+          "name": "understand",
+          "status": "ok"
+        },
+        {
+          "start": 2.25,
+          "ms": 0.04,
+          "name": "observe",
+          "status": "ok"
+        },
+        {
+          "start": 3.16,
+          "ms": 0.02,
+          "name": "probe",
+          "status": "ok"
+        }
+      ],
+      "calls": []
+    },
+    {
+      "ms": 7.53,
+      "origin": "feedback",
+      "status": "switch",
+      "action": "probe",
+      "route": "local",
+      "revision": 0,
+      "phase": "practice",
+      "steps": [
+        "guard",
+        "evidence",
+        "timing",
+        "recheck",
+        "switch"
+      ],
+      "spans": [
+        {
+          "start": 1.71,
+          "ms": 0.03,
+          "name": "understand",
+          "status": "ok"
+        },
+        {
+          "start": 2.52,
+          "ms": 0.03,
+          "name": "observe",
+          "status": "ok"
+        },
+        {
+          "start": 3.48,
+          "ms": 0.22,
+          "name": "probe",
+          "status": "ok"
+        }
+      ],
+      "calls": []
+    },
+    {
+      "ms": 687.01,
+      "origin": "accepted",
+      "status": "deliver",
+      "reason": "REQUESTED_HELP",
+      "action": "accept",
+      "route": "online",
+      "revision": 0,
+      "phase": "practice",
+      "source": "values-v1/0",
+      "cue": "predict",
+      "fn": "check_point",
+      "steps": [
+        "guard",
+        "evidence",
+        "timing",
+        "find_course_evidence",
+        "function-call",
+        "validate",
+        "check-values-point",
+        "bind-tool"
+      ],
+      "spans": [
+        {
+          "start": 1.93,
+          "ms": 0.02,
+          "name": "understand",
+          "status": "ok"
+        },
+        {
+          "start": 2.98,
+          "ms": 0.09,
+          "name": "observe",
+          "status": "ok"
+        },
+        {
+          "start": 4.46,
+          "ms": 3.3,
+          "name": "retrieve",
+          "status": "ok"
+        },
+        {
+          "start": 8.64,
+          "ms": 672.46,
+          "name": "plan",
+          "status": "ok"
+        },
+        {
+          "start": 682.22,
+          "ms": 0.21,
+          "name": "execute",
+          "status": "ok"
+        }
+      ],
+      "calls": [
+        {
+          "attempted": true,
+          "ms": 669.49,
+          "model": "deepseek-flash",
+          "protocol": "tools",
+          "usage": {
+            "input": 677,
+            "output": 52
+          },
+          "result": "ok",
+          "mode": "functions"
+        }
+      ]
+    },
+    {
+      "ms": 8.32,
+      "origin": "observe",
+      "status": "invite",
+      "reason": "CROSS_TASK_MATCH",
+      "action": "answer",
+      "route": "local",
+      "revision": 0,
+      "phase": "practice",
+      "steps": [
+        "guard",
+        "evidence",
+        "timing"
+      ],
+      "spans": [
+        {
+          "start": 2.89,
+          "ms": 0.04,
+          "name": "understand",
+          "status": "ok"
+        },
+        {
+          "start": 4.1,
+          "ms": 0.18,
+          "name": "observe",
+          "status": "ok"
+        }
+      ],
+      "calls": [],
+      "timing": {
+        "current": "balanced",
+        "variants": [
+          {
+            "evidence": "balanced",
+            "status": "invite",
+            "reason": "CROSS_TASK_MATCH"
+          },
+          {
+            "evidence": "early",
+            "status": "invite",
+            "reason": "EARLY_PREFERENCE"
+          },
+          {
+            "evidence": "repeat",
+            "status": "wait",
+            "reason": "WAIT_FOR_RETRY"
+          }
+        ],
+        "signals": [
+          {
+            "signal": "prediction",
+            "status": "wait",
+            "reason": "SINGLE_ATTEMPT",
+            "changesAction": true
+          }
+        ]
+      }
+    },
+    {
+      "ms": 34.94,
+      "origin": "observe",
+      "status": "wait",
+      "reason": "SINGLE_ATTEMPT",
+      "action": "answer",
+      "route": "local",
+      "revision": 0,
+      "phase": "practice",
+      "steps": [
+        "guard",
+        "evidence",
+        "timing"
+      ],
+      "spans": [
+        {
+          "start": 22.3,
+          "ms": 0.13,
+          "name": "understand",
+          "status": "ok"
+        },
+        {
+          "start": 24.87,
+          "ms": 0.88,
+          "name": "observe",
+          "status": "ok"
+        }
+      ],
+      "calls": [],
+      "timing": {
+        "current": "balanced",
+        "variants": [
+          {
+            "evidence": "balanced",
+            "status": "wait",
+            "reason": "SINGLE_ATTEMPT"
+          },
+          {
+            "evidence": "early",
+            "status": "invite",
+            "reason": "EARLY_PREFERENCE"
+          },
+          {
+            "evidence": "repeat",
+            "status": "wait",
+            "reason": "WAIT_FOR_RETRY"
+          }
+        ],
+        "signals": [
+          {
+            "signal": "prediction",
+            "status": "wait",
+            "reason": "SINGLE_ATTEMPT",
+            "changesAction": false
+          }
+        ]
+      }
+    }
+  ]
+}

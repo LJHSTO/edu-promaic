@@ -1,5 +1,7 @@
 # 沟通与协作计划
 
+[收到的反馈与处理](../../tests/TanTeam互测整改.md) · [本组对 SkillStudio 的报告](../../tests/SkillStudioagent_demo_user_test.md) · [答辩与交付](../report.md)
+
 12 月 24 日互测时，测试组用代号填写[交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html)，按实际操作导出。被测组汇总原始观察，保留未覆盖和失败项，按影响范围排定复测次序。12 月 31 日前复核公网入口、回放和恢复记录。
 
 本组测其他组时使用[通用表](https://edu-foundation.ecnu.edu.cn/promaic/check.html#peer)，列出被测作品、自己实际用的设备和版本。发给测知点的同学[简短说明](../../tests/给测试组的说明.md)，登录资料单独交接。双方核对原报告与复测记录的对应题号。

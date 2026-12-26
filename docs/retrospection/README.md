@@ -1,12 +1,16 @@
 # 项目复盘
 
-最新记录见[课程总结报告](课程总结报告.md)、[12 月 24 日复验 PDF](知点公网复验与安全整改.pdf)和[答辩讲稿](../slides/答辩讲稿.md)。[12 月 23 日报告](知点课程总结.pdf)保留当时的性能与架构数据。
+[课程报告首页](../report.md) · [12 月 26 日课程总结 PDF](知点课程总结.pdf) · [技术报告和参考资料](课程总结报告.md) · [答辩 PPT 与讲稿](../slides/README.md)
 
-12 月 23 日补齐[数据库迁移与回退](../software/PostgreSQL.md)及[集中注册缺陷复验](../software/code_review.md)。12 月 24 日本组完成[公网黑盒走查](../../tests/公网黑盒交叉测试-20261224.md)。其他组的独立反馈按[交叉测试操作指南](../../tests/交叉测试操作指南.md)另行收集。
+## 12 月交付
+
+- **26 日**　[复核公网资源与回归数据](../software/media/engineering/20261226/verification.json)，把“同错选项、不同预测”和教师离线备课写进[双人彩排](../../tests/e2e/rehearsal.test.js)。
+- **24 日**　[TanTeam 互测整改](../../tests/TanTeam互测整改.md)保留原表和复验截图。[本组测 SkillStudio](../../tests/SkillStudioagent_demo_user_test.md)含操作、自评与截图。更早的[组内预检](../../tests/公网黑盒交叉测试-20261224.md)和[安全整改 PDF](知点公网复验与安全整改.pdf)单独存档。
+- **23 日**　完成[数据库迁移与回退](../software/PostgreSQL.md)及[集中入场缺陷复验](../software/code_review.md)。
 
 ## 历史迭代
 
-- [需求与仓库整理复盘](sprint1_retrospective.md)：2026-10-13，根据课程 issue 整理交付物与本地演示。
-- [Scrum 流程复盘](week3_scrum_retrospective.md)：2026-11-04，记录漏卡问题、补录及自动化设置。
+- [需求与仓库整理复盘](sprint1_retrospective.md)　2026-10-13，根据课程 issue 整理交付物与本地演示。
+- [Scrum 流程复盘](week3_scrum_retrospective.md)　2026-11-04，记录漏卡问题、补录及自动化设置。
 
 每轮保留完成项、问题原因、检查结果和后续任务，持续收集学生与教师的使用反馈。
