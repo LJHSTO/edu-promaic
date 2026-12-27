@@ -34,7 +34,9 @@ test('UI-X01 投影答辩主线。真实课件按学生选择重算，支持键�
 });
 
 test('UI-X02 不点击求助或记数按钮。两次滑块操作触发邀请，预测后再打开副本，原图保持不变', async t => {
-  const page = await learner(t);
+  const page = await learner(t, { viewport: { width: 1560, height: 940 } });
+  const occupancy = scope => scope.locator('#controls-panel').evaluate(el => el.clientWidth / globalThis.innerWidth);
+  assert.ok(await occupancy(frame(page)) > 0.97, '大屏下控制区应占满课件宽度');
   const slider = frame(page).locator('#x_pos-slider');
   await slider.press('ArrowRight');
   await count(page, 1);
@@ -50,6 +52,7 @@ test('UI-X02 不点击求助或记数按钮。两次滑块操作触发邀请，�
   await press(page, '在课件副本中核对');
   const copy = page.frameLocator('#modal iframe');
   await copy.locator('#chain_multiplier-display').getByText(displayed).waitFor();
+  assert.ok(await occupancy(copy) > 0.97, '课件副本也应占满整行');
   await press(page, '原图', page.locator('#modal'));
   await copy.locator('#chain_multiplier-display').getByText(original).waitFor();
   await press(page, '关闭', page.locator('#modal'));

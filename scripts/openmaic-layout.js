@@ -41,5 +41,8 @@ export function chainLayout(raw) {
   page = patch(page, /\/\/ Draw inner tangent arrow[\s\S]+?\/\/ Highlight effect/, '// Highlight effect');
   page = patch(page, /ctx\.globalAlpha = 0\.4;\s*drawFunctionLine/, 'ctx.globalAlpha = 0.85; drawFunctionLine');
   page = patch(page, /#8b5cf6/g, '#a687ff');
+  page = patch(page, /  if \(k === 1\) \{\s*explanation\.textContent =[\s\S]*?\/\/ Update slider displays/,
+    "  explanation.textContent = fp === 0 ? '外层导数为 0，乘上 k 后仍是 0' : " +
+    "k === 1 ? '内层导数是 1，两列读数相同' : '内层导数为 ' + k.toFixed(1) + '，它是式中的乘数';\n\n  // Update slider displays");
   return page;
 }

@@ -24,7 +24,10 @@ function labBridge() {
     const pair = sliders.map(control => Number(control.value));
     // Canvas drags produce continuous positions. Snap the actual graph to the
     // same ticks used by both the keyboard and the server before recording.
-    if (secant && pair[1] - pair[0] < 0.14999) pair[0] = Math.max(-3, pair[1] - 0.15);
+    if (secant && pair[1] - pair[0] < 0.14999) {
+      pair[0] = Math.max(-3, pair[1] - 0.15);
+      pair[1] = Math.max(pair[1], pair[0] + 0.15);
+    }
     restore(pair);
     post('promaic:reading', { input: sliders.map(control => Number(control.value)), gesture, token });
   }
