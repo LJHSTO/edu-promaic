@@ -57,7 +57,7 @@ function tallies(stats, values, expected) {
   }
 }
 
-async function actualRun(formula, inputs) {
+async function actualRun(formula, inputs, only) {
   const lab = labFixture();
   await lab.act('page');
   if (formula) {
@@ -65,7 +65,8 @@ async function actualRun(formula, inputs) {
     await lab.act('labConfirm');
   } else await lab.act('labTarget', { goal: 'outer' });
   for (const row of inputs) await lab.sample(row);
-  const view = await lab.review();
+  if (only) await lab.act('labHelp', { only });
+  const view = only ? lab.view() : await lab.review();
   return { view, route: lab.run.experiment.plan?.chosen?.preview.visits ?? [] };
 }
 
@@ -129,4 +130,27 @@ export async function formulaGrid() {
     }
   }
   return { combinations, unique: unique.length, total: rows.length, depths, stats, rows };
+}
+// Independent fixtures for a second question: is one reusable counterexample enough?
+// One candidate per display-equivalence class. No tagged real learner data.
+export function adjustableExamples() {
+  const specs = groups().map(g => setup(g.guess, g.formula)).filter(s => s.different.size);
+  const separatesAll = input => specs.every(s => s.different.has(key(input)));
+  const universal = grid.filter(separatesAll);
+  const examples = [];
+  for (const spec of specs) {
+    assert.ok(spec.equal.length >= 2);
+    for (const end of spec.equal) {
+      const first = spec.equal.find(row => row !== end);
+      const canSeparate = input => spec.different.has(key(input));
+      async function run(only) {
+        const { route, view } = await actualRun(spec.formula, [first, end], only);
+        if (!route.length) assert.equal(view.reason, 'NO_SEPARATION');
+        validateMoves(route, end, spec.guess);
+        return route;
+      }
+      examples.push({ formula: spec.formula, first, end, canSeparate, run });
+    }
+  }
+  return { ks, xs, examples, unique: specs.length, universal };
 }

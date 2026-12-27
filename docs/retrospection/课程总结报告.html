@@ -99,7 +99,7 @@ blockquote{margin:19px 0 0;border-left:3px solid var(--blue);padding:11px 15px;b
 .p9 blockquote{margin-top:11px}
 .p2 .columns img{max-height:154px}
 .p2 h3{margin-top:18px}
-.p8 td,.p8 th{padding:11px 10px}
+.p8 td,.p8 th{padding:7px 10px}
 .p11 h3,.p12 h3,.p14 h3{margin-top:28px}
 .p15 .sources li{padding:11px 0;font-size:14.5px}
 </style></head><body>
@@ -431,11 +431,13 @@ blockquote{margin:19px 0 0;border-left:3px solid var(--blue);padding:11px 15px;b
 </tr>
 </tbody>
 </table>
-<h3>结果支持什么结论</h3>
-<p>替换候选算式后，通用求值器可以继续用。沿用旧条件会漏掉 52 条。人也可以针对每种算式重新推导条件，开发成本将随可写的算式增加。当前设计把这些变化集中在表达式和课件描述里。</p>
-<p>这批序列中，所有需要建议的情况只改一个量就够。两步搜索的收益出现在上一页的原点。这里刻意选取了相符和冲突两类输入，不能把比例当成课堂发生率。</p>
+<p>121 条中需要建议的情况都只差一步。输入经过特意挑选，比例不代表课堂发生率。</p>
+<h3>既然要举例，为什么不直接给一组数？</h3>
+<p>另做一轮选数对照。(3, −1) 可以把 60 类不同算式逐一和课件公式分开。但在 3,705 种猜想和当前位置的组合里，只有 70 种能只改一个量到达这个点。</p>
+<p>给简单办法多些选择。把 k 或 x 分别改为 1、2 试算，一步无效就试两个量的组合。3,698 种一步、7 种两步，最短步数与课堂版打平。1 和 2 是按同一网格选出的整数。</p>
+<p>只准改 x 时，两种做法都找到 2,858 个有解位置。限定在 1 和 2，最远要跨 80 格。课堂可从其他整数中就近选，最远 40 格。这是坐标变化量，键盘都能一次输入。</p>
 <blockquote>
-<p><a href="https://github.com/LJHSTO/edu-promaic/blob/main/tests/eval/investigation.test.js">评估用例 EV-X01、EV-X02</a>由独立程序重算显示值、移动限制和最短步数。<a href="https://github.com/LJHSTO/edu-promaic/blob/main/tests/investigation/README.md">脚本与输出</a>可复现两张表。</p>
+<p><a href="https://github.com/LJHSTO/edu-promaic/blob/main/tests/eval/investigation.test.js">独立评估</a> · <a href="https://github.com/LJHSTO/edu-promaic/blob/main/tests/investigation/shortcuts.json">固定反例与短规则的 11,115 次执行</a> · <a href="https://github.com/LJHSTO/edu-promaic/blob/main/tests/investigation/README.md">方法与实测</a>。后一轮对每个组合分别测不限轴、只改 k 和只改 x。</p>
 </blockquote></article><footer><span><a href="https://edu-foundation.ecnu.edu.cn/promaic/">edu-foundation.ecnu.edu.cn/promaic/</a></span><span>2026.12.27　　　 08　/　15</span></footer></section>
 <section class="sheet p9"><header><div class="logo"><i>∂</i>知点　Edu ProMAIC</div><span>智能软件工程实践　 /　课程总结报告</span></header><article><div class="eyebrow">08　 /　课件接入</div><h2>区间变窄了，靠近的是哪一点？</h2><p class="lead">换到《导数》的割线实验，学生要在 y = x² 上估计 x = 1 的导数。取 [−1, 1]，再收窄到 [−0.5, 0.5]。区间的确更短，两次斜率却都是 0。新区间甚至没有包含目标点。</p>
 <div class="split"><img alt="secant-graph" src="../../tests/investigation/images/secant-graph.png"/><p>两端为 a、b 且 a ≠ b 时，割线斜率是 a + b。保持宽度为 1，把区间平移到 [0.5, 1.5]，斜率变为 2。学生便能单独看出区间位置的作用。</p></div>

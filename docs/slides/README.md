@@ -41,6 +41,7 @@ node scripts/rehearse-experiment.js
 | 老师的追问 | 调出页码 | 核对材料 |
 |---|---|---|
 | 一句条件判断能不能完成？ | 8、10 | [固定猜想与换猜想两组对照](../../tests/investigation/README.md)。固定题上专用条件打平，换猜想后比较能否沿用 |
+| 给全班一组反例就够吗？ | 15 | [更强的短规则](../../tests/investigation/shortcuts.json)。各试 1 和 2，最短步数打平。限定轴以后，再看怎样选近处的整数 |
 | 为什么一定要两步？ | 6、15 | [起点、限制与终点](../software/主动实验智能体.md)。学生可同时改两格，建议按每步只动一个量来设计 |
 | 选路时模型能做什么？ | 9、16、18 | [真实调用](../../tests/investigation/online.json)。录像约 1 分 13 秒开始转写猜想，约 1 分 40 秒可看试算路径 |
 | 是不是只做了一道题？ | 17 | [割线实验](../../tests/investigation/images/secant-invite.png)。换目标点，保持相同操作。两节课接入实验选择，九课都有原有课堂功能 |

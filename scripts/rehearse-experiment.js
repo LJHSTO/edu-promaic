@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { createPlatformServer } from '../code/backend/platform/server.js';
 import { createStore } from '../code/backend/platform/store.js';
-import { credentials, press } from '../tests/e2e/platform-driver.js';
+import { credentials, press, settle } from '../tests/e2e/platform-driver.js';
 
 export async function openLab({ viewport, infer, headless = true, lesson = 'chain', browser: running, store = createStore() } = {}) {
   const server = createPlatformServer({ store, infer, base: '/promaic' });
@@ -47,9 +47,21 @@ export async function recordPair(page, pair) {
   await press(page, '记下读数');
 }
 
+// Match the live two-minute walkthrough. Only edit k when the learner
+// chooses both coordinates, and confirm that Enter actually added a row.
+async function enterReading(page, row, x, k) {
+  const controls = page.locator('#lab-bar input[type=number]');
+  if (k !== undefined) await controls.first().fill(String(k));
+  const position = controls.nth(1);
+  await position.fill(String(x));
+  await position.press('Enter');
+  await page.locator('.lab-record tbody tr').nth(row - 1).waitFor();
+  await settle(page);
+}
+
 export async function checkReplan(page, snapshot = async () => {}) {
-  await recordPair(page, [1, 1.5]);
-  await recordPair(page, [1, 2]);
+  await enterReading(page, 1, 1.5);
+  await enterReading(page, 2, 2);
   const stage = page.locator('.lab-card');
   await page.locator('.lab-card[data-stage=invite]').waitFor();
   await snapshot('invitation');
@@ -57,7 +69,7 @@ export async function checkReplan(page, snapshot = async () => {}) {
   assert.match(await stage.innerText(), /第 1 \/ 1 步/);
   await snapshot('one');
   await press(page, '我来选数', stage);
-  await recordPair(page, [1, 0]);
+  await enterReading(page, 3, 0);
   assert.match(await stage.innerText(), /原来 1 步，现在要 2 步/);
   await snapshot('two');
   await press(page, '查看试算记录');
@@ -65,7 +77,7 @@ export async function checkReplan(page, snapshot = async () => {}) {
   await snapshot('search');
   await press(page, '关闭', page.locator('#modal'));
   await press(page, '我来选数', stage);
-  await recordPair(page, [3, 1]);
+  await enterReading(page, 4, 1, 3);
   const summary = await page.locator('.lab-finding').innerText();
   assert.match(summary, /能区分算法/);
   assert.match(summary, /18\.00/);
@@ -82,7 +94,7 @@ export async function rehearseExperiment(check) {
       console.log('实操通过。原计划一步，学生换数后重新计算为两步，学生自己选出有区分力的数后结束引导。');
       return;
     }
-    console.log('一次性本地课堂已就绪。先记当前读数，再把 x 改为 2 并记下。关闭页面即结束。');
+    console.log('本机课堂已就绪。保持 k = 1。把 x 改为 1.5，回车，再改为 2，回车。停手等待邀请。关闭课堂页即结束。');
     await opened.page.waitForEvent('close', { timeout: 0 });
   } finally {
     await opened.finish();
