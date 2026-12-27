@@ -34,7 +34,7 @@ export function privacy() {
 
 export function inferenceOption(app, value, teacher) {
   if (!app.state.connected) return p('当前使用课程材料和互动检查。', 'muted');
-  const scope = teacher ? '仅发送课包和班级汇总。' : '发送课内材料、学习摘要、选填思路和相关对话。';
+  const scope = teacher ? '仅发送课包和班级汇总。' : '发送课内材料、学习摘要、选填思路和相关对话。在实验中，可另选发送猜想或最近四组读数供选路。';
   return check('启用 DeepSeek 在线讲解。' + scope, 'allowInference', value);
 }
 

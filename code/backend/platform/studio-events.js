@@ -21,6 +21,7 @@ export const courseEvents = [
 export const studioActions = new Set(courseEvents.map(schema => schema.shape.action.value));
 
 function requireRange(scene, event) {
+  requireThat(!['GH-03-K01', 'GH-04-K03'].includes(scene.point), '本页需要同时记录两个参数，请刷新课件。', 409);
   const slider = scene.ranges?.[event.index];
   requireThat(slider, '课件中没有这个参数。');
   const intervals = { 'GH-02-K01': [[-1, 5], [-8, 8], [-1, 9]], 'GH-02-K02': [null, null, null, null] };

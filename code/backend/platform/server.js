@@ -15,12 +15,13 @@ import { openConfigured } from './postgres.js';
 const ui = new URL('../../frontend/', import.meta.url);
 const scripts = ['app', 'ui', 'auth', 'security', 'student', 'teacher', 'study', 'graph', 'coach', 'trace', 'conversation',
   'symbols', 'workspace', 'player', 'preferences', 'editor', 'record', 'replay', 'guidance', 'return', 'teacher-return', 'library', 'drafts', 'discussion', 'planning', 'operations', 'agent-stream', 'spans', 'watch', 'agent-flow',
-  'trace-reader', 'trace-samples', 'trace-view', 'figure-question', 'math-entry', 'page-questions'];
+  'lab-traces', 'lab-proof', 'lab-bar', 'lab-cards', 'lab-panel', 'lab-stream', 'trace-reader', 'trace-samples', 'trace-view', 'figure-question', 'math-entry', 'page-questions'];
 const assets = new Map([
   ['/', 'platform/index.html'], ['/trace.html', 'platform/trace.html'], ['/trace.css', 'platform/trace.css'],
-  ['/app.css', 'platform/app.css'], ['/studio.css', 'platform/studio.css'], ['/agent.css', 'platform/agent.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],
+  ['/app.css', 'platform/app.css'], ['/lab.css', 'platform/lab.css'], ['/studio.css', 'platform/studio.css'], ['/agent.css', 'platform/agent.css'], ['/mark.svg', 'platform/mark.svg'], ['/course-cover.webp', 'platform/course-cover.webp'],
   ...['html', 'css', 'js'].map(ext => ['/check.' + ext, '../../tests/cross-user/check.' + ext]),
   ...scripts.map(name => ['/' + name + '.js', 'platform/' + name + '.js']),
+  ['/experiment-space.js', '../core_engine/tutor/experiment-space.js'], ['/experiment-search.js', '../core_engine/tutor/experiment-search.js'],
   ['/proactive.js', 'proactive.js'], ['/classroom-ui.js', 'classroom-ui.js'],
   ['/figure.js', '../core_engine/learning_agent/figure.js'], ['/guardrails.js', '../core_engine/learning_agent/guardrails.js']
 ]);

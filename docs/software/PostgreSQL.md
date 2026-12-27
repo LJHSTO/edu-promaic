@@ -1,5 +1,8 @@
 # PostgreSQL 16 课堂存储与恢复
 
+[PG-X01](../../tests/postgres/investigation.test.js)用独立库复现了实验重算。学生先接受一步建议，改到原点后得到两步，测试用相同编号重发并重开连接。新版进度、两步方案及唯一回执仍然相符，教师只有一条改数轨迹。本轮沿用原有表结构，课堂详情中保存实验状态，提交回执继续按记录、编号与版本判重。
+
+
 [系统架构](architecture.md) · [运行环境](deployment.md) · [迁移与并发用例](../../tests/postgres/classroom.test.js) · [实测数据](code_quality.md) · [表结构](../../code/backend/platform/schema.js)
 
 12 月 23 日，公网课堂将原有 SQLite 数据迁入 PostgreSQL 16.16。课堂服务通过本机 Unix 套接字连接，学生端、教师端和后台备课共用一套数据。SQLite 用于本地快速启动和可携带的恢复副本。

@@ -1,0 +1,231 @@
+{
+  "commit": "99ea6694882bb06686b66d9083eef8277f0a04d1",
+  "method": "九课各选择一种预测与误选同类的练习路径。关闭模型、模拟先预测和模拟做对比。使用受控的函数调用返回值。比较邀请、接受、第一次核对未过、第二次通过，不比较讲解文案。",
+  "rows": [
+    {
+      "lesson": "values",
+      "route": [
+        "invite",
+        "deliver",
+        "switch",
+        "withdraw"
+      ],
+      "equal": {
+        "route": true,
+        "first": true,
+        "next": true
+      },
+      "menu": [
+        [
+          "check_point"
+        ]
+      ],
+      "source": [
+        "values-v1/0",
+        "values-v1/2"
+      ],
+      "first": "只移动一个点",
+      "next": "对照两次观察"
+    },
+    {
+      "lesson": "functions",
+      "route": [
+        "invite",
+        "deliver",
+        "switch",
+        "withdraw"
+      ],
+      "equal": {
+        "route": true,
+        "first": true,
+        "next": true
+      },
+      "menu": [
+        [
+          "check_point"
+        ]
+      ],
+      "source": [
+        "functions-v1/0",
+        "functions-v1/2"
+      ],
+      "first": "找纵坐标",
+      "next": "读一行数表"
+    },
+    {
+      "lesson": "limits",
+      "route": [
+        "invite",
+        "deliver",
+        "switch",
+        "withdraw"
+      ],
+      "equal": {
+        "route": true,
+        "first": true,
+        "next": true
+      },
+      "menu": [
+        [
+          "check_point"
+        ]
+      ],
+      "source": [
+        "limits-v1/0",
+        "limits-v1/2"
+      ],
+      "first": "只移动一个点",
+      "next": "换成两行数值再看"
+    },
+    {
+      "lesson": "sides",
+      "route": [
+        "invite",
+        "deliver",
+        "switch",
+        "withdraw"
+      ],
+      "equal": {
+        "route": true,
+        "first": true,
+        "next": true
+      },
+      "menu": [
+        [
+          "check_point"
+        ]
+      ],
+      "source": [
+        "sides-v1/0",
+        "sides-v1/2"
+      ],
+      "first": "补上另一侧",
+      "next": "换成同一高度"
+    },
+    {
+      "lesson": "continuity",
+      "route": [
+        "invite",
+        "deliver",
+        "switch",
+        "withdraw"
+      ],
+      "equal": {
+        "route": true,
+        "first": true,
+        "next": true
+      },
+      "menu": [
+        [
+          "check_point"
+        ]
+      ],
+      "source": [
+        "continuity-v1/0",
+        "continuity-v1/2"
+      ],
+      "first": "比较点值和趋势",
+      "next": "把条件逐项对齐"
+    },
+    {
+      "lesson": "derivative",
+      "route": [
+        "invite",
+        "deliver",
+        "switch",
+        "withdraw"
+      ],
+      "equal": {
+        "route": true,
+        "first": true,
+        "next": true
+      },
+      "menu": [
+        [
+          "check_point"
+        ]
+      ],
+      "source": [
+        "derivative-v1/0",
+        "derivative-v1/2"
+      ],
+      "first": "平移整条曲线",
+      "next": "核对两侧的斜率"
+    },
+    {
+      "lesson": "tangent",
+      "route": [
+        "invite",
+        "deliver",
+        "switch",
+        "withdraw"
+      ],
+      "equal": {
+        "route": true,
+        "first": true,
+        "next": true
+      },
+      "menu": [
+        [
+          "check_point"
+        ]
+      ],
+      "source": [
+        "tangent-v1/0",
+        "tangent-v1/2"
+      ],
+      "first": "分清增量和高度",
+      "next": "回到切点检验"
+    },
+    {
+      "lesson": "chain",
+      "route": [
+        "invite",
+        "deliver",
+        "switch",
+        "withdraw"
+      ],
+      "equal": {
+        "route": true,
+        "first": true,
+        "next": true
+      },
+      "menu": [
+        [
+          "check_point"
+        ]
+      ],
+      "source": [
+        "chain-v1/0",
+        "chain-v1/2"
+      ],
+      "first": "还缺哪一层",
+      "next": "用单位检查"
+    },
+    {
+      "lesson": "integral",
+      "route": [
+        "invite",
+        "deliver",
+        "switch",
+        "withdraw"
+      ],
+      "equal": {
+        "route": true,
+        "first": true,
+        "next": true
+      },
+      "menu": [
+        [
+          "check_point"
+        ]
+      ],
+      "source": [
+        "integral-v1/0",
+        "integral-v1/2"
+      ],
+      "first": "先看一小段",
+      "next": "先分开，再相加"
+    }
+  ]
+}

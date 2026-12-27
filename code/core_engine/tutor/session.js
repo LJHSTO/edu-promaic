@@ -1,5 +1,6 @@
 import { handleConversationControl } from './dialogue-control.js';
 import { planExample, recordExample } from './guided-example.js';
+import { experimentActions, handleExperiment, interruptExperiment } from './experiment-state.js';
 import { quietAttempt, studioEvent } from './studio.js';
 import { runTutor } from './coach.js';
 import { patternFor } from './curriculum.js';
@@ -25,17 +26,18 @@ export function summaryOf(run) {
   const practice = events.filter(item => item.phase === 'practice' && item.action === 'answer');
   const starts = practice.filter(item => ['invite', 'deliver'].includes(item.receipt?.status));
   const wrong = practice.filter(item => !item.correct);
-  const previous = events.findLast(item => item.receipt?.status === 'deliver');
+  const experiments = events.filter(event => event.action === 'labConsider' && ['invite', 'deliver'].includes(event.receipt?.status));
+  const previous = events.findLast(item => item.receipt?.status === 'deliver' && item.receipt.focus);
   return {
     id, phase, task, lesson, room, round, revision, started, result, lessonRevision: run.edition?.revision ?? 0,
     attempted: events.some(event => ['predict', 'answer'].includes(event.action)),
-    moved: count('move'), parameterChanges: count('parameter'), reflected: any('reflect'), reconsidered: count('reconsider'), challenged: Boolean(run.challengeResult),
+    moved: count('move'), parameterChanges: count('parameter') + count('labSample'), reflected: any('reflect'), reconsidered: count('reconsider'), challenged: Boolean(run.challengeResult),
     pendingNext: run.pendingNext, rationaleChecks: starts.filter(item => item.receipt.reason.startsWith('RATIONALE')).length,
     wrong: wrong.length, lastPattern: wrong.at(-1)?.pattern, patterns: [...new Set(wrong.map(item => item.pattern))],
     lastFocus: previous?.receipt.focus ?? null, uncertain: practice.some(item => item.confidence === 'low'),
-    help: any('deliver') || any('measure'), proactive: starts.length + count('reconsider') + Number(any('reflect')), invited: any('invite') || any('reflect'), direct: starts.some(item => item.receipt.status === 'deliver'),
-    accepted: count('accept') + count('redirect'), redirected: count('redirect'), deferred: count('defer'),
-    paused: any('pause'), switched: any('switch'), withdrew: any('withdraw'), questions: count('ask'), experiments: count('sample'),
+    help: any('deliver') || any('measure'), proactive: starts.length + experiments.length + count('reconsider') + Number(any('reflect')), invited: any('invite') || any('reflect'), direct: [...starts, ...experiments].some(item => item.receipt.status === 'deliver'),
+    accepted: count('accept') + count('redirect') + count('labOpen'), redirected: count('redirect'), deferred: count('defer'),
+    paused: any('pause'), switched: any('switch'), withdrew: any('withdraw'), questions: count('ask'), experiments: count('sample') + count('labPredict'),
     feedback: events.findLast(item => item.action === 'feedback')?.value ?? null
   };
 }
@@ -62,7 +64,8 @@ function advance(run, event) {
     event.prediction = event.pattern;
     event.phase = 'practice';
   }
-  Object.assign(run, newTask(run.task + 1, independent ? 'verification' : 'practice'));
+  const next = prediction && run.kind === 'review' ? 4 : run.task + 1;
+  Object.assign(run, newTask(next, independent ? 'verification' : 'practice'));
   run.notice = prediction ? '已记下你的预测。下面换一种形式，再试一次。' : '答对了。' + (independent ? '接下来换一道新题，独立完成。' : '换一道题，再试试刚才的思路。');
 }
 
@@ -173,7 +176,11 @@ export async function transition(context, data) {
   const { run, now } = context;
   const event = { ...data, at: now, task: run.task, phase: run.phase };
   const input = { ...context, event, unit: courseFor(run), alternate: replaceTurn(run, data) };
-  if (!handleConversationControl(input) && !studioEvent(input)) await learningEvent(input);
+  if (experimentActions.has(event.action)) await handleExperiment(input);
+  else {
+    interruptExperiment(run, event);
+    if (!handleConversationControl(input) && !studioEvent(input)) await learningEvent(input);
+  }
   if (event.receipt && context.profile) event.settings = context.profile;
   delete event.text;
   delete event.rationale;
@@ -235,7 +242,8 @@ function report(run, unit) {
 function publicEvent(event) {
   const { phase, task, action, receipt, correct, at, value, activity, next, confidence, choice, pattern } = event;
   const { control, scenario, scene, step, support, selected } = event;
-  return { control, scenario, scene, step, support, selected, settings: event.settings, pageTitle: event.pageTitle, phase: action === 'predict' ? 'predict' : phase, task, action, receipt, correct, at, value, activity, next, confidence, choice, pattern };
+  const pair = action === 'labSample' ? event.input : undefined;
+  return { control, scenario, scene, step, support, selected, pair, settings: event.settings, pageTitle: event.pageTitle, phase: action === 'predict' ? 'predict' : phase, task, action, receipt, correct, at, value, activity, next, confidence, choice, pattern };
 }
 
 export function timeline(run) {

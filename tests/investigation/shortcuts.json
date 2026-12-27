@@ -1,0 +1,338 @@
+{
+  "task": "对存在反例的每类算式，枚举所有仍与课件吻合的末行位置。首行取另一相符位置。关闭在线服务，每种情况在真实课堂状态机中分别跑不限制、只改 k、只改 x。",
+  "coverage": "只检查可区分性和选数。两个固定整数在同一网格上全量选优，先满足所有有解的限制，再比较累计移动刻度。没有可区分位置时，受限路径须为空。",
+  "unit": "k 的一格是 0.1，x 的一格是 0.05。ticks 为有解条件下移动格数之和，max 为单次最多格数。整数指新调的坐标，并不要求两个计算结果都是整数。格数衡量坐标变化，不是按键次数、时间或课堂学习效果。",
+  "distinguishable": 60,
+  "settings": 3705,
+  "runs": 11115,
+  "universalEndpoints": 5077,
+  "fixed": [
+    3,
+    -1
+  ],
+  "retainsOne": 70,
+  "twoIntegerChoices": {
+    "k": [
+      1,
+      2
+    ],
+    "x": [
+      1,
+      2
+    ],
+    "single": 3698,
+    "double": 7,
+    "agreesOnMinimum": 3705
+  },
+  "onlyK": {
+    "solved": 1455,
+    "blocked": 2250,
+    "pairs": 10,
+    "fullCoveragePairs": 10,
+    "best": {
+      "values": [
+        1,
+        2
+      ],
+      "ticks": 11315,
+      "max": 30
+    },
+    "planner": {
+      "ticks": 10873,
+      "max": 10
+    }
+  },
+  "onlyX": {
+    "solved": 2858,
+    "blocked": 847,
+    "pairs": 21,
+    "fullCoveragePairs": 13,
+    "best": {
+      "values": [
+        1,
+        2
+      ],
+      "ticks": 58383,
+      "max": 80
+    },
+    "planner": {
+      "ticks": 51881,
+      "max": 40
+    }
+  },
+  "twoSteps": [
+    {
+      "formula": {
+        "first": "inner",
+        "operator": "times",
+        "second": "input"
+      },
+      "first": [
+        0.1,
+        0
+      ],
+      "end": [
+        0.5,
+        0
+      ],
+      "route": [
+        {
+          "axis": "k",
+          "input": [
+            1,
+            0
+          ],
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "axis": "x",
+          "input": [
+            1,
+            -1
+          ],
+          "values": [
+            -2,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "formula": {
+        "first": "middle",
+        "operator": "plus",
+        "second": "middle"
+      },
+      "first": [
+        0.1,
+        0
+      ],
+      "end": [
+        1,
+        0
+      ],
+      "route": [
+        {
+          "axis": "k",
+          "input": [
+            2,
+            0
+          ],
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "axis": "x",
+          "input": [
+            2,
+            -1
+          ],
+          "values": [
+            -8,
+            -4
+          ]
+        }
+      ]
+    },
+    {
+      "formula": {
+        "first": "middle",
+        "operator": "plus",
+        "second": "outer"
+      },
+      "first": [
+        0.1,
+        0
+      ],
+      "end": [
+        1.5,
+        0
+      ],
+      "route": [
+        {
+          "axis": "k",
+          "input": [
+            1,
+            0
+          ],
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "axis": "x",
+          "input": [
+            1,
+            -1
+          ],
+          "values": [
+            -2,
+            -3
+          ]
+        }
+      ]
+    },
+    {
+      "formula": {
+        "first": "middle",
+        "operator": "plus",
+        "second": "input"
+      },
+      "first": [
+        0.1,
+        0
+      ],
+      "end": [
+        1,
+        0
+      ],
+      "route": [
+        {
+          "axis": "k",
+          "input": [
+            2,
+            0
+          ],
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "axis": "x",
+          "input": [
+            2,
+            -1
+          ],
+          "values": [
+            -8,
+            -3
+          ]
+        }
+      ]
+    },
+    {
+      "formula": {
+        "first": "outer",
+        "operator": "plus",
+        "second": "outer"
+      },
+      "first": [
+        0.1,
+        0
+      ],
+      "end": [
+        2,
+        0
+      ],
+      "route": [
+        {
+          "axis": "k",
+          "input": [
+            1,
+            0
+          ],
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "axis": "x",
+          "input": [
+            1,
+            -1
+          ],
+          "values": [
+            -2,
+            -4
+          ]
+        }
+      ]
+    },
+    {
+      "formula": {
+        "first": "input",
+        "operator": "plus",
+        "second": "input"
+      },
+      "first": [
+        0.1,
+        0
+      ],
+      "end": [
+        1,
+        0
+      ],
+      "route": [
+        {
+          "axis": "k",
+          "input": [
+            2,
+            0
+          ],
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "axis": "x",
+          "input": [
+            2,
+            -1
+          ],
+          "values": [
+            -8,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "formula": {
+        "first": "input",
+        "operator": "minus",
+        "second": "middle"
+      },
+      "first": [
+        0.1,
+        0
+      ],
+      "end": [
+        0.5,
+        0
+      ],
+      "route": [
+        {
+          "axis": "k",
+          "input": [
+            1,
+            0
+          ],
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "axis": "x",
+          "input": [
+            1,
+            -1
+          ],
+          "values": [
+            -2,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

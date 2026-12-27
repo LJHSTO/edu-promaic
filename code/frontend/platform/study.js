@@ -6,6 +6,9 @@ import { graph } from './graph.js';
 import { companion, thread, nextToTask, comparison } from './coach.js';
 import { decisionSummary } from './trace.js';
 
+import { labNearby, updateExperiment } from './lab-panel.js';
+import { labBar } from './lab-bar.js';
+import { bindLab } from './lab-stream.js';
 import { player } from './player.js';
 import { glyph } from './symbols.js';
 import { stageOf, milestones } from './workspace.js';
@@ -225,6 +228,7 @@ export function updatePanel(app, run) {
   const previous = document.querySelector('.studio-side');
   const tab = previous.querySelector('.study-pane').dataset.tab;
   previous.replaceWith(sideTools(app, run, event => app.send(run, event), by('invite-anchor'), tab));
+  updateExperiment(app, run);
   const notice = by('studio-message');
   if (notice) {
     notice.textContent = run.notice ?? '';
@@ -252,7 +256,7 @@ function lessonPlayer(app, run, act) {
     field.dispatchEvent(new Event('input', { bubbles: true }));
   };
   return player(run.slides, run.scene, {
-    position: position(run),
+    ...bindLab(app, run), position: position(run),
     action: (action, signal) => app.observe(run, { action, scene: run.scene, ...signal }),
     change: scene => act({ action: 'page', scene }),
     select: app.state.user.mode === 'off' ? undefined : select,
@@ -260,11 +264,17 @@ function lessonPlayer(app, run, act) {
   });
 }
 
+function lecture(app, run, act) {
+  const course = lessonPlayer(app, run, act);
+  if (!run.experiment) return course;
+  return box('lab-work', labBar(app, run), h('div', { id: 'lab-near' }, labNearby(app, run)), course);
+}
+
 function activeView(app, run, act, anchor) {
   const teaching = stageOf(run) === 0;
   const independent = run.summary.phase === 'verification';
   const question = () => run.summary.pendingNext ? nextCard(run, act) : promptCard(app, run, act);
-  const pane = teaching ? lessonPlayer(app, run, act) : question();
+  const pane = teaching ? lecture(app, run, act) : question();
   const nearby = nextToTask(app, run, act);
   const right = independent ? box('card studio-side', companion(app, run, act)) : sideTools(app, run, act, anchor, 'coach', nearby);
   const notice = h('p', { class: 'notice', id: 'studio-message', hidden: !run.notice }, run.notice);

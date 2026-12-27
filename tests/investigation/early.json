@@ -1,0 +1,414 @@
+[
+  {
+    "rows": [
+      {
+        "input": [
+          1,
+          1
+        ],
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          2
+        ],
+        "value": 4
+      }
+    ],
+    "chosen": {
+      "id": "p0",
+      "preview": {
+        "origin": [
+          1,
+          2
+        ],
+        "current": [
+          4,
+          4
+        ],
+        "visits": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              2
+            ],
+            "values": [
+              16,
+              8
+            ]
+          }
+        ],
+        "remaining": 1
+      },
+      "provider": "deepseek-flash",
+      "approach": "predict"
+    },
+    "decision": "suggest",
+    "history": [
+      {
+        "name": "preview_experiment",
+        "id": "p0",
+        "allowed": [
+          "preview_experiment",
+          "keep_observing"
+        ]
+      },
+      {
+        "name": "preview_experiment",
+        "id": "p1",
+        "allowed": [
+          "preview_experiment",
+          "suggest_experiment",
+          "keep_observing"
+        ]
+      },
+      {
+        "name": "suggest_experiment",
+        "id": "p0",
+        "allowed": [
+          "suggest_experiment",
+          "keep_observing"
+        ]
+      }
+    ],
+    "checked": [
+      {
+        "first": "k",
+        "depth": 1,
+        "examined": 49,
+        "useful": 49
+      },
+      {
+        "first": "x",
+        "depth": 1,
+        "examined": 120,
+        "useful": 0
+      }
+    ],
+    "options": [
+      {
+        "id": "p0",
+        "path": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1",
+        "path": [
+          {
+            "axis": "k",
+            "input": [
+              0.9,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "tools": [
+          "preview_experiment",
+          "keep_observing"
+        ],
+        "model": "deepseek-flash",
+        "usage": {
+          "input": 679,
+          "output": 36
+        },
+        "ms": 714,
+        "selected": "preview_experiment"
+      },
+      {
+        "tools": [
+          "preview_experiment",
+          "suggest_experiment",
+          "keep_observing"
+        ],
+        "model": "deepseek-flash",
+        "usage": {
+          "input": 879,
+          "output": 36
+        },
+        "ms": 609,
+        "selected": "preview_experiment"
+      },
+      {
+        "tools": [
+          "suggest_experiment",
+          "keep_observing"
+        ],
+        "model": "deepseek-flash",
+        "usage": {
+          "input": 908,
+          "output": 52
+        },
+        "ms": 738,
+        "selected": "suggest_experiment"
+      }
+    ]
+  },
+  {
+    "rows": [
+      {
+        "input": [
+          1,
+          1
+        ],
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          0
+        ],
+        "value": 0
+      }
+    ],
+    "chosen": {
+      "id": "p2",
+      "preview": {
+        "origin": [
+          1,
+          0
+        ],
+        "current": [
+          0,
+          0
+        ],
+        "visits": [
+          {
+            "axis": "x",
+            "input": [
+              1,
+              -1
+            ],
+            "values": [
+              -2,
+              -2
+            ]
+          },
+          {
+            "axis": "k",
+            "input": [
+              2,
+              -1
+            ],
+            "values": [
+              -8,
+              -4
+            ]
+          }
+        ],
+        "remaining": 1
+      },
+      "provider": "deepseek-flash",
+      "approach": "predict"
+    },
+    "decision": "suggest",
+    "history": [
+      {
+        "name": "preview_experiment",
+        "id": "p0",
+        "allowed": [
+          "preview_experiment",
+          "keep_observing"
+        ]
+      },
+      {
+        "name": "preview_experiment",
+        "id": "p2",
+        "allowed": [
+          "preview_experiment",
+          "suggest_experiment",
+          "keep_observing"
+        ]
+      },
+      {
+        "name": "suggest_experiment",
+        "id": "p2",
+        "allowed": [
+          "suggest_experiment",
+          "keep_observing"
+        ]
+      }
+    ],
+    "checked": [
+      {
+        "first": "k",
+        "depth": 1,
+        "examined": 49,
+        "useful": 0
+      },
+      {
+        "first": "x",
+        "depth": 1,
+        "examined": 120,
+        "useful": 0
+      },
+      {
+        "first": "k",
+        "depth": 2,
+        "examined": 5880,
+        "useful": 5880
+      },
+      {
+        "first": "x",
+        "depth": 2,
+        "examined": 5880,
+        "useful": 5880
+      }
+    ],
+    "options": [
+      {
+        "id": "p0",
+        "path": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              0
+            ]
+          },
+          {
+            "axis": "x",
+            "input": [
+              2,
+              -1
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1",
+        "path": [
+          {
+            "axis": "k",
+            "input": [
+              0.9,
+              0
+            ]
+          },
+          {
+            "axis": "x",
+            "input": [
+              0.9,
+              -0.05
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "path": [
+          {
+            "axis": "x",
+            "input": [
+              1,
+              -1
+            ]
+          },
+          {
+            "axis": "k",
+            "input": [
+              2,
+              -1
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "path": [
+          {
+            "axis": "x",
+            "input": [
+              1,
+              -0.05
+            ]
+          },
+          {
+            "axis": "k",
+            "input": [
+              0.9,
+              -0.05
+            ]
+          }
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "tools": [
+          "preview_experiment",
+          "keep_observing"
+        ],
+        "model": "deepseek-flash",
+        "usage": {
+          "input": 781,
+          "output": 36
+        },
+        "ms": 447,
+        "selected": "preview_experiment"
+      },
+      {
+        "tools": [
+          "preview_experiment",
+          "suggest_experiment",
+          "keep_observing"
+        ],
+        "model": "deepseek-flash",
+        "usage": {
+          "input": 999,
+          "output": 36
+        },
+        "ms": 434,
+        "selected": "preview_experiment"
+      },
+      {
+        "tools": [
+          "suggest_experiment",
+          "keep_observing"
+        ],
+        "model": "deepseek-flash",
+        "usage": {
+          "input": 1033,
+          "output": 52
+        },
+        "ms": 441,
+        "selected": "suggest_experiment"
+      }
+    ]
+  },
+  {
+    "claim": "我想检验，把外层导数和内层导数取平均能不能算出复合导数。",
+    "formula": {
+      "first": "outer",
+      "operator": "average",
+      "second": "inner"
+    },
+    "measurements": [
+      {
+        "tools": [
+          "form_rule",
+          "clarify"
+        ],
+        "model": "deepseek-flash",
+        "usage": {
+          "input": 547,
+          "output": 65
+        },
+        "ms": 431,
+        "selected": "form_rule"
+      }
+    ]
+  }
+]

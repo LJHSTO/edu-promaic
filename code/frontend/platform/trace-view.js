@@ -1,3 +1,4 @@
+import { mountInvestigation } from './lab-proof.js';
 import samples from './trace-samples.js';
 import { box, by, h, p, number, title } from './ui.js';
 import { duration, failureLabel, nodes } from './spans.js';
@@ -31,6 +32,9 @@ const metrics = (label, value) => box('value', h('dt', {}, label), h('dd', {}, v
 const ms = value => format(value) + ' ms';
 const spanLabel = name => text(nodes, name, '其他步骤');
 const desc = {
+  design_experiments: '从课件当前状态开始枚举操作，比较最坏情况下剩余的算法数。',
+  choose_experiment: '按已试算的路线动态提供下一轮动作，最多三次模型调用。',
+  verify_experiment: '检查工具和路线是否获准，按课件的计算规则复算。',
   read_class: '读取班级汇总、课程版本和草稿版本。学生私聊不进入备课输入。',
   choose_tool: '向模型提供本轮允许的工具与已有结果。收到工具调用后，由应用解析下一步。',
   search_openmaic: '用本课的讲解片段检索依据。引用必须来自工具返回的候选集合。',
@@ -108,8 +112,13 @@ function callInfo(row) {
   return box('models', title('模型网关', 3), row.calls.map(inference));
 }
 
+function profileLabel(row) {
+  if (row.experiment) return '学生端 · 实验选路';
+  return row.origin === 'teacher' ? '教师端 · 工具调用循环' : '学生端 · 条件路由';
+}
+
 function heading(row, index, imported) {
-  const badge = row.origin === 'teacher' ? '教师端 · 工具调用循环' : '学生端 · 条件路由';
+  const badge = profileLabel(row);
   const paradigm = row.origin === 'protected' ? '学生端 · 独立判分' : badge;
   const label = roles[row.origin] + ' · ' + text(outcomes, row.status, '完成操作');
   const next = row.origin === 'protected' ? '独立题暂停帮助' : label;
@@ -146,6 +155,16 @@ function policyInfo({ timing }) {
       h('strong', {}, text(outcomes, item.status, '其他操作')), h('code', {}, item.reason ?? '—'))));
 }
 
+function trialInfo({ experiment }) {
+  if (!experiment) return null;
+  const values = [
+    ['记录组数', experiment.samples], ['相符算法', experiment.compatible], ['一步试算', experiment.firstMoves],
+    ['原步数', experiment.previousLength], ['新步数', experiment.nextLength], ['选定路线', experiment.selected]
+  ];
+  return box('refs', values.filter(([, n]) => n != null).map(([label, value]) => [p(label), h('code', {}, value)]),
+    experiment.tries.map(name => h('code', {}, name)));
+}
+
 function references(row) {
   const items = [];
   const cues = { predict: '先预测再核对', locate: '定位观察对象', contrast: '比较条件' };
@@ -164,7 +183,7 @@ function label(row, index, imported) {
 
 function detail(row, index, imported) {
   by('record').replaceChildren(heading(row, index, imported),
-    box('measurements', evidenceInfo(row), timeline(row), policyInfo(row), references(row), callInfo(row)));
+    box('measurements', evidenceInfo(row), timeline(row), policyInfo(row), trialInfo(row), references(row), callInfo(row)));
   by('announcement').textContent = by('eventTitle').textContent + '，服务端用时 ' + ms(row.ms);
 }
 
@@ -234,15 +253,24 @@ function reset() {
   draw();
 }
 
+function showPanels(hash, architecture) {
+  const experiment = hash === 'experiment';
+  const proof = by('proofPanel');
+  if (experiment && !proof.firstChild) mountInvestigation(proof);
+  proof.hidden = !experiment;
+  by('archPanel').hidden = !architecture;
+  by('tracePanel').hidden = architecture || experiment;
+  by('systemTab').setAttribute('aria-current', architecture ? 'page' : 'false');
+  by('proofTab').setAttribute('aria-current', experiment ? 'page' : 'false');
+  by('runTab').setAttribute('aria-current', architecture || experiment ? 'false' : 'page');
+}
+
 function navigate() {
   const hash = location.hash.slice(1);
   const architecture = hash === 'architecture';
   const index = stories.findIndex(row => row[0] === hash);
   const changing = by('archPanel').hidden === architecture;
-  by('archPanel').hidden = !architecture;
-  by('tracePanel').hidden = architecture;
-  by('systemTab').setAttribute('aria-current', architecture ? 'page' : 'false');
-  by('runTab').setAttribute('aria-current', architecture ? 'false' : 'page');
+  showPanels(hash, architecture);
   if (index >= 0) {
     last = index;
     if (local) reset();

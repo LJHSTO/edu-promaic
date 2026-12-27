@@ -2,6 +2,8 @@ import { sampleRequest } from './experiments.js';
 import { helpIntent } from '../learning_agent/guardrails.js';
 
 const reasons = {
+  UNRESOLVED: '你记下的每一组数，都能用不止一种算法算出来。再换一个条件，能看出几种算法的差别。',
+  DISPLACED: '你把两个点靠得更近了，但割线斜率没变，区间也没有覆盖想观察的位置。可以保留宽度，再换个位置对照。',
   CROSS_TASK_MATCH: '你在预测和第一题里选了相同类型的选项。单看一次误选很难判断，所以我先问你是否想核对。',
   REPEATED_PATTERN: '你在同一道题里两次选择了同一种判断。我想先和你核对其中的一个条件。',
   OSCILLATION: '你在两种判断之间来回试了几次。我建议把两种条件放在一起比较。',
@@ -19,7 +21,7 @@ const reasons = {
 
 function timing(run) {
   const prior = run.events.findLast(item => item.task === run.task && ['invite', 'reflect', 'deliver'].includes(item.receipt?.status)
-    && ['answer', 'parameter', 'move', 'reveal', 'reconsider'].includes(item.action));
+    && ['answer', 'parameter', 'move', 'reveal', 'reconsider', 'labConsider'].includes(item.action));
   const reason = reasons[prior?.receipt.reason];
   if (!reason) return '当前这一步还没有主动提醒。如果你愿意，我可以根据课内操作、预测和作答，在有依据的时候先问一句。';
   return reason + ' 你可以直接说“我想自己试”，也可以在帮助偏好里改时间。';
@@ -45,6 +47,7 @@ export function handleConversationControl(input) {
   if (intent === 'quiet') {
     run.coach = null;
     run.quietTask = run.task;
+    if (run.experiment) run.experiment.muted = true;
     if (run.phase === 'predict') run.reflectionOffered = true;
     reply = run.phase === 'predict' ? '这轮讲解和图形探索我会保持安静。需要时随时提问。' : '这道题我不再主动提醒。你仍然可以手动提问。';
   }

@@ -2,7 +2,9 @@
 
 [七列用例表](../../../tests/unit/测试用例.md) · [测试代码](../../../tests/unit/) · [质量与覆盖率](../../software/code_quality.md)
 
-[课程大纲](https://github.com/bettermorn/IntelligentSWEPractice#课程大纲)将用例文档列在 `docs/tests/unit`，仓库结构将可执行测试放在 `tests/unit`。本页链接到同一份用例表。54 行说明关键行为，自动化测试还会按不同输入重复断言。
+[课程大纲](https://github.com/bettermorn/IntelligentSWEPractice#课程大纲)将用例文档列在 `docs/tests/unit`，仓库结构将可执行测试放在 `tests/unit`。本页链接到同一份用例表。67 行说明关键行为，自动化测试还会按不同输入重复断言。
+
+[本次新增的 11 条主动实验单元用例](../../../tests/unit/experiment.test.js)和[2 条独立评估](../../../tests/eval/investigation.test.js)覆盖学生改数、限制变量、控制模型工具与最小步数。[两类对照](../../../tests/investigation/README.md)保留手写条件打平和一步搜索足够的情形。
 
 | 设计方法 | 用例 | 复验目标 |
 |---|---|---|

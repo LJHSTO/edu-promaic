@@ -1,0 +1,395 @@
+{
+  "commit": "99ea6694882bb06686b66d9083eef8277f0a04d1",
+  "protocol": "同一初值 (1,1)，同一滑块两次提交。历史版输入控件变化，新版同时读出未改的另一个量。两端都关闭模型，逐条调用课堂状态转移。新状态只在停下后评估一次。",
+  "rows": [
+    {
+      "name": "x 两次调整",
+      "mode": "ask",
+      "inputs": [
+        [
+          1,
+          1.5
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "before": {
+        "status": "reflect",
+        "prompt": "输入位置 从 1.5 变为 2。要一起看看这两次操作的结果吗？"
+      },
+      "after": {
+        "status": "invite",
+        "reason": "UNRESOLVED",
+        "rules": [
+          "外层导数 × 内层导数",
+          "只看外层导数"
+        ],
+        "steps": 1,
+        "checked": [
+          {
+            "first": "k",
+            "depth": 1,
+            "examined": 49,
+            "useful": 49
+          },
+          {
+            "first": "x",
+            "depth": 1,
+            "examined": 120,
+            "useful": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "x 回到原点",
+      "mode": "ask",
+      "inputs": [
+        [
+          1,
+          1.5
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "before": {
+        "status": "reflect",
+        "prompt": "输入位置 从 1.5 变为 0。要一起看看这两次操作的结果吗？"
+      },
+      "after": {
+        "status": "invite",
+        "reason": "UNRESOLVED",
+        "rules": [
+          "外层导数 × 内层导数",
+          "只看外层导数"
+        ],
+        "steps": 2,
+        "checked": [
+          {
+            "first": "k",
+            "depth": 1,
+            "examined": 49,
+            "useful": 0
+          },
+          {
+            "first": "x",
+            "depth": 1,
+            "examined": 120,
+            "useful": 0
+          },
+          {
+            "first": "k",
+            "depth": 2,
+            "examined": 5880,
+            "useful": 5880
+          },
+          {
+            "first": "x",
+            "depth": 2,
+            "examined": 5880,
+            "useful": 5880
+          }
+        ]
+      }
+    },
+    {
+      "name": "k 两次调整",
+      "mode": "ask",
+      "inputs": [
+        [
+          1.5,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "before": {
+        "status": "reflect",
+        "prompt": "内层斜率 k 从 1.5 变为 2。要一起看看这两次操作的结果吗？"
+      },
+      "after": {
+        "status": "wait",
+        "reason": "DISTINGUISHED",
+        "rules": [
+          "外层导数 × 内层导数"
+        ],
+        "steps": 0
+      }
+    },
+    {
+      "name": "x 两次调整",
+      "mode": "auto",
+      "inputs": [
+        [
+          1,
+          1.5
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "before": {
+        "status": "reflect",
+        "prompt": "输入位置 从 1.5 变为 2。要一起看看这两次操作的结果吗？"
+      },
+      "after": {
+        "status": "predict",
+        "reason": "UNRESOLVED",
+        "rules": [
+          "外层导数 × 内层导数",
+          "只看外层导数"
+        ],
+        "steps": 1,
+        "checked": [
+          {
+            "first": "k",
+            "depth": 1,
+            "examined": 49,
+            "useful": 49
+          },
+          {
+            "first": "x",
+            "depth": 1,
+            "examined": 120,
+            "useful": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "x 回到原点",
+      "mode": "auto",
+      "inputs": [
+        [
+          1,
+          1.5
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "before": {
+        "status": "reflect",
+        "prompt": "输入位置 从 1.5 变为 0。要一起看看这两次操作的结果吗？"
+      },
+      "after": {
+        "status": "predict",
+        "reason": "UNRESOLVED",
+        "rules": [
+          "外层导数 × 内层导数",
+          "只看外层导数"
+        ],
+        "steps": 2,
+        "checked": [
+          {
+            "first": "k",
+            "depth": 1,
+            "examined": 49,
+            "useful": 0
+          },
+          {
+            "first": "x",
+            "depth": 1,
+            "examined": 120,
+            "useful": 0
+          },
+          {
+            "first": "k",
+            "depth": 2,
+            "examined": 5880,
+            "useful": 5880
+          },
+          {
+            "first": "x",
+            "depth": 2,
+            "examined": 5880,
+            "useful": 5880
+          }
+        ]
+      }
+    },
+    {
+      "name": "k 两次调整",
+      "mode": "auto",
+      "inputs": [
+        [
+          1.5,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "before": {
+        "status": "reflect",
+        "prompt": "内层斜率 k 从 1.5 变为 2。要一起看看这两次操作的结果吗？"
+      },
+      "after": {
+        "status": "wait",
+        "reason": "DISTINGUISHED",
+        "rules": [
+          "外层导数 × 内层导数"
+        ],
+        "steps": 0
+      }
+    },
+    {
+      "name": "x 两次调整",
+      "mode": "manual",
+      "inputs": [
+        [
+          1,
+          1.5
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "before": {
+        "status": "wait",
+        "prompt": null
+      },
+      "after": {
+        "status": "wait",
+        "reason": "MANUAL_ONLY",
+        "rules": [
+          "外层导数 × 内层导数",
+          "只看外层导数"
+        ],
+        "steps": 0
+      }
+    },
+    {
+      "name": "x 回到原点",
+      "mode": "manual",
+      "inputs": [
+        [
+          1,
+          1.5
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "before": {
+        "status": "wait",
+        "prompt": null
+      },
+      "after": {
+        "status": "wait",
+        "reason": "MANUAL_ONLY",
+        "rules": [
+          "外层导数 × 内层导数",
+          "只看外层导数"
+        ],
+        "steps": 0
+      }
+    },
+    {
+      "name": "k 两次调整",
+      "mode": "manual",
+      "inputs": [
+        [
+          1.5,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "before": {
+        "status": "wait",
+        "prompt": null
+      },
+      "after": {
+        "status": "wait",
+        "reason": "MANUAL_ONLY",
+        "rules": [
+          "外层导数 × 内层导数"
+        ],
+        "steps": 0
+      }
+    },
+    {
+      "name": "x 两次调整",
+      "mode": "off",
+      "inputs": [
+        [
+          1,
+          1.5
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "before": {
+        "status": "wait",
+        "prompt": null
+      },
+      "after": {
+        "status": "wait",
+        "rules": [],
+        "steps": 0
+      }
+    },
+    {
+      "name": "x 回到原点",
+      "mode": "off",
+      "inputs": [
+        [
+          1,
+          1.5
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "before": {
+        "status": "wait",
+        "prompt": null
+      },
+      "after": {
+        "status": "wait",
+        "rules": [],
+        "steps": 0
+      }
+    },
+    {
+      "name": "k 两次调整",
+      "mode": "off",
+      "inputs": [
+        [
+          1.5,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "before": {
+        "status": "wait",
+        "prompt": null
+      },
+      "after": {
+        "status": "wait",
+        "rules": [],
+        "steps": 0
+      }
+    }
+  ]
+}

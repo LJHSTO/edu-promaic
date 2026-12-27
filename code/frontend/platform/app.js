@@ -4,6 +4,7 @@ import { landing, secureEntry, settings } from './auth.js';
 import { studentView } from './student.js';
 import { teacherView, initTeacher } from './teacher.js';
 import { studyView, updatePanel, releaseCue } from './study.js';
+import { beforeStudyAction, releaseLab } from './lab-stream.js';
 import { releasePlayer } from './player.js';
 import { shell } from './workspace.js';
 import { openPreferences } from './preferences.js';
@@ -27,6 +28,7 @@ const app = {
 };
 
 function leave() {
+  releaseLab();
   app.abortPlan?.();
   cancelIdle();
   releaseCue();
@@ -91,8 +93,8 @@ async function open(id) {
   window.scrollTo(0, 0);
 }
 
-async function start(lesson, room, reviewOf) {
-  const run = await api('/study/start', { lesson, room, reviewOf });
+async function start(lesson, room, reviewOf, withExperiment) {
+  const run = await api('/study/start', { lesson, room, reviewOf, withExperiment });
   show(run);
   window.scrollTo(0, 0);
 }
@@ -110,6 +112,7 @@ function focusAnswer() {
 }
 
 function refocus(run, action) {
+  if (action.startsWith('lab')) return;
   if (action === 'ask') return focusAnswer();
   if (action === 'erase') return notify('对话已移除。');
   if (action === 'note') return notify('私人笔记已保存');
@@ -158,6 +161,7 @@ async function update(run, next, event) {
 }
 
 function send(run, event) {
+  beforeStudyAction(event.action);
   return enqueue(app, run, event, (next, input) => update(run, next, input));
 }
 

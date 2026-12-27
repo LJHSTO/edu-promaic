@@ -1,0 +1,4068 @@
+{
+  "task": "两组记录都吻合且至少存在一组可区分的合法输入时，预期建议实验。只比较按键操作，不评价人的掌握情况。",
+  "measures": "depths 分别为无建议、一步、两步。always 每次都问，outerOnly 对两组数都判断 k=1 或 x=0，oneMove 仅搜索一步，agent 执行实际课堂离线决策。tp 正确提出，fp 多提，fn 漏提，tn 正确保留。",
+  "precision": "两个量各按课件显示的两位小数比较，使用不同实现检查路径合法性、终点、读数与最短步数。",
+  "outer": {
+    "first": [
+      1,
+      1
+    ],
+    "total": 6049,
+    "stats": {
+      "always": {
+        "tp": 169,
+        "fp": 5880,
+        "fn": 0,
+        "tn": 0
+      },
+      "outerOnly": {
+        "tp": 169,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5880
+      },
+      "oneMove": {
+        "tp": 168,
+        "fp": 0,
+        "fn": 1,
+        "tn": 5880
+      },
+      "agent": {
+        "tp": 169,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5880
+      }
+    },
+    "depths": [
+      5880,
+      168,
+      1
+    ]
+  },
+  "varied": {
+    "combinations": 100,
+    "unique": 61,
+    "total": 121,
+    "depths": [
+      61,
+      60,
+      0
+    ],
+    "stats": {
+      "always": {
+        "tp": 60,
+        "fp": 61,
+        "fn": 0,
+        "tn": 0
+      },
+      "outerOnly": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 52,
+        "tn": 61
+      },
+      "oneMove": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "tn": 61
+      },
+      "agent": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "tn": 61
+      }
+    },
+    "rows": [
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.4,
+            2.5
+          ],
+          [
+            0.5,
+            2
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              2
+            ],
+            "values": [
+              4,
+              2
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.4,
+            2.5
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -1.3
+          ],
+          [
+            0.2,
+            -1.7
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -1.7
+            ],
+            "values": [
+              -3.4,
+              -0.7
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -1.3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "outer"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.55
+          ],
+          [
+            0.5,
+            -1
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -1
+            ],
+            "values": [
+              -2,
+              -1
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "outer"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.55
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.1
+          ],
+          [
+            0.5,
+            -1
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -1
+            ],
+            "values": [
+              -2,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            1.1,
+            0.7
+          ],
+          [
+            1,
+            0.95
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              0.95
+            ],
+            "values": [
+              7.6,
+              5.61
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "plus",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            1.1,
+            0.7
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "times",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.25
+          ],
+          [
+            0.2,
+            0.45
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              0.45
+            ],
+            "values": [
+              0.9,
+              1
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "times",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.25
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "times",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.7
+          ],
+          [
+            0.2,
+            -0.15
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.15
+            ],
+            "values": [
+              -0.3,
+              -0.15
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "times",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.7
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "times",
+          "second": "outer"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -3
+          ],
+          [
+            0.2,
+            -2.95
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "NO_SEPARATION",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "times",
+          "second": "input"
+        },
+        "aliases": 4,
+        "inputs": [
+          [
+            0.3,
+            -0.05
+          ],
+          [
+            0.4,
+            0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              0.05
+            ],
+            "values": [
+              0.1,
+              0.05
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "times",
+          "second": "input"
+        },
+        "aliases": 4,
+        "inputs": [
+          [
+            0.3,
+            -0.05
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.2,
+            -0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.05
+            ],
+            "values": [
+              -0.1,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.2,
+            2.45
+          ],
+          [
+            0.3,
+            1.65
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              1.65
+            ],
+            "values": [
+              3.3,
+              1
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.2,
+            2.45
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -1.9
+          ],
+          [
+            0.4,
+            1.65
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              1.65
+            ],
+            "values": [
+              3.3,
+              1.32
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -1.9
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "outer"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.65
+          ],
+          [
+            0.2,
+            -0.85
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.85
+            ],
+            "values": [
+              -1.7,
+              -0.35
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "outer"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.65
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.1
+          ],
+          [
+            0.2,
+            -0.25
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.25
+            ],
+            "values": [
+              -0.5,
+              0.38
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.3,
+            1.1
+          ],
+          [
+            0.7,
+            0.4
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              0.4
+            ],
+            "values": [
+              0.8,
+              0.58
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "average",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.3,
+            1.1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 5,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.2,
+            -0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.05
+            ],
+            "values": [
+              -0.1,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 5,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "middle"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.75
+          ],
+          [
+            0.2,
+            0.7
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              0.7
+            ],
+            "values": [
+              1.4,
+              0.3
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "middle"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.75
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.45
+          ],
+          [
+            1,
+            0.25
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              0.25
+            ],
+            "values": [
+              2,
+              1
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.45
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.1
+          ],
+          [
+            0.4,
+            0.3
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              0.3
+            ],
+            "values": [
+              0.6,
+              0.7
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            2.25
+          ],
+          [
+            0.2,
+            1.45
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              1.45
+            ],
+            "values": [
+              2.9,
+              -1.1
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "inner",
+          "operator": "minus",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            2.25
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "plus",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            1,
+            -3
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              -3
+            ],
+            "values": [
+              -24,
+              -12
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": true,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "plus",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "plus",
+          "second": "outer"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            1.5,
+            -3
+          ],
+          [
+            0.1,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.1,
+              -1
+            ],
+            "values": [
+              -0.02,
+              -0.3
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "plus",
+          "second": "outer"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            1.5,
+            -3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "plus",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            1,
+            -3
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              -3
+            ],
+            "values": [
+              -24,
+              -9
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": true,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "plus",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "plus",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.05
+          ],
+          [
+            0.2,
+            -3
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -3
+            ],
+            "values": [
+              -6,
+              6
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "plus",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.05
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "times",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.2,
+            -0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.05
+            ],
+            "values": [
+              -0.1,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "times",
+          "second": "middle"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "times",
+          "second": "outer"
+        },
+        "aliases": 3,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.2,
+            -0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.05
+            ],
+            "values": [
+              -0.1,
+              0.01
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "times",
+          "second": "outer"
+        },
+        "aliases": 3,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "times",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.2,
+            -0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.05
+            ],
+            "values": [
+              -0.1,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "times",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.2,
+            -0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.05
+            ],
+            "values": [
+              -0.1,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "average",
+          "second": "outer"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.6,
+            -0.05
+          ],
+          [
+            0.7,
+            -0.1
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.1
+            ],
+            "values": [
+              -0.2,
+              -0.15
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "average",
+          "second": "outer"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.6,
+            -0.05
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "average",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.6,
+            -0.05
+          ],
+          [
+            0.1,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.1,
+              -1
+            ],
+            "values": [
+              -0.02,
+              -0.55
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "average",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.6,
+            -0.05
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "average",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.3
+          ],
+          [
+            0.2,
+            -1.3
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -1.3
+            ],
+            "values": [
+              -2.6,
+              0.2
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "average",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            1.2
+          ],
+          [
+            0.2,
+            1.65
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              1.65
+            ],
+            "values": [
+              3.3,
+              0.65
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            1.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "minus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            0.2,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.2,
+              -1
+            ],
+            "values": [
+              -0.08,
+              0.2
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": true,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "minus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "minus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            0.2,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.2,
+              -1
+            ],
+            "values": [
+              -0.08,
+              0.8
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": true,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "minus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "minus",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.05
+          ],
+          [
+            0.2,
+            2.95
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              2.95
+            ],
+            "values": [
+              5.9,
+              -5.75
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "middle",
+          "operator": "minus",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.05
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "plus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            2,
+            -3
+          ],
+          [
+            0.1,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.1,
+              -1
+            ],
+            "values": [
+              -0.02,
+              -0.4
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "plus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            2,
+            -3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "plus",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            0.2,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.2,
+              -1
+            ],
+            "values": [
+              -0.08,
+              -1.4
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": true,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "plus",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "plus",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.4,
+            -3
+          ],
+          [
+            0.5,
+            -2
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -2
+            ],
+            "values": [
+              -4,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "plus",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.4,
+            -3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "times",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.2,
+            -0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.05
+            ],
+            "values": [
+              -0.1,
+              0.01
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "times",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "times",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.15
+          ],
+          [
+            0.2,
+            -0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.05
+            ],
+            "values": [
+              -0.1,
+              0.01
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "times",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.15
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.2,
+            -2.25
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -2.25
+            ],
+            "values": [
+              -4.5,
+              -22.78
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "average",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.8,
+            -0.35
+          ],
+          [
+            0.1,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.1,
+              -1
+            ],
+            "values": [
+              -0.02,
+              -0.6
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "average",
+          "second": "input"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.8,
+            -0.35
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "average",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.05
+          ],
+          [
+            0.3,
+            -2.65
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -2.65
+            ],
+            "values": [
+              -5.3,
+              0.86
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "average",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -0.05
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.55
+          ],
+          [
+            0.5,
+            1
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              1
+            ],
+            "values": [
+              2,
+              1
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.55
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "minus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            0.2,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.2,
+              -1
+            ],
+            "values": [
+              -0.08,
+              0.6
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": true,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "minus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "minus",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.4,
+            3
+          ],
+          [
+            0.5,
+            2
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              2
+            ],
+            "values": [
+              4,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "outer",
+          "operator": "minus",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.4,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "plus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            1,
+            -3
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              -3
+            ],
+            "values": [
+              -24,
+              -6
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": true,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "plus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "plus",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.5,
+            -2
+          ],
+          [
+            0.7,
+            -0.1
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.1
+            ],
+            "values": [
+              -0.2,
+              -0.09
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "plus",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.5,
+            -2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "times",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            -0.05
+          ],
+          [
+            0.2,
+            0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              0.05
+            ],
+            "values": [
+              0.1,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "times",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            -0.05
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -1.5
+          ],
+          [
+            0.2,
+            -1.45
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -1.45
+            ],
+            "values": [
+              -2.9,
+              -3.05
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.1,
+            -1.5
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "average",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.7,
+            -0.2
+          ],
+          [
+            0.1,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.1,
+              -1
+            ],
+            "values": [
+              -0.02,
+              -1
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "average",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.7,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "average",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.4,
+            -2.25
+          ],
+          [
+            0.5,
+            -0.2
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.2
+            ],
+            "values": [
+              -0.4,
+              -0.08
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "average",
+          "second": "output"
+        },
+        "aliases": 2,
+        "inputs": [
+          [
+            0.4,
+            -2.25
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.1
+          ],
+          [
+            0.5,
+            1
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              1
+            ],
+            "values": [
+              2,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "minus",
+          "second": "middle"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.5,
+            -3
+          ],
+          [
+            0.1,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.1,
+              -1
+            ],
+            "values": [
+              -0.02,
+              -0.9
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "minus",
+          "second": "middle"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.5,
+            -3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "minus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            0.2,
+            0
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "x",
+            "input": [
+              0.2,
+              -1
+            ],
+            "values": [
+              -0.08,
+              -0.6
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": true,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "minus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "minus",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.5,
+            2
+          ],
+          [
+            0.7,
+            -0.1
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.1
+            ],
+            "values": [
+              -0.2,
+              -0.11
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "input",
+          "operator": "minus",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.5,
+            2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.2,
+            -0.05
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -0.05
+            ],
+            "values": [
+              -0.1,
+              0
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "times",
+          "second": "output"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            -2.3
+          ],
+          [
+            0.2,
+            -1.45
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              1,
+              -1.45
+            ],
+            "values": [
+              -2.9,
+              1.1
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "minus",
+          "second": "inner"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            -2.3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "minus",
+          "second": "middle"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.05
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              3
+            ],
+            "values": [
+              24,
+              30
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "minus",
+          "second": "middle"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            0.1,
+            0.05
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "minus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            2,
+            3
+          ],
+          [
+            2.5,
+            2.8
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              2.8
+            ],
+            "values": [
+              22.4,
+              20.16
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "minus",
+          "second": "outer"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "minus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            2,
+            2.25
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "expectedSteps": 1,
+        "reason": "UNRESOLVED",
+        "route": [
+          {
+            "axis": "k",
+            "input": [
+              2,
+              3
+            ],
+            "values": [
+              24,
+              33
+            ]
+          }
+        ],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": true,
+          "agent": true
+        }
+      },
+      {
+        "formula": {
+          "first": "output",
+          "operator": "minus",
+          "second": "input"
+        },
+        "aliases": 1,
+        "inputs": [
+          [
+            2,
+            2.25
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "expectedSteps": 0,
+        "reason": "DISTINGUISHED",
+        "route": [],
+        "found": {
+          "always": true,
+          "outerOnly": false,
+          "oneMove": false,
+          "agent": false
+        }
+      }
+    ]
+  }
+}

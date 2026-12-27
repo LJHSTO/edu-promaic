@@ -1446,13 +1446,13 @@
     "GH-03-K01-simulation.html": {
       "group": "lab-03",
       "start": 0,
-      "length": 288170,
+      "length": 288551,
       "gzip": true,
-      "sha256": "ac040c663ed939ddb1b3a0db3474c4877223f012cfe313d559a07ed3d128f1a3"
+      "sha256": "1232b4406c4e77498715afb5a6bf3d6b1626ebed7d8334eaae53b8f0acb10912"
     },
     "GH-03-K01-mindMap.html": {
       "group": "lab-03",
-      "start": 288170,
+      "start": 288551,
       "length": 287976,
       "gzip": true,
       "sha256": "6a968de48a200ec1b32bbd1253c2e78b68d87b681c6e0a39f29e2e0450677385"
@@ -1508,14 +1508,14 @@
     },
     "GH-03-K02-simulation.html": {
       "group": "lab-03",
-      "start": 576146,
+      "start": 576527,
       "length": 290818,
       "gzip": true,
       "sha256": "ecb5845defb8b71bf44ebd5861174de1bc865f81de7cc110ee13b428eb6adbe5"
     },
     "GH-03-K02-mindMap.html": {
       "group": "lab-03",
-      "start": 866964,
+      "start": 867345,
       "length": 287447,
       "gzip": true,
       "sha256": "05c53f010254518cde9becee105e8ea951270320d4d970b8ec45955c7a8c0345"
@@ -1565,13 +1565,13 @@
     "GH-04-K03-simulation.html": {
       "group": "lab-04",
       "start": 0,
-      "length": 290517,
+      "length": 288056,
       "gzip": true,
-      "sha256": "21d6481035997c5791ac503c3d35a3611ad607d2573b5ed121d3dc60599cd4dc"
+      "sha256": "9e3e53a45e078f0a173f71191c520c902ab539876d80a0fbd687b8c69777507e"
     },
     "GH-04-K03-mindMap.html": {
       "group": "lab-04",
-      "start": 290517,
+      "start": 288056,
       "length": 288847,
       "gzip": true,
       "sha256": "bd781cf85b1b96c9ce4cb6e1db96b3fbdfee6ca4cfc6da3cb00c784958f8528a"

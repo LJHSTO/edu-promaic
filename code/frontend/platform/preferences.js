@@ -45,6 +45,13 @@ function preview(values) {
     proactive && p('练习中每题最多主动提醒两次，间隔' + limit + '。独立检查时知点会收起提示。', 'muted')];
 }
 
+function labPreview(values) {
+  const count = values.goal === 'independent' || values.pace === 'more-time' ? 3 :
+    { balanced: 2, early: 1, repeat: 3 }[values.evidence];
+  if (!['ask', 'auto'].includes(values.mode)) return [];
+  return p('在对照实验中，至少记下 ' + count + ' 组不同的数。多种算法仍给出相同结果时，知点才会考虑介入。', 'muted');
+}
+
 function preferenceChanges(before, after) {
   const rows = dimensions.filter(([name]) => before[name] !== after[name])
     .map(([name, label]) => label + '　' + preferenceLabel(before, name) + ' → ' + preferenceLabel(after, name));
@@ -65,7 +72,7 @@ export function preferences(app, modal = false, origin) {
   const values = { ...defaults, ...app.state.user };
   const refresh = () => {
     const next = toValues(Object.fromEntries(new FormData(editor)));
-    previewPanel.replaceChildren(...[...preview(next), ...preferenceChanges(values, next)].flat().filter(Boolean));
+    previewPanel.replaceChildren(...[...preview(next), labPreview(next), ...preferenceChanges(values, next)].flat().filter(Boolean));
   };
   function render(data) {
     fields.replaceChildren(...dimensions.map(row => field(row, data)),

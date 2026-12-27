@@ -42,6 +42,12 @@ function metadata(row) {
   const tool = row.fn ?? row.tool;
   const entries = [['决策依据', row.reason], ['工具', tool], ['观察方式', cues[row.cue]], ['间隔', row.instrumentStep],
     ['引用片段', row.source], ['课程版本', 'v1.' + row.revision]];
+  if (row.experiment) {
+    const experiment = row.experiment;
+    entries.push(['记录组数', experiment.samples], ['仍相符的算法数', experiment.compatible], ['单步试算数', experiment.firstMoves],
+      ['选定路线', experiment.selected], ['路线长度', experiment.length], ['限定变量', experiment.only], ['选路方式', experiment.planner],
+      ['换条件前', experiment.previousLength], ['重新计算后', experiment.nextLength]);
+  }
   if (row.origin === 'teacher') {
     entries.push(['起始页', row.firstPage + 1], ['条件对比', row.comparison ? '加入' : '跳过'], ['关注点', row.focus]);
   }
@@ -51,6 +57,7 @@ function metadata(row) {
 
 function localLabel(row) {
   if (row.origin === 'protected') return '服务端直接判题并安排复习。独立作答期间不进入讲解流程。';
+  if (row.action === 'labConsider' || row.action === 'labHelp') return '从当前读数出发，按课件精度比较可选路线。';
   return '课堂规则直接处理这次操作。';
 }
 

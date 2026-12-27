@@ -1,3 +1,4 @@
+import { labPanel } from './lab-panel.js';
 import { suggestedPage } from './library.js';
 import { box, button, details, h, p, title } from './ui.js';
 import { glyph } from './symbols.js';
@@ -177,7 +178,16 @@ export function nextToTask(app, run, act) {
     latest(run), ongoing(run, act, app.state.user));
 }
 
+function labContent(app, run, act) {
+  const lab = labPanel(app, run);
+  if (app.state.user.mode === 'off') return [lab, button('调整帮助偏好', app.settings, 'secondary')];
+  const openChat = run.messages.length > 0 || run.coach?.activity;
+  return [lab, latest(run), openChat && ongoing(run, act, app.state.user),
+    composeQuestion(run, act, app, hints[run.summary.lesson])];
+}
+
 function panelContent(app, run, act) {
+  if (run.experiment) return labContent(app, run, act);
   const { phase, lesson } = run.summary;
   if (phase === 'verification') return box('independent', title('现在由你独立完成', 3),
     p('只记录你的首次作答。提交后可以回看讲解、笔记和知点的判断过程。'));
@@ -188,9 +198,14 @@ function panelContent(app, run, act) {
     phase === 'practice' && details('查看本课要点', p(run.reading), graph(run.instrument), p(hints[lesson], 'muted'))];
 }
 
+function badgeText(run, independent) {
+  if (run.experiment) return run.experiment.online ? '在线选路' : '课内计算';
+  return helper[run.coach?.status] ?? (independent ? '提示已收起' : '跟随当前活动');
+}
+
 export function companion(app, run, act) {
   const independent = run.summary.phase === 'verification';
-  const badge = helper[run.coach?.status] ?? (independent ? '提示已收起' : '跟随当前活动');
+  const badge = badgeText(run, independent);
   const element = h('aside', { class: 'companion', id: 'coach', tabindex: -1 },
     box('row apart coach-title', box('row', glyph('sparkle', 20), title('知点助教')), h('small', {}, badge)),
     panelContent(app, run, act));

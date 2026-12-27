@@ -2,6 +2,15 @@ import { citedVoice } from './player.js';
 import { box, date, details, h, link, p, tag, title } from './ui.js';
 
 const labels = {
+  LAB_UNAVAILABLE: '在线转写暂时不可用。', LAB_QUOTA: '在线转写次数已用完。', TRIAL_REVISED: '按学生刚选的数重新设计实验。', TRIAL_FOUND: '学生选的数能区分算法。', TRIAL_REQUESTED: '由学生选择实验条件。',
+  EXPERIMENT_READY: '读数已保存，等你停下后再考虑下一步。', LAB_EXPIRED: '实验条件已经改变。',
+  UNRESOLVED: '已有的读数还不能区分几种算法。', DISTINGUISHED: '已有读数可以区分这些算法。',
+  FREE_EXPLORATION: '学生选择了自由探索。', COLLECTING: '继续收集不同条件下的读数。', REPEATED_SAMPLE: '已有相同读数。',
+  DISPLACED: '区间缩短了，中心仍偏离目标。', MAKING_PROGRESS: '区间中心正在接近目标。', ON_TARGET: '区间已覆盖目标位置。',
+  LAB_MUTED: '本次实验已暂停提醒。', LAB_RELEASED: '继续自主探索。', LAB_ONLINE: '允许在本节课在线选路。', LAB_LOCAL: '使用课内计算器。',
+  LAB_GOAL: '更新实验目标，重新记录读数。', CONFIRM_EXPRESSION: '等待学生确认算式。', CLARIFY_EXPRESSION: '暂时没有明确的算式。',
+  LAB_OBSERVE: '这次继续观察。', NO_SEPARATION: '指定条件下，课件无法区分算法。', CONTROL_NEXT: '已核对第一步，接下来改变另一个量。',
+  PLAN_COMPLETE: '已核对各步预测，原课件保持不变。', LAB_ACCEPTED: '学生接受了对照实验邀请。',
   SERVICE_SCOPE: '说明本步判断和可用操作。',
   GUIDE_REQUEST: '学生要求重现这个例子，演示使用单独的副本。',
   MAIC_BOUNDARY: '刚完成一组课件操作，可以换个条件检查理解。',
@@ -27,6 +36,10 @@ const labels = {
   LEARNER_CORRECTION: '根据学生的纠正换了检查内容。', REQUESTED_HELP: '根据学生的请求提供帮助。'
 };
 const actions = {
+  labChoose: '学生自己选数',
+  labSample: '记下实验读数', labConsider: '知点试算对照实验', labHelp: '学生要求设计实验', labRule: '转写学生猜想',
+  labConfirm: '确认算式', labCompose: '组合算式', labTarget: '开始新一组实验', labOnline: '选择试算方式',
+  labOpen: '接受实验邀请', labPredict: '核对实验预测', labDismiss: '收起实验', labMute: '暂停实验提醒', labResume: '恢复实验提醒',
   illustrate: '请求演示',
   page: '切换课件', move: '调整图形', parameter: '课件实验', scenario: '切换实验情形', reveal: '例题推理',
   explore: '图形探索', compare: '条件对比', challenge: '换条件挑战', snooze: '本题静默', reconsider: '自查后再询问',
@@ -93,6 +106,11 @@ function markerFor(receipt, phase) {
 }
 
 const stepLabels = {
+  test_own_input: '核对学生所选条件', ask_own_input: '让学生选择条件',
+  read_controls: '读取课件参数', evaluate_rules: '比较可能的算法', apply_preferences: '核对偏好', design_experiments: '搜索实验条件',
+  preview_experiment: '预演路线', suggest_experiment: '选择已预演的实验', keep_observing: '继续观察', local_search: '本地试算',
+  test_prediction: '对比预测与读数', finish_experiment: '完成对照', continue_experiment: '改变下一个量', end_experiment: '结束实验',
+  read_conjecture: '识别猜想', compose_conjecture: '组合算式', change_objective: '换实验目标', change_permission: '更新授权', confirm_experiment: '接受实验',
   'read-observations': '读取本轮条件', 'verify-calculation': '按课件规则重算',
   'follow-concept': '沿用上个疑点', 'compare-sides': '对比左右极限',
   'function-call': '核对活动、选材与观察方式',

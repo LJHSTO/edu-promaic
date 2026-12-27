@@ -149,11 +149,14 @@ async function locked(run, ctx, input) {
   const key = user.id + '/' + input.run;
   requireThat(!locks.has(key), '上一条学习操作还在处理中，请稍后再试。', 409);
   const controller = new AbortController();
-  const cancellable = ['ask', 'next', 'accept', 'redirect'].includes(input.event.action);
+  const cancellable = ['ask', 'next', 'accept', 'redirect', 'labConsider', 'labHelp', 'labRule'].includes(input.event.action);
   locks.set(key, { controller, eventId: input.eventId, cancellable });
   ctx.signal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
   try {
     return await run(ctx, input);
+  } catch (error) {
+    requireThat(!controller.signal.aborted, '已停止，未保存这次回复。', 409);
+    throw error;
   } finally {
     locks.delete(key);
   }
