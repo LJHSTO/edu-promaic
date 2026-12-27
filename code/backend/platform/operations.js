@@ -1,18 +1,19 @@
+import { experimentEdges } from '../../core_engine/tutor/experiment-agent.js';
 import { lessonEdges } from '../../core_engine/tutor/lesson-agent.js';
 import { tutorEdges } from '../../core_engine/tutor/coach.js';
 import { lessonById } from '../../core_engine/tutor/curriculum.js';
 import { ownedRoom } from './classes.js';
 import { day } from './accounts.js';
 
-const graphs = { tutor: tutorEdges(), planning: lessonEdges() };
+const graphs = { tutor: tutorEdges(), planning: lessonEdges(), experiment: experimentEdges() };
 const limit = 100;
 const period = 30 * day;
 
 function origin(action, phase) {
   if (phase === 'verification') return 'protected';
-  if (['probe', 'dismiss', 'defer', 'snooze'].includes(action)) return 'feedback';
-  if (['ask', 'sample', 'next', 'illustrate'].includes(action)) return 'requested';
-  if (['redirect', 'accept'].includes(action)) return 'accepted';
+  if (['probe', 'dismiss', 'defer', 'snooze', 'labPredict', 'labDismiss', 'labMute'].includes(action)) return 'feedback';
+  if (['ask', 'sample', 'next', 'illustrate', 'labHelp', 'labRule', 'labChoose'].includes(action)) return 'requested';
+  if (['redirect', 'accept', 'labOpen'].includes(action)) return 'accepted';
   return 'observe';
 }
 
@@ -21,6 +22,10 @@ const dispositions = { defer: 'defer', dismiss: 'dismiss', snooze: 'snooze' };
 
 function correlation(store, run, event) {
   const events = run.events;
+  if ((['labOpen', 'labChoose', 'labPredict', 'labDismiss', 'labMute'].includes(event.action) || event.receipt?.reason?.startsWith('TRIAL_'))) {
+    const parent = events.findLast(row => ['labConsider', 'labHelp'].includes(row.action));
+    return store.digest('episode', run.id + '/' + (parent ?? event).eventId).slice(0, 24);
+  }
   let root = event;
   if (responses.has(event.action)) {
     const last = events.findLast(item => item.task === event.task &&

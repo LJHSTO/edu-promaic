@@ -1,3 +1,5 @@
+import { chainLayout } from './openmaic-layout.js';
+import { pairedAdapter } from './experiment-bridge.js';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, relative, dirname } from 'node:path';
@@ -125,20 +127,24 @@ const scenarioAdapter = '<script>(' + function scenarioWidget() {
   }, true);
 }.toString() + ')()</script>';
 
-function instrument(source, scenarios) {
-  return source.replace(/<\/body>/i, () => adapter + (scenarios ? scenarioAdapter : '') + '</body>');
+function instrument(source, point, simulation) {
+  const paired = simulation && ['GH-03-K01', 'GH-04-K03'].includes(point);
+  const scenarios = simulation && ['GH-02-K01', 'GH-02-K02'].includes(point);
+  const active = paired ? pairedAdapter : adapter;
+  return source.replace(/<\/body>/i, () => active + (scenarios ? scenarioAdapter : '') + '</body>');
 }
 
 function interaction(point, resource) {
   const path = 'resources/' + resource.root + '/' + resource.file;
   let raw = read(path);
+  if (point.id === 'GH-04-K03' && resource.type === 'simulation') raw = chainLayout(raw);
   if (point.id === 'GH-03-K02' && resource.type === 'simulation') {
     // An iframe may report zero width during activation. A negative sample step never terminates.
     raw = raw.replace('function draw() {', 'function draw() { if (W <= MARGIN.left + MARGIN.right || H <= MARGIN.top + MARGIN.bottom) return;');
     raw = raw.replace(' / (gx * 2);', ' / Math.max(2, gx * 2);');
   }
   const source = embedScripts(raw, path).replace(/,url\(about:invalid\) format\("[^"]+"\)/g, '');
-  const content = instrument(source, resource.type === 'simulation' && ['GH-02-K01', 'GH-02-K02'].includes(point.id));
+  const content = instrument(source, point.id, resource.type === 'simulation');
   const key = point.id + '-' + resource.type + '.html';
   const file = asset(key, content, 'lab-' + point.id.slice(3, 5));
   const ranges = [...raw.matchAll(/<input\b[^>]*type=["']range["'][^>]*>/gi)].map(([tag]) => {

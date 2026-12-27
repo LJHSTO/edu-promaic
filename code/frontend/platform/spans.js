@@ -2,6 +2,7 @@ import { box, details, h, p, tag, title } from './ui.js';
 import { glyph } from './symbols.js';
 
 export const nodes = {
+  design_experiments: '搜索能区分算法的实验', choose_experiment: '选择试算或暂缓', verify_experiment: '核对试算与选路',
   read_class: '读取本课班情', choose_tool: '选择下一步', search_openmaic: '检索 OpenMAIC',
   preview_conditions: '计算条件对比', propose_lesson: '校验备课建议',
   understand: '核对解题思路', observe: '判断介入时机', retrieve: '查找课内依据', plan: '选择讲解方式',

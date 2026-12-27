@@ -1,4 +1,5 @@
 import { api, by, notify } from './ui.js';
+import { planningRequest } from './lab-stream.js';
 import { stopping } from './conversation.js';
 
 let pending = Promise.resolve();
@@ -74,15 +75,20 @@ export function idleInvitation(app, run) {
 export async function submitEvent(app, data) {
   const online = app.state.connected && app.state.user?.allowInference && !data.event.local;
   const end = stopping(data, online);
+  const finish = planningRequest(data);
   let saved;
   try {
     saved = await api('/study/submit', data);
     return saved;
   } catch (error) {
-    if (error.message.startsWith('已停止')) return notify(error.message);
+    if (error.message.startsWith('已停止')) {
+      if (data.event.action !== 'labConsider') notify(error.message);
+      return;
+    }
     if (error.status === 409 && data.event.action !== 'reconsider') await app.refresh();
     throw error;
   } finally {
+    finish();
     end(saved);
   }
 }

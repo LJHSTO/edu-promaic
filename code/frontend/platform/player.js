@@ -150,6 +150,11 @@ function connect(frame, scene, callbacks) {
       callbacks.ready();
       return;
     }
+    forwardActivity(data);
+  }
+  function forwardActivity(data) {
+    if (data.type === 'promaic:reading') return callbacks.reading?.(data);
+    if (data.type === 'promaic:adjusting') return callbacks.adjusting?.();
     forward(data);
   }
   function switchScenario(data) {
@@ -258,6 +263,13 @@ export function player(pages, index, actions = {}) {
   const surface = h('section', { class: 'maic', 'aria-label': '互动课件' }, info, holder,
     voice.caption, voice.controls, footer);
   return surface;
+}
+export function trialFrame(scene, pair, dispose) {
+  const parameters = Object.fromEntries(scene.ranges.map((field, i) => [field.id, pair[i]]));
+  const { holder, frame } = frameSurface(scene, { detached: dispose, position: { parameters } });
+  frame.title = '实验副本 · ' + scene.title;
+  holder.inert = true;
+  return holder;
 }
 export function replayPage(page, position) {
   releasePlayer();

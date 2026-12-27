@@ -1,12 +1,13 @@
 import { comparesReadings, pointChallenge, readingOrdinal } from '../learning_agent/guardrails.js';
 import { comparePage, sideRule } from './course-probe.js';
+import { experimentFor } from './experiment-space.js';
 import { compare } from './studio.js';
 
 // Numerical explanations use the same authored rules as the player and checks.
 // They only read this run, never a learner's chat from a different task.
 const first = /第一次|第一行|第一组|上一次|前一次|之前|原来|移动前|调整前/u;
 const both = /两次|对比|比较|前后|什么变|哪些变|有什么变化|有什么区别/u;
-const observation = /分界点|刚才.{0,12}(?:拖|移|调|两侧|两边|变|读数|滑块)|两次(?:的)?(?:操作|取样|调整|读数)|移动[前后]|调整[前后]|滑块|上一次/u;
+const observation = /分界点|刚才.{0,12}(?:拖|移|调|两侧|两边|变|读数|滑块)|两次(?:的)?(?:操作|取样|调整|读数)|两组(?:读数|数)|移动[前后]|调整[前后]|滑块|上一次/u;
 const delta = (a, b) => Number(Math.abs(b - a).toPrecision(6));
 const asValue = (label, value) => label + '为 ' + value;
 
@@ -63,12 +64,36 @@ function readingInquiry(run, text, lab) {
   return observation.test(text) || (lab && /差多少|两侧的差|相差|刚才|第二次/u.test(text));
 }
 
+function pairedReading(run, spec, index) {
+  const readings = run.experiment?.rows.slice(-2);
+  if (!readings?.length || readings.length < 2) return { missing: true, text: '先记下两组不同的数，我会按课件读数逐列比较。' };
+  const label = run.lesson === 'chain' ? '复合导数' : '割线斜率';
+  const header = [...spec.fields, label];
+  const rows = readings.map(row => [...row.input, row.value]);
+  const summary = rows[index].map((x, i) => header[i] + ' = ' + x).join('，');
+  const changed = header.filter((_, i) => rows[0][i] !== rows[1][i]);
+  const diff = delta(readings[0].value, readings[1].value);
+  const result = diff ? '相差 ' + diff : '相同';
+  const text = '最近两组中，第 ' + (index + 1) + ' 次，' + summary + '。改变的列是' + changed.join('、') + '。两次' + label + result + '。';
+  return { text, table: { header, rows } };
+}
+
+function currentExperiment(run) {
+  return run.coursePage === 'explore' ? null : experimentFor(run.lesson, run.scene);
+}
+
 function currentReading(run, unit, text) {
   const lab = currentLab(run);
-  if (!readingInquiry(run, text, lab)) return null;
+  const spec = currentExperiment(run);
+  if (!readingInquiry(run, text, spec ?? lab)) return null;
   const index = first.test(text) ? 0 : 1;
-  if (run.coursePage === 'explore' && run.exploration?.length >= 2) return readInstrument(unit, run.exploration.slice(-2), index);
+  if (spec) return pairedReading(run, spec, index);
+  if (run.coursePage === 'explore' && (run.exploration || []).length >= 2) return readInstrument(unit, run.exploration.slice(-2), index);
   if (lab) return { ...readLab(lab, text, index), lab };
+  return missingReading(text);
+}
+
+function missingReading(text) {
   if (readingOrdinal.test(text) || /刚才.{0,8}(?:调整|移到|拖动)|两次(?:操作|调整)|上一次|分界点.*(?:多少|移到)/u.test(text)) {
     return { missing: true, text: '当前情形还没有两次可比较的读数。请在同一页、同一情形里连续调整同一个参数两次，我会按课件规则重算。' };
   }

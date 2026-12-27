@@ -1,0 +1,99 @@
+/* Controls stay outside the sandbox. The graph always remains the original OpenMAIC resource. */
+.lab-entry,.lab-bar,.lab-numbers,.lab-var,.lab-actions,.lab-pick,.lab-formula {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-entry,.lab-bar,.lab-record,.lab-suggest,.lab-finding,.lab-result,#lab-near:not(:empty) {border:1px solid #dbe2f3;background:white;border-radius:14px}
+.lab-entry {padding:17px clamp(18px,2vw,28px);justify-content:space-between;background:linear-gradient(113deg,#f0f3ff 0%,#fff 68%)}
+.lab-entry .row {gap:10px;color:var(--teal)}
+.lab-entry h2 {font-size:1.12rem;color:#25306a}
+.lab-entry p {color:#475c79;font-size:.91rem;margin-top:4px}
+.lab-entry .primary,.lab-entry .secondary {font-size:.9rem}
+.lab-work,.lab-panel,.lab-card,.lab-evidence,.lab-settings,.lab-suggest,.lab-finding,.lab-result,.lab-preview,.lab-permission {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.lab-work {gap:10px}
+.lab-bar {padding:12px 15px;justify-content:space-between;column-gap:12px;row-gap:8px}
+.lab-aim {display:flex;flex-direction:column;align-items:flex-start;flex:1 1 165px;min-width:120px}
+.lab-aim strong {font-size:.97rem;line-height:1.5;color:var(--ink)}
+.lab-aim button.plain {font-size:.83rem;min-height:27px;padding:2px 3px;margin-left:-3px}
+.lab-save {display:grid;align-content:center;justify-items:start;gap:4px}
+.lab-save small {color:var(--teal);font-weight:600}
+.lab-save label {color:#485a78;display:flex;align-items:center;gap:5px;font-size:.79rem;line-height:1.4}
+.lab-save input {width:16px;height:16px;margin:0;accent-color:var(--teal)}
+.lab-numbers {gap:9px;display:flex;flex-direction:row;max-width:100%;min-width:0}
+.lab-var {display:flex;flex-direction:row;gap:6px;flex-wrap:nowrap}
+.lab-var b {font:italic bold 19px Georgia,serif;color:#334661}
+.lab-var input[type=number] {width:80px;min-width:0;border:1px solid #b9c6de;font-size:.95rem;color:#1e3357;line-height:1.5;border-radius:8px;padding:7px 6px 7px 10px;font-variant-numeric:tabular-nums}
+.lab-numbers button,.lab-suggest .row button,.lab-result .row button {min-height:39px;font-size:.92rem;padding:7px 13px}
+.lab-bar .lab-numbers button {white-space:nowrap}
+.lab-work .maic-frame[data-kind=simulation] {height:clamp(520px,calc(100dvh - 345px),820px)}
+.lab-work .maic:fullscreen .maic-frame[data-kind=simulation] {height:100%;min-height:0}
+.lab-settings,.lab-evidence {gap:18px}
+.lab-evidence ol {margin:0;padding-left:24px;color:#324873}
+.lab-pick,.lab-formula {align-items:end}
+.lab-pick label:first-child,.lab-formula label {flex:1 1 170px}
+.lab-pick label:nth-child(2) {flex:0 1 125px}
+.lab-settings .field {min-width:0}
+.lab-settings details {padding:14px 16px;border-radius:10px;background:#f6f8ff;color:#334671}
+.lab-settings form {gap:9px}
+.lab-settings details[open] > form,.lab-settings form + p {margin-top:14px}
+.lab-permission {gap:9px;padding-top:12px;border-top:1px solid var(--line);justify-items:start}
+.lab-settings :is(button,select) {min-height:40px}
+.lab-card {gap:9px}
+.lab-suggest,.lab-finding,.lab-result {padding:14px;gap:9px}
+.lab-suggest {background:#f0f3ff;border-color:#cbd5fc}
+.lab-suggest h3,.companion .lab-suggest h3 {font-size:1.05rem;color:#202e68;line-height:1.5}
+.lab-overline,.lab-suggest strong {font-weight:650;color:var(--teal)}
+.lab-overline {font-size:.8rem}
+.lab-card p,.lab-info p,.lab-finding {font-size:.9rem;color:#354867;line-height:1.67}
+.lab-card .muted,.lab-panel small {font-size:.83rem;color:#405472}
+.lab-card .lab-rule-names {font-weight:600;color:#36489a}
+.lab-card .row {gap:8px;display:flex;flex-wrap:wrap;align-items:center}
+.lab-card button.plain,.lab-actions button.plain {min-height:28px;justify-self:start;padding:3px 0;font-size:.84rem}
+.lab-finding {background:#f3faf8;border-color:#cfebe2;gap:3px}
+.lab-finding strong {color:#115648}
+.lab-finding dl {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:baseline;margin:6px 0 0;padding-top:6px;border-top:1px solid #d1e8e2}
+.lab-finding dd {line-height:1.3;font-size:1.08rem;font-weight:650;margin:0;color:#0a6452;font-variant-numeric:tabular-nums}
+.lab-result {gap:8px}
+.lab-record {display:grid;gap:8px;padding:12px 14px;min-width:0}
+.lab-record h3,.companion .lab-record h3 {font-size:.94rem}
+.lab-record table,.lab-evidence table {border-collapse:collapse;width:100%;font-size:.88rem;color:#344767;font-variant-numeric:tabular-nums}
+.lab-record :is(th,td),.lab-evidence :is(th,td) {padding:5px 6px;text-align:right;border-bottom:1px solid var(--line);font-weight:500}
+.lab-record :is(th,td):first-child,.lab-evidence :is(th,td):first-child {text-align:left}
+.lab-record tbody tr:last-child td {border-bottom:0;background:#f1f4ff;color:#3246ae;font-weight:650}
+.lab-evidence th,.lab-record th {color:#516484}
+.lab-actions {gap:4px 13px}
+.lab-actions .secondary {font-size:.86rem;min-height:34px;padding:5px 11px}
+.lab-info,.lab-info:has(.lab-detail) {display:grid;gap:7px}
+.lab-info small {color:var(--muted)}
+#lab-near:empty {display:none}
+#lab-near:not(:empty) {display:grid;gap:8px;padding:12px}
+.study[data-adjusting] :is(.lab-card,.lab-info),.study[data-adjusting] #lab-near {display:none}
+#modal.lab-copy {width:min(1120px,96vw);max-width:96vw}
+.lab-copy .maic-frame-holder {border-radius:10px}
+.lab-copy .maic-frame[data-kind=simulation] {height:clamp(540px,64dvh,700px)}
+.lab-preview .row button {font-size:.89rem;min-height:36px;padding:6px 12px}
+@media(min-width:891px) and (max-width:1330px){
+ .lab-aim {flex-basis:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:9px}
+ .lab-aim button.plain {flex-shrink:0}
+ .lab-numbers,.lab-var {gap:6px}
+ .lab-var input[type=number] {width:73px}
+}
+@media(max-width:730px){
+ .lab-bar {gap:9px}
+ .lab-aim,.lab-save {flex:1 1 100%;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:7px}
+ .lab-aim button.plain {flex-shrink:0}
+ .lab-numbers {width:100%;gap:9px}
+ .lab-var {min-width:70px;flex:1;gap:5px}
+ .lab-var input[type=number] {width:100%;min-height:42px;font-size:16px}
+ .lab-numbers button {padding-inline:10px}
+ .lab-entry .row {gap:8px}
+ .lab-entry button {min-height:42px;padding-inline:12px}
+ .lab-work .maic-frame[data-kind=simulation] {height:680px}
+ .lab-pick,.lab-formula {display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+ .lab-pick label,.lab-formula label {max-width:100%}
+ .lab-card .row button,.lab-actions button.plain {min-height:40px}
+ .lab-settings details {padding:10px}
+}
+@media(max-width:390px){
+ .lab-bar {padding:11px}
+ .lab-numbers {gap:6px}
+ .lab-numbers button {padding:7px 9px;font-size:.86rem}
+ .lab-entry button {padding-inline:10px;font-size:.83rem}
+}

@@ -66,12 +66,20 @@ function policy(timing) {
   return { current: variant(timing.current, options), variants, signals: omissions(timing.signals) };
 }
 
+function investigation(value) {
+  if (!value) return;
+  const numeric = ['samples', 'compatible', 'firstMoves', 'length', 'previousLength', 'nextLength'];
+  const fields = numeric.filter(k => value[k] != null).map(k => [k, count(value[k])]);
+  return { ...Object.fromEntries(fields), selected: token(value.selected),
+    tries: value.tries ? list(value.tries, 4, token) : [] };
+}
+
 function project(row) {
   const spans = list(row.spans, 32, span);
   const ms = duration(row.ms);
   check(spans.every(item => item.start + item.ms <= ms + 0.05));
   return {
-    ms, spans, calls: list(row.calls, 12, call), timing: policy(row.timing),
+    ms, spans, experiment: investigation(row.experiment), calls: list(row.calls, 12, call), timing: policy(row.timing),
     origin: variant(row.origin, sources), route: variant(row.route, routes),
     status: token(row.status), action: token(row.action), source: token(row.source), fn: token(row.fn),
     cue: row.cue == null ? undefined : variant(row.cue, ['locate', 'contrast', 'predict']),

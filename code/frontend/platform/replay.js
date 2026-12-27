@@ -6,7 +6,7 @@ import { comparison } from './coach.js';
 import { glyph } from './symbols.js';
 
 const outcomes = {
-  wait: '先等待', reflect: '邀请对照', invite: '先询问', deliver: '给出引导', pause: '暂时停下',
+  dismiss: '收起', snooze: '暂停提醒', wait: '先等待', reflect: '邀请对照', invite: '先询问', deliver: '给出引导', pause: '暂时停下',
   withdraw: '退出引导', switch: '换个方法', measure: '计算数表'
 };
 const showFor = { value: 'value', graph: 'point', hole: 'hole' };
@@ -19,6 +19,7 @@ function sceneAt(data, index) {
   for (const item of data.log.slice(0, index + 1)) {
     if (item.scene !== data.log[index].scene) continue;
     if (item.action === 'reveal') steps = item.step;
+    if (item.pair) page.ranges.forEach((field, i) => { parameters[field.id] = item.pair[i]; });
     if (item.action !== 'parameter') continue;
     if (scenario !== item.scenario) for (const key of Object.keys(parameters)) delete parameters[key];
     scenario = item.scenario;

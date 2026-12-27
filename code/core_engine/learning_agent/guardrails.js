@@ -225,6 +225,7 @@ function scopeFor(text, lesson, conversation) {
 export const readingOrdinal = /^(?:那|那么|再看|看)?(?:第一|第二|上|前一|后一|这|那|刚才那)(?:次|组|行)(?:的)?(?:呢|怎么样|是多少|的结果|差多少)?[?。!]*$/u;
 
 function asksAboutExperiment(text, lesson, conversation) {
+  if (['chain', 'derivative'].includes(lesson) && /两次(?:的)?(?:读数|操作|调整)|两组(?:读数|数)|刚才.{0,6}读数/u.test(text)) return true;
   if (lesson === 'values' && (pointChallenge(text) !== null || comparesReadings(text))) return true;
   if (/分界点|上次调整|刚才.{0,10}(?:滑块|两边|调了|改了|移动|移到)|实验.{0,7}(?:参数|结果|比较)/u.test(text)) return true;
   return conversation && readingOrdinal.test(text);

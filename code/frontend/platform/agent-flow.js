@@ -29,6 +29,19 @@ const lesson = {
   }
 };
 
+const investigation = {
+  height: 300,
+  nodes: {
+    __start__: [69, 48, '实验读数'], design: [244, 48, '搜索候选'], choose: [465, 48, '选择下一步'],
+    execute: [465, 221, '执行并核对'], __end__: [672, 221, '返回课堂']
+  },
+  paths: {
+    '__start__/design': 'M124 48H171', 'design/choose': 'M312 48H392',
+    'design/__end__': 'M244 79V276H672V258', 'choose/__end__': 'M533 48H672V184',
+    'choose/execute': 'M435 79V184', 'execute/choose': 'M492 190V84', 'execute/__end__': 'M533 221H611'
+  }
+};
+
 function svg(name, attrs, ...items) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', name);
   for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
@@ -78,15 +91,26 @@ function planningVisits(row) {
   return [...result, '__end__'];
 }
 
-function view(row, graphs) {
+function specFor(row, graphs) {
+  if (row.experiment) {
+    const phases = { design_experiments: 'design', choose_experiment: 'choose', verify_experiment: 'execute' };
+    return { layout: investigation, edges: graphs.experiment, name: '对照实验选路',
+      visits: ['__start__', ...row.spans.map(span => phases[span.name]).filter(Boolean), '__end__'],
+      info: '先枚举可行操作。在线模型可预演两条路线、选用已试算的路线或暂缓。课内计算器可以直接返回已核验的建议。' };
+  }
   const planning = row.origin === 'teacher';
   const layout = planning ? lesson : tutor;
   const edges = planning ? graphs.planning : graphs.tutor;
   const visits = planning ? planningVisits(row) : ['__start__', ...row.spans.map(span => span.name), '__end__'];
-  const label = visits.map(key => layout.nodes[key]?.[2]).join(' → ');
   const name = planning ? '备课工具循环' : '主动学伴决策图';
   const info = planning ? '每轮把工具结果交回模型，最多四轮。课程草稿由教师确认后写入。' :
     '课堂事件启动一次判断。本步结束后，学生下一次操作会携带已保存的进度继续。';
+  return { layout, edges, visits, info, name };
+}
+
+function view(row, graphs) {
+  const { layout, edges, visits, info, name } = specFor(row, graphs);
+  const label = visits.map(key => layout.nodes[key]?.[2]).join(' → ');
   showDialog(name, box('diagram-panel',
     box('row apart', box('row', tag('LangGraph'), h('strong', {}, duration(row.ms))), h('small', {}, '蓝色为本次执行路径')),
     diagram(layout, edges, visits), p(label, 'route-description'), p(info, 'muted'), callList(row)));

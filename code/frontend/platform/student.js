@@ -231,6 +231,31 @@ async function notebook(app) {
     cards.length ? cards : emptyStudy(app, '还没有笔记', '学习时可以在“笔记”页签记下你的想法。'));
 }
 
+function labLink(app, lesson, name, kind) {
+  const item = app.state.plan.items.find(row => row.lesson === lesson && !row.room);
+  if (!item || (item.run && item.run.phase !== 'predict' && !shouldReview(item.run))) return null;
+  const enter = async () => {
+    if (shouldReview(item.run)) return app.start(lesson, null, item.run.id, true);
+    await go(app, item, false);
+    const run = app.active;
+    if (run?.summary.phase === 'predict' && !run.experiment) {
+      await app.send(run, { action: 'page', scene: 1 });
+    }
+  };
+  const label = shouldReview(item.run) ? '复习 · ' + name : name;
+  return button([label, glyph('arrow', 15)], enter, kind);
+}
+
+function activities(app) {
+  const first = labLink(app, 'chain', '复合函数实验', 'primary');
+  const second = labLink(app, 'derivative', '割线实验', 'secondary');
+  if (!first && !second) return null;
+  return h('section', { class: 'lab-entry', 'aria-label': '自主实验' },
+    box('grow', box('row', glyph('sparkle', 17), title('和知点做实验', 2)),
+      p('拖动课件，记下读数。试着找一组能把两种算法分开的数。')),
+    box('row', first, second));
+}
+
 export function studentView(app) {
   if (app.selected.page === 'reviews') return revisionPlan(app);
   if (app.selected.page === 'prefs') return preferences(app);
@@ -240,5 +265,5 @@ export function studentView(app) {
   return box('page dashboard',
     box('section-heading', box('grow', title('微积分学习计划', 1), progressFor(app)),
       button([glyph('plus', 16), '加入班级'], () => join(app), 'secondary')),
-    check, nextPanel(app, check), recentComments(app), modules(app), classList(app));
+    check, nextPanel(app, check), activities(app), recentComments(app), modules(app), classList(app));
 }

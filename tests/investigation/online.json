@@ -1,0 +1,1204 @@
+{
+  "date": "2026-12-27",
+  "method": "隔离测试班，课堂服务真实调用，不含研究样本。每种条件各一次。",
+  "comparisons": [
+    {
+      "name": "separate",
+      "remote": {
+        "rows": [
+          {
+            "input": [
+              1.5,
+              1
+            ],
+            "value": 4.5
+          },
+          {
+            "input": [
+              2,
+              1
+            ],
+            "value": 8
+          }
+        ],
+        "rules": [
+          "外层导数 × 内层导数"
+        ],
+        "reason": "DISTINGUISHED",
+        "plan": null
+      },
+      "logs": [
+        {
+          "action": "labOnline",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "LAB_ONLINE",
+          "experiment": {
+            "objective": "discover",
+            "samples": 0
+          },
+          "steps": [
+            "change_permission"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.87
+        },
+        {
+          "action": "labSample",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "COLLECTING",
+          "experiment": {
+            "objective": "discover",
+            "samples": 1,
+            "compatible": 2
+          },
+          "steps": [
+            "read_controls",
+            "evaluate_rules",
+            "apply_preferences"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 1.24
+        },
+        {
+          "action": "labSample",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "DISTINGUISHED",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 1
+          },
+          "steps": [
+            "read_controls",
+            "evaluate_rules",
+            "apply_preferences"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.82
+        }
+      ]
+    },
+    {
+      "name": "single",
+      "remote": {
+        "rows": [
+          {
+            "input": [
+              1,
+              1.5
+            ],
+            "value": 3
+          },
+          {
+            "input": [
+              1,
+              2
+            ],
+            "value": 4
+          }
+        ],
+        "rules": [
+          "外层导数 × 内层导数",
+          "只看外层导数"
+        ],
+        "reason": "UNRESOLVED",
+        "plan": {
+          "another": false,
+          "checked": [
+            {
+              "first": "k",
+              "depth": 1,
+              "examined": 49,
+              "useful": 49
+            },
+            {
+              "first": "x",
+              "depth": 1,
+              "examined": 120,
+              "useful": 0
+            }
+          ],
+          "decision": "suggest",
+          "history": [
+            {
+              "name": "preview_experiment",
+              "id": "p0",
+              "allowed": [
+                "preview_experiment",
+                "keep_observing"
+              ]
+            },
+            {
+              "name": "preview_experiment",
+              "id": "p1",
+              "allowed": [
+                "preview_experiment",
+                "suggest_experiment",
+                "keep_observing"
+              ]
+            },
+            {
+              "name": "suggest_experiment",
+              "id": "p1",
+              "allowed": [
+                "suggest_experiment",
+                "keep_observing"
+              ]
+            }
+          ],
+          "alternatives": 2,
+          "approach": "predict",
+          "provider": "deepseek-flash",
+          "selected": "p1",
+          "options": [
+            {
+              "id": "p0",
+              "changes": [
+                "k"
+              ]
+            },
+            {
+              "id": "p1",
+              "changes": [
+                "k"
+              ]
+            }
+          ]
+        },
+        "reveals": [
+          {
+            "input": [
+              0.9,
+              2
+            ],
+            "readings": [
+              3.24,
+              3.6
+            ],
+            "equal": false,
+            "predicted": "unsure"
+          }
+        ]
+      },
+      "logs": [
+        {
+          "action": "labOnline",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "LAB_ONLINE",
+          "experiment": {
+            "objective": "discover",
+            "samples": 0
+          },
+          "steps": [
+            "change_permission"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.53
+        },
+        {
+          "action": "labSample",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "COLLECTING",
+          "experiment": {
+            "objective": "discover",
+            "samples": 1,
+            "compatible": 2
+          },
+          "steps": [
+            "read_controls",
+            "evaluate_rules",
+            "apply_preferences"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.62
+        },
+        {
+          "action": "labSample",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "EXPERIMENT_READY",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 2
+          },
+          "steps": [
+            "read_controls",
+            "evaluate_rules",
+            "apply_preferences"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.65
+        },
+        {
+          "action": "labConsider",
+          "status": "invite",
+          "origin": "observe",
+          "route": "online",
+          "reason": "UNRESOLVED",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 1,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p1",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "evaluate_rules",
+            "design_experiments",
+            "preview_experiment",
+            "preview_experiment",
+            "suggest_experiment"
+          ],
+          "calls": [
+            {
+              "usage": {
+                "input": 681,
+                "output": 36
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 779.54,
+              "attempted": true
+            },
+            {
+              "usage": {
+                "input": 881,
+                "output": 36
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 446.5,
+              "attempted": true
+            },
+            {
+              "usage": {
+                "input": 910,
+                "output": 52
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 704.06,
+              "attempted": true
+            }
+          ],
+          "spans": [
+            {
+              "name": "design_experiments",
+              "seq": 1,
+              "start": 46.14,
+              "status": "ok",
+              "ms": 2.46
+            },
+            {
+              "name": "choose_experiment",
+              "seq": 2,
+              "start": 55.41,
+              "status": "ok",
+              "ms": 782.33
+            },
+            {
+              "name": "verify_experiment",
+              "seq": 3,
+              "start": 839.92,
+              "status": "ok",
+              "ms": 0.23
+            },
+            {
+              "name": "choose_experiment",
+              "seq": 4,
+              "start": 841.26,
+              "status": "ok",
+              "ms": 447.09
+            },
+            {
+              "name": "verify_experiment",
+              "seq": 5,
+              "start": 1290.04,
+              "status": "ok",
+              "ms": 0.07
+            },
+            {
+              "name": "choose_experiment",
+              "seq": 6,
+              "start": 1291.25,
+              "status": "ok",
+              "ms": 704.71
+            },
+            {
+              "name": "verify_experiment",
+              "seq": 7,
+              "start": 1998.09,
+              "status": "ok",
+              "ms": 0.23
+            }
+          ],
+          "ms": 2012.23
+        },
+        {
+          "action": "labOpen",
+          "status": "deliver",
+          "origin": "accepted",
+          "route": "local",
+          "reason": "LAB_ACCEPTED",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 1,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p1",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "confirm_experiment"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 1.06
+        },
+        {
+          "action": "labPredict",
+          "status": "withdraw",
+          "origin": "feedback",
+          "route": "local",
+          "reason": "PLAN_COMPLETE",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 1,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p1",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "test_prediction",
+            "finish_experiment"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.84
+        }
+      ]
+    },
+    {
+      "name": "bridge",
+      "remote": {
+        "rows": [
+          {
+            "input": [
+              1,
+              1.5
+            ],
+            "value": 3
+          },
+          {
+            "input": [
+              1,
+              0
+            ],
+            "value": 0
+          }
+        ],
+        "rules": [
+          "外层导数 × 内层导数",
+          "只看外层导数"
+        ],
+        "reason": "UNRESOLVED",
+        "plan": {
+          "another": false,
+          "checked": [
+            {
+              "first": "k",
+              "depth": 1,
+              "examined": 49,
+              "useful": 0
+            },
+            {
+              "first": "x",
+              "depth": 1,
+              "examined": 120,
+              "useful": 0
+            },
+            {
+              "first": "k",
+              "depth": 2,
+              "examined": 5880,
+              "useful": 5880
+            },
+            {
+              "first": "x",
+              "depth": 2,
+              "examined": 5880,
+              "useful": 5880
+            }
+          ],
+          "decision": "suggest",
+          "history": [
+            {
+              "name": "preview_experiment",
+              "id": "p0",
+              "allowed": [
+                "preview_experiment",
+                "keep_observing"
+              ]
+            },
+            {
+              "name": "preview_experiment",
+              "id": "p2",
+              "allowed": [
+                "preview_experiment",
+                "suggest_experiment",
+                "keep_observing"
+              ]
+            },
+            {
+              "name": "suggest_experiment",
+              "id": "p2",
+              "allowed": [
+                "suggest_experiment",
+                "keep_observing"
+              ]
+            }
+          ],
+          "alternatives": 4,
+          "approach": "predict",
+          "provider": "deepseek-flash",
+          "selected": "p2",
+          "options": [
+            {
+              "id": "p0",
+              "changes": [
+                "k",
+                "x"
+              ]
+            },
+            {
+              "id": "p1",
+              "changes": [
+                "k",
+                "x"
+              ]
+            },
+            {
+              "id": "p2",
+              "changes": [
+                "x",
+                "k"
+              ]
+            },
+            {
+              "id": "p3",
+              "changes": [
+                "x",
+                "k"
+              ]
+            }
+          ]
+        },
+        "reveals": [
+          {
+            "input": [
+              1,
+              -1
+            ],
+            "readings": [
+              -2,
+              -2
+            ],
+            "equal": true,
+            "predicted": "unsure"
+          },
+          {
+            "input": [
+              2,
+              -1
+            ],
+            "readings": [
+              -8,
+              -4
+            ],
+            "equal": false,
+            "predicted": "unsure"
+          }
+        ]
+      },
+      "logs": [
+        {
+          "action": "labOnline",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "LAB_ONLINE",
+          "experiment": {
+            "objective": "discover",
+            "samples": 0
+          },
+          "steps": [
+            "change_permission"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 1.39
+        },
+        {
+          "action": "labSample",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "COLLECTING",
+          "experiment": {
+            "objective": "discover",
+            "samples": 1,
+            "compatible": 2
+          },
+          "steps": [
+            "read_controls",
+            "evaluate_rules",
+            "apply_preferences"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.96
+        },
+        {
+          "action": "labSample",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "EXPERIMENT_READY",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 2
+          },
+          "steps": [
+            "read_controls",
+            "evaluate_rules",
+            "apply_preferences"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 1.07
+        },
+        {
+          "action": "labConsider",
+          "status": "invite",
+          "origin": "observe",
+          "route": "online",
+          "reason": "UNRESOLVED",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 2,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p2",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "evaluate_rules",
+            "design_experiments",
+            "preview_experiment",
+            "preview_experiment",
+            "suggest_experiment"
+          ],
+          "calls": [
+            {
+              "usage": {
+                "input": 783,
+                "output": 36
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 673.19,
+              "attempted": true
+            },
+            {
+              "usage": {
+                "input": 1001,
+                "output": 36
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 518.12,
+              "attempted": true
+            },
+            {
+              "usage": {
+                "input": 1035,
+                "output": 52
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 557.3,
+              "attempted": true
+            }
+          ],
+          "spans": [
+            {
+              "name": "design_experiments",
+              "seq": 1,
+              "start": 2.41,
+              "status": "ok",
+              "ms": 33.01
+            },
+            {
+              "name": "choose_experiment",
+              "seq": 2,
+              "start": 44.89,
+              "status": "ok",
+              "ms": 673.68
+            },
+            {
+              "name": "verify_experiment",
+              "seq": 3,
+              "start": 719.72,
+              "status": "ok",
+              "ms": 0.06
+            },
+            {
+              "name": "choose_experiment",
+              "seq": 4,
+              "start": 720.43,
+              "status": "ok",
+              "ms": 518.59
+            },
+            {
+              "name": "verify_experiment",
+              "seq": 5,
+              "start": 1240.47,
+              "status": "ok",
+              "ms": 0.23
+            },
+            {
+              "name": "choose_experiment",
+              "seq": 6,
+              "start": 1242.33,
+              "status": "ok",
+              "ms": 557.94
+            },
+            {
+              "name": "verify_experiment",
+              "seq": 7,
+              "start": 1801.6,
+              "status": "ok",
+              "ms": 0.03
+            }
+          ],
+          "ms": 1803.13
+        },
+        {
+          "action": "labOpen",
+          "status": "deliver",
+          "origin": "accepted",
+          "route": "local",
+          "reason": "LAB_ACCEPTED",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 2,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p2",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "confirm_experiment"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.77
+        },
+        {
+          "action": "labPredict",
+          "status": "switch",
+          "origin": "feedback",
+          "route": "local",
+          "reason": "CONTROL_NEXT",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 2,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p2",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "test_prediction",
+            "continue_experiment"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.62
+        },
+        {
+          "action": "labPredict",
+          "status": "withdraw",
+          "origin": "feedback",
+          "route": "local",
+          "reason": "PLAN_COMPLETE",
+          "experiment": {
+            "objective": "discover",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 2,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p2",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "test_prediction",
+            "finish_experiment"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.57
+        }
+      ]
+    },
+    {
+      "name": "new-rule",
+      "claim": "把外层和内层的导数取平均，能当复合导数吗？",
+      "remote": {
+        "rows": [
+          {
+            "input": [
+              1,
+              0.5
+            ],
+            "value": 1
+          },
+          {
+            "input": [
+              1.5,
+              0.25
+            ],
+            "value": 1.13
+          }
+        ],
+        "rules": [
+          "外层导数 × 内层导数",
+          "外层导数 与 内层导数的平均值"
+        ],
+        "reason": "UNRESOLVED",
+        "plan": {
+          "another": false,
+          "checked": [
+            {
+              "first": "k",
+              "depth": 1,
+              "examined": 49,
+              "useful": 49
+            },
+            {
+              "first": "x",
+              "depth": 1,
+              "examined": 120,
+              "useful": 120
+            }
+          ],
+          "decision": "suggest",
+          "history": [
+            {
+              "name": "preview_experiment",
+              "id": "p2",
+              "allowed": [
+                "preview_experiment",
+                "keep_observing"
+              ]
+            },
+            {
+              "name": "preview_experiment",
+              "id": "p3",
+              "allowed": [
+                "preview_experiment",
+                "suggest_experiment",
+                "keep_observing"
+              ]
+            },
+            {
+              "name": "suggest_experiment",
+              "id": "p3",
+              "allowed": [
+                "suggest_experiment",
+                "keep_observing"
+              ]
+            }
+          ],
+          "alternatives": 4,
+          "approach": "predict",
+          "provider": "deepseek-flash",
+          "selected": "p3",
+          "options": [
+            {
+              "id": "p0",
+              "changes": [
+                "k"
+              ]
+            },
+            {
+              "id": "p1",
+              "changes": [
+                "k"
+              ]
+            },
+            {
+              "id": "p2",
+              "changes": [
+                "x"
+              ]
+            },
+            {
+              "id": "p3",
+              "changes": [
+                "x"
+              ]
+            }
+          ]
+        },
+        "reveals": [
+          {
+            "input": [
+              1.5,
+              0.2
+            ],
+            "readings": [
+              0.9,
+              1.05
+            ],
+            "equal": false,
+            "predicted": "unsure"
+          }
+        ]
+      },
+      "logs": [
+        {
+          "action": "labOnline",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "LAB_ONLINE",
+          "experiment": {
+            "objective": "discover",
+            "samples": 0
+          },
+          "steps": [
+            "change_permission"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.47
+        },
+        {
+          "action": "labRule",
+          "status": "wait",
+          "origin": "requested",
+          "route": "online",
+          "reason": "CONFIRM_EXPRESSION",
+          "experiment": {
+            "objective": "discover",
+            "samples": 0
+          },
+          "steps": [
+            "read_conjecture"
+          ],
+          "calls": [
+            {
+              "usage": {
+                "input": 544,
+                "output": 65
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 548.5,
+              "attempted": true
+            }
+          ],
+          "spans": [],
+          "ms": 550.94
+        },
+        {
+          "action": "labConfirm",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "LAB_GOAL",
+          "experiment": {
+            "objective": "custom",
+            "samples": 0
+          },
+          "steps": [
+            "change_objective"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.61
+        },
+        {
+          "action": "labSample",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "COLLECTING",
+          "experiment": {
+            "objective": "custom",
+            "samples": 1,
+            "compatible": 2
+          },
+          "steps": [
+            "read_controls",
+            "evaluate_rules",
+            "apply_preferences"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.69
+        },
+        {
+          "action": "labSample",
+          "status": "wait",
+          "origin": "observe",
+          "route": "local",
+          "reason": "EXPERIMENT_READY",
+          "experiment": {
+            "objective": "custom",
+            "samples": 2,
+            "compatible": 2
+          },
+          "steps": [
+            "read_controls",
+            "evaluate_rules",
+            "apply_preferences"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.93
+        },
+        {
+          "action": "labConsider",
+          "status": "invite",
+          "origin": "observe",
+          "route": "online",
+          "reason": "UNRESOLVED",
+          "experiment": {
+            "objective": "custom",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 1,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p3",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "evaluate_rules",
+            "design_experiments",
+            "preview_experiment",
+            "preview_experiment",
+            "suggest_experiment"
+          ],
+          "calls": [
+            {
+              "usage": {
+                "input": 752,
+                "output": 36
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 627.79,
+              "attempted": true
+            },
+            {
+              "usage": {
+                "input": 964,
+                "output": 36
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 482.5,
+              "attempted": true
+            },
+            {
+              "usage": {
+                "input": 995,
+                "output": 52
+              },
+              "result": "ok",
+              "model": "deepseek-flash",
+              "ms": 512.49,
+              "attempted": true
+            }
+          ],
+          "spans": [
+            {
+              "name": "design_experiments",
+              "seq": 1,
+              "start": 1.49,
+              "status": "ok",
+              "ms": 0.84
+            },
+            {
+              "name": "choose_experiment",
+              "seq": 2,
+              "start": 3.83,
+              "status": "ok",
+              "ms": 628.17
+            },
+            {
+              "name": "verify_experiment",
+              "seq": 3,
+              "start": 634.56,
+              "status": "ok",
+              "ms": 3.17
+            },
+            {
+              "name": "choose_experiment",
+              "seq": 4,
+              "start": 651.02,
+              "status": "ok",
+              "ms": 494.29
+            },
+            {
+              "name": "verify_experiment",
+              "seq": 5,
+              "start": 1146.6,
+              "status": "ok",
+              "ms": 0.08
+            },
+            {
+              "name": "choose_experiment",
+              "seq": 6,
+              "start": 1148.37,
+              "status": "ok",
+              "ms": 513.46
+            },
+            {
+              "name": "verify_experiment",
+              "seq": 7,
+              "start": 1664.71,
+              "status": "ok",
+              "ms": 0.04
+            }
+          ],
+          "ms": 1669.29
+        },
+        {
+          "action": "labOpen",
+          "status": "deliver",
+          "origin": "accepted",
+          "route": "local",
+          "reason": "LAB_ACCEPTED",
+          "experiment": {
+            "objective": "custom",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 1,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p3",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "confirm_experiment"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 1.4
+        },
+        {
+          "action": "labPredict",
+          "status": "withdraw",
+          "origin": "feedback",
+          "route": "local",
+          "reason": "PLAN_COMPLETE",
+          "experiment": {
+            "objective": "custom",
+            "samples": 2,
+            "compatible": 2,
+            "firstMoves": 169,
+            "length": 1,
+            "tries": [
+              "preview_experiment",
+              "preview_experiment",
+              "suggest_experiment"
+            ],
+            "selected": "p3",
+            "planner": "deepseek-flash"
+          },
+          "steps": [
+            "test_prediction",
+            "finish_experiment"
+          ],
+          "calls": [],
+          "spans": [],
+          "ms": 0.74
+        }
+      ]
+    }
+  ]
+}

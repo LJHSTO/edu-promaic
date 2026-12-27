@@ -1,3 +1,5 @@
+import { experimentEvents, validateExperiment } from './experiment-events.js';
+import { experimentActions, experimentView } from '../../core_engine/tutor/experiment-state.js';
 import { eventKey } from './schema.js';
 import { enqueueIfDue } from './watch.js';
 import { createTrace } from './runtime.js';
@@ -20,12 +22,12 @@ import { id, requireRole, saveProfile } from './accounts.js';
 import { courseId, checkAssignment } from './classes.js';
 import { requireThat } from './store.js';
 
-export const start = z.strictObject({ room: id.nullable(), lesson: courseId, reviewOf: id.optional() });
+export const start = z.strictObject({ room: id.nullable(), lesson: courseId, reviewOf: id.optional(), withExperiment: z.literal(true).optional() });
 export const byRun = z.strictObject({ run: id });
 const confidence = z.enum(['low', 'high', 'unsure']).default('unsure');
 const action = value => z.strictObject({ action: z.literal(value) });
 const events = z.discriminatedUnion('action', [
-  ...courseEvents,
+  ...courseEvents, ...experimentEvents,
   action('answer').extend({ choice: z.number().int().min(0).max(2), confidence, rationale: z.string().trim().max(120).optional() }),
   action('ask').extend({ text: z.string().max(lessonQuestionLimit).trim().min(1), replace: z.boolean().optional(), local: z.boolean().optional() }),
   action('erase').extend({ scope: z.enum(['last', 'all']) }),
@@ -108,6 +110,7 @@ function studioView(run) {
 async function show(store, user, run, now) {
   const row = await store.get('SELECT run id,content,updated stamp FROM annotations WHERE run=?', run.id);
   const projected = present(run, user);
+  projected.experiment = experimentView(run, user);
   projected.recheck = recheckWindow(run, now, user);
   const followUp = await checkView(store, projected.summary);
   if (checkRunning(followUp)) {
@@ -124,10 +127,13 @@ export async function resume(store, user, data, now) {
 
 export function begin(store, user, data, now) {
   requireRole(user, 'student');
+  if (data.withExperiment) {
+    requireThat(!data.room && data.reviewOf && ['chain', 'derivative'].includes(data.lesson), '只可在自主复习前重做本课实验。');
+  }
   return store.tx(() => beginCourse(store, user, data, now), ['account/' + user.id]);
 }
 
-async function beginCourse(store, user, { room, lesson, reviewOf }, now) {
+async function beginCourse(store, user, { room, lesson, reviewOf, withExperiment }, now) {
   if (room) await store.lock('lesson/' + room + '/' + lesson, true);
   const row = await store.get('SELECT id,round,detail FROM runs WHERE "user"=? AND room IS NOT DISTINCT FROM ? AND lesson=? ORDER BY round DESC LIMIT 1',
     user.id, room, lesson);
@@ -142,6 +148,7 @@ async function beginCourse(store, user, { room, lesson, reviewOf }, now) {
   const run = initialRun({ id: randomUUID(), lesson, room, round: row ? row.round + 1 : 0, seed }, now);
   run.edition = await publication(store, room, lesson);
   run.scene = run.edition.firstPage;
+  if (withExperiment) Object.assign(run, { scene: 1, phase: 'predict', task: 0 });
   run.coursePage = 'lecture';
   await writeRun(store, user, run, now);
   return show(store, user, run, now);
@@ -211,7 +218,7 @@ function validateEvent(user, run, event) {
 
 async function contextFor(context, run, data) {
   const { store, user, now, inference, signal } = context;
-  const event = studioActions.has(data.event.action)
+  const event = experimentActions.has(data.event.action) ? validateExperiment(user, run, data.event) : studioActions.has(data.event.action)
     ? validateStudioEvent(user, run, data.event, now)
     : validateEvent(user, run, data.event);
   const history = await loadHistory(store, user, run);
@@ -219,7 +226,7 @@ async function contextFor(context, run, data) {
   const trace = createTrace(context);
   const infer = event.local ? null : inference(user, run.room, trace);
   const material = run.phase === 'predict' ? courseContext(run) : null;
-  return { context: { run, now, trace, preference, profile: studioPreset(user), material, mode: user.mode, history, infer, signal }, event };
+  return { context: { run, now, trace, preference, allowInference: user.allowInference, profile: studioPreset(user), material, mode: user.mode, history, infer, signal }, event };
 }
 
 async function recordOnce(store, run, event) {
