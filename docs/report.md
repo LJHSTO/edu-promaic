@@ -1,56 +1,53 @@
 # 知点 Edu ProMAIC 课程报告
 
-智能软件工程实践　·　微积分翻转课堂的主动学伴　·　2026 年 12 月 27 日
+智能软件工程实践　·　大一微积分课前实验　·　2026 年 12 月 27 日
 
-[公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/)　[代码仓库](https://github.com/LJHSTO/edu-promaic)　[产品介绍，2 分 20 秒](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)　[课程报告 PDF](retrospection/知点课程总结.pdf)　[完整技术报告与参考文献](retrospection/课程总结报告.md)
+[公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [代码仓库](https://github.com/LJHSTO/edu-promaic) · [产品介绍，2 分 20 秒](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2) · [交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html)
 
-[答辩 PPT](slides/知点-主动智能体课程答辩.pptx)　[投屏 PDF](slides/知点-主动智能体课程答辩.pdf)　[逐页讲稿与问答](slides/答辩讲稿.md)　[两分钟演示与离线彩排](slides/README.md)　[连续追问练习](slides/追问演练.html)
+[课程总结 PDF](retrospection/知点课程总结.pdf) · [报告正文与二维码](retrospection/课程总结报告.md) · [答辩 PPT](slides/知点-主动智能体课程答辩.pptx) · [答辩讲稿](slides/答辩讲稿.pdf) · [分秒操作表](slides/README.md) · [评审追问](slides/答辩评审.md)
 
-## 一道答对的题，明天还讲不讲？
+## 学生算对了，为什么还会收到邀请？
 
-知点用于大一高等数学的翻转课堂。学生在课前看课件、做练习。老师备课时先看学生交了什么，再选一道值得全班讨论的问题。
+大一学生在预习链式法则。请他找一组数，能给同桌看出漏乘内层导数的后果。内层是 kx，外层是平方。保留默认的 k = 1，把 x 调到 1.5 和 2，图上显示的导数是 3 和 4。即使忘记乘最后的 k，两次结果都一样。
 
-[周四一班的回访记录](../tests/lesson/pair.png)里，t ≠ 3 时 p(t) = 2t + 3，另给 p(3) = 12。学生选了极限 9，随后选的理由是“单独规定的值决定附近的趋势。”按这句理由，应该选的是 12。老师现在可以追问“你算出 9 时，用了题目的哪一行？”这份记录来自公网联调。三个测试账号入班，两人有作答，一人交齐本轮回访。
+知点等学生停手后发出邀请。学生接下来的选择决定了方案。
 
-| 阶段 | 这节课发生的事 |
-|---|---|
-| 课前预测 | 原图 x ≠ 1 时 f(x) = x + 1，f(1) = 4。学生预测把点值挪到 5，极限也会跟着变为 5。回原图求极限时又选了 4。学生还没发问，知点[邀请核对](../tests/lesson/check.png) |
-| 学生接受 | 图上移点后仍选“会跟着移动”。知点换成[前后两行读数](../tests/lesson/numbers.png)，学生指出只有中间一列变了，检查结束 |
-| 独立练习 | 两次自主提问、两题练习之后，学生在关闭课内帮助的新题上[首次答对](../tests/lesson/independent.png)。老师预览名单并布置两步回访 |
-| 带进课堂 | [投屏题](../tests/lesson/课堂辨析题.pdf)更换数字，保留需要核对的解释。教师可先问同桌“把 31 改成 0 呢？”如果大家能说出两侧公式不变，就继续下一题 |
+| 学生动作 | 系统重新算出的结果 | 可核对的凭据 |
+|---|---|---|
+| 接受邀请 | 保留 x = 2，改变 k 即可 | [出现邀请](../tests/investigation/images/invitation-card.png) · [一步建议](../tests/investigation/images/plan-one.png) |
+| 自己把 x 改为 0 | 此时只改 k，结果一直是 0。只改 x，k 又始终是 1。按每步只改一个量的教学约束，需要两步 | [现场改数](../tests/investigation/images/plan-two.png) · [试算范围](../tests/investigation/images/two-grid.png) |
+| 自己提交 k = 3、x = 1 | 外层导数 6，复合导数 18，知点结束引导 | [学生完成](../tests/investigation/images/final-scene.png) · [手机继续](../tests/investigation/images/phone-found.png) |
+| 另起一轮，保持 x = 1，把 k 改成 1.5 和 2 | 两次记录已经排除另外三种算法，系统没有发出邀请 | [保持安静](../tests/investigation/images/quiet.png) |
 
-[课堂作业与复验](../tests/lesson/README.md) · [1 分 53 秒录像](slides/课前到上课.mp4) · [主动时机对照](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#evidence) · [教师提案](../tests/lesson/proposal.png)
+[115 秒操作实录](slides/主动实验实录.mp4) · [自选数值复算](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#experiment) · [公网六次复验](../tests/investigation/public.json)
 
-## 工程设计
+## 智能体做了哪些决定？
 
-系统按模块化单体部署。浏览器用原生 JavaScript 管理课堂事件，在沙箱中加载 OpenMAIC 课件。4 个单元、9 节课复用 35 份资源和 72 段原声。Caddy 分流视频与请求，Node.js 24 服务检查身份和班级权限，Zod 校验参数，PostgreSQL 16 保存轮次、版本与后台任务。
+**谁先发起。** 系统从课件事件读取成组参数，按课件显示精度保留仍然相符的算法。学生可以选择先问、直接给、手动或暂停，可以更改证据组数、提醒间隔和操作范围。进入独立题后关闭实验帮助。
 
-- **预习时的主动帮助**　LangGraph 状态图按事件处理一次判断。先检查帮助偏好、阶段和冷却，再比较预测与误选。这一轮系统已限定移点检查。学生同意并开启在线讲解时，模型选择引用材料和观察提示。计算和独立题判分由课堂程序执行。
-- **教师主动备课**　教师开启一次观察，退出后仍按新增学生人数计数。达到阈值时，服务在作答事务里登记待办。处理器领取后可检索原声、预演条件、提交提案。模型每轮看工具结果再选下一步，最多四轮，推理总限时 18 秒。教师审核后先写草稿，发布单独确认。
+**怎样出实验。** 以当前画面为起点，先找能区分算法的一步操作。比较候选时，先让最大的一组相同预测尽可能小，再比较移动代价等条件。一步都无效时再查两步。学生重选参数、改变目标或撤回权限，先前的建议会被重新检查。割线实验换成区间和目标点，复用同一套选路流程。
 
-[架构与节点](software/architecture.md) · [40 条接口](software/openapi.json) · [事务和恢复](software/PostgreSQL.md) · [91 秒工程实录](software/media/智能体工程实录.mp4)
+**模型能做什么。** 启用在线功能后，学生的文字猜想可以转成可核对的算式，确认后再计算。LangGraph 按实际试算结果开放工具，模型最多预演两条路线，只能提交试过的编号。系统先发起时还可以暂缓。数值由课内计算器核验。
 
-### 自动备课的两种走法
+[设计和取舍](software/主动实验智能体.md) · [架构](software/architecture.md) · [接口](software/openapi.json) · [PostgreSQL 事务](software/PostgreSQL.md) · [课件与授权](software/课程设计.md)
 
-12 月 20 日，教师在第一份作答后开启一次观察，授权后台备课并退出。同班另一人又选了点值，达到新增 1 人的触发条件。服务端检索原声后，模型直接[提交引用第 7 段讲解的建议](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#automatic)，两轮共 2.45 秒。
+## 怎样检验这次重做
 
-12 月 26 日另一个联调班也用新增 1 人触发。模型在检索和提案之间[多做了一次条件预演](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#prepared)，共 3 轮，服务端用时 1.80 秒。两条记录说明第二轮走了不同的路径。课堂投屏另由已完成回访选题，无需模型生成。
+- [新旧版本](../tests/investigation/paired.json)按三条学生操作和四种偏好配成 12 组。默认先问时，旧版三次都邀请，新版分别给出一步、两步和保持安静。
+- [独立核对](../tests/investigation/README.md)固定“只算外层导数”的猜想，专用代数条件和课堂规划器对 6,049 个位置的介入判断完全一致。换成 61 类算式的 121 条特选输入，沿用旧条件判对 69 条，通用一步搜索和当前规划器均为 121 条。前一组才有必须两步的情形。
+- [真实推理](../tests/investigation/online.json)中，已找到反例的路径没有请求模型。另三条分别请求 3、3 和 4 次。一次选路采用了不便口算的小数，默认演示保留课内计算。合成输入检验程序行为，尚无学生成绩变化数据。
 
-## 测试发现了什么？
+## 完整课堂与交叉测试
 
-**换一种解释试试**　同一题仍选极限 9，把理由改成“只要曲线在这一点断开，双侧极限就不存在。”旧版仍让全班讨论点值。修复后，系统按原题和打乱后的选项恢复所选解释，让学生再看这种说法能否成立。[缺陷 #44](https://github.com/LJHSTO/edu-promaic/issues/44) · [十种组合](../tests/lesson/contrast.json) · [师生回归](../tests/e2e/rehearsal.test.js)
-
-**介入时机**　两节课分别枚举 56 条输入路径，以连续两次误选后提醒为基线。每节课有 14 条提前、12 条推迟、6 条只有基线发出提醒，其余 24 条一致。这个对照验证了策略会改变介入时机。后续研究可把邀请是否可见、学生是否选择回应、独立首答与延时回访分开观察。[逐条期望与断言](../tests/eval/timing.test.js)
-
-**备课质量**　九课首轮提案都有出处，仍发现至少两处偏题。复合函数一例中，学生混淆相加和相乘，模型却在问有没有漏求内层。我们补充 18 类误选的概念检查，复测时这两处提案都问到了目标概念。[两轮原始提案](software/media/engineering/planning-9-lessons.json)
+平台共四个单元、九节课，含 35 项 OpenMAIC 资源与 72 段讲解。两节课使用新实验机制。原有的[练习提醒](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#evidence)、[后台备课](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#prepared)、[课堂投屏](../tests/lesson/README.md)及[备课实录](software/media/智能体工程实录.mp4)各有独立的操作记录。
 
 **交叉测试**　[TanTeam 原表](https://github.com/Cloudlove93/SkillStudio/blob/f5e205c1166505d9f2243725545657d3eaa833ff/tests/Edu-ProMAIC_agent_demo_user_test/%E7%94%A8%E6%88%B7%E6%B5%8B%E8%AF%95%E8%A1%A8-%E5%AD%A6%E7%94%9F%E7%89%88.md)为 21 项通过、12 项部分通过，推荐分 8/10。开发组修复了分屏遮挡、长输入截断和只提问就计入学习进度等问题。[缺陷 #41](https://github.com/LJHSTO/edu-promaic/issues/41) · [合并记录 #42](https://github.com/LJHSTO/edu-promaic/pull/42) · [12 项复验和 29 张截图](../tests/TanTeam互测整改.md) · [本组测试 SkillStudio 的报告与自评](../tests/SkillStudioagent_demo_user_test.md)
 
-**运行质量**　12 月 27 日通过 223 项单元与集成测试、73 项专项评测、47 项浏览器测试、9 项数据库测试和 2 项受保护入口测试。在 PostgreSQL 上复跑的 33 项浏览器测试包含在 47 项内。关闭外部模型后，30 个已登录的合成账号在本机同步操作九课，10 分钟完成 3,600 次请求，全部成功，P95 为 52.564 毫秒。[本次记录](../tests/lesson/verification.json) · [测量条件与上轮对照](software/code_quality.md)
+**运行质量。** [12 月 27 日记录](../tests/investigation/verification.json)包括单元和集成 241 项、专项 75 项、浏览器 53 项、数据库 10 项、受保护入口 2 项。PostgreSQL 环境另重跑 33 个浏览器案例。30 个合成账号在本机快速回归发出 3,600 次常规课堂请求，均成功，P95 为 281.491 毫秒。该轮关闭推理并与浏览器回归同时运行。[测量条件与历史轮次](software/code_quality.md)
 
-## 交付状态与课程对应关系
+## 交付与课程对应关系
 
-公网测试站使用 [9068bf1](https://github.com/LJHSTO/edu-promaic/commit/9068bf177bfd3310367b12aa1741b9137971557f)。12 月 27 日复核应用就绪、原班级作答、提案、51 个公开资源与视频分段。恢复演练核对 20 张表和审计记录。12 月 31 日计划再核对可用性和跨设备接续。外组尚未重评，正式等级保护测评和校园准入由学校组织。[应用侧核验范围](software/等保三级软件整改与复验.md)
+公网运行[签名版本 0c0fa56](https://github.com/LJHSTO/edu-promaic/commit/0c0fa566f8249ed5fcfccc8259fc3792da995221)。已复核就绪、视频分段、60 项公开资源、重进课堂和原图副本。备份在隔离库恢复，核对 20 张表及审计记录。外组尚未重评，校方准入与正式等级保护测评仍待组织。[应用侧核查](software/等保三级软件整改与复验.md) · [12 月 24 日组内验收 PDF](retrospection/知点公网复验与安全整改.pdf)
 
 | 教学阶段 | 可检查的工程材料 |
 |---|---|
@@ -68,3 +65,4 @@
 4. [LangGraph Graph API](https://docs.langchain.com/oss/javascript/langgraph/graph-api)、[DeepSeek 工具调用](https://api-docs.deepseek.com/guides/tool_calls/)与 [PostgreSQL 16 显式锁](https://www.postgresql.org/docs/16/explicit-locking.html)。
 5. [课程安全要求与标准原文索引](retrospection/课程总结报告.md#参考资料) · [课件许可与来源](../data/course-packs/openmaic/NOTICE.txt)。
 6. [Indiana University · Just-in-Time Teaching](https://toolfinder.iu.edu/stories/just-in-time-teaching-using-the-web-to-engage-students-in-the-classroom) · [两层选择题的结构与理由选项（第 3 页）](https://files.eric.ed.gov/fulltext/EJ1448695.pdf#page=3)。
+7. [Yao 等，ReAct](https://arxiv.org/abs/2210.03629) · [LangGraph 工作流和智能体](https://docs.langchain.com/oss/javascript/langgraph/workflows-agents) · [Calculus Quest 教学资源版本](https://github.com/LJHSTO/calculus-quest-experiment/tree/0dee278d62fcbfce9ee3480558e91ffa36d33b54)。

@@ -1,5 +1,15 @@
 # 非功能需求与验收进度
 
+## 实验建议的质量与约束
+
+- **可验证**　给定同一目标、合法刻度、显示精度和控制范围，课内计算应给出可复现的判断。独立程序核对能否区分、预期显示值与最少动作数。[EV-X01 和 EV-X02](../../tests/eval/investigation.test.js)
+- **受控执行**　在线选路总限时 11 秒，最多试两条、请求三次。文字转写另计一次。超时回到本地计算，主动取消时停止。已确认的实验数据独立于帮助偏好。[UT-X08 至 10](../../tests/unit/experiment.test.js)
+- **一致性与隐私**　不接受客户端提交的实验结论，教师只看本班任务，原始文字猜想不写入课程记录、轨迹或后续选路请求。进度与回执一起提交。[IT-X01 至 03](../../tests/integration/experiment.test.js) · [PG-X01](../../tests/postgres/investigation.test.js)
+- **界面**　学生能用键盘提交，手机能读到完整邀请，投影宽度下原课件和只读副本能充分利用可用宽度。[UI-X01 至 05](../../tests/e2e/experiment.test.js)
+
+## 全平台约束
+
+
 账号课堂采用 [PostgreSQL 16 与事件版本](../software/PostgreSQL.md)，在 [GitHub 检查](https://github.com/LJHSTO/edu-promaic/actions)中验证两种操作系统与两个 Node.js 版本。当前采用以下验收口径。
 
 - 入口要求首次访问者能在本图上提问，不需要登录或配置。先验证断网与刷新清除，再让交叉测试者记录实际步骤和首答耗时。课堂提交与跨设备接续仍需验证身份。

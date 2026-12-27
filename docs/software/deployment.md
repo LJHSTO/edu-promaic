@@ -1,10 +1,17 @@
 # 知点课堂的部署、验收与恢复
 
+## 12 月 27 日　主动实验与宽屏复验
+
+[公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/)运行 [0c0fa56](https://github.com/LJHSTO/edu-promaic/commit/0c0fa566f8249ed5fcfccc8259fc3792da995221)。先发布 4c74842 的程序与资源，再更新课件和清单。两次都在独立版本目录校验签名，备份后切换应用，分别在 1,330 ms 和 1,295 ms 后得到就绪响应。签名清单各含 6,290 个文件。当前版本未改变数据库表结构。
+
+逐项比对 60 个公开资源，存活与就绪正常，访客状态没有登录用户，产品视频范围请求返回 206。登录后实际操作复合函数与割线课件，验证改数重算、学生提出算式、原图与副本隔离、跨会话恢复，以及宽屏和手机布局。[发布清单与校验摘要](../../tests/investigation/verification.json) · [公开操作回放数据](../../tests/investigation/public.json)
+
+
 [公网测试环境](https://edu-foundation.ecnu.edu.cn/promaic/) · [健康检查](https://edu-foundation.ecnu.edu.cn/promaic/api/health) · [运行分析](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html) · [产品介绍](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2)
 
 ## 12 月 27 日　投屏选题和运行分析
 
-[课堂测试站](https://edu-foundation.ecnu.edu.cn/promaic/)现运行 [9068bf1](https://github.com/LJHSTO/edu-promaic/commit/9068bf177bfd3310367b12aa1741b9137971557f)。[前次更新](https://github.com/LJHSTO/edu-promaic/commit/3d1d875daa89abddc52f109d78c7143904ebc6bd)先完成投屏配题修复，本次应用更新只涉及运行分析前端和样本。两次切换前均校验签名，检查专用库，恢复备份到隔离环境并核对 20 张表和审计记录。最终制品验证 6,277 个文件。服务切换到就绪检查成功用时 1,321 ms。
+[课堂测试站](https://edu-foundation.ecnu.edu.cn/promaic/)此前运行 [9068bf1](https://github.com/LJHSTO/edu-promaic/commit/9068bf177bfd3310367b12aa1741b9137971557f)。[前次更新](https://github.com/LJHSTO/edu-promaic/commit/3d1d875daa89abddc52f109d78c7143904ebc6bd)先完成投屏配题修复，本次应用更新只涉及运行分析前端和样本。两次切换前均校验签名，检查专用库，恢复备份到隔离环境并核对 20 张表和审计记录。最终制品验证 6,277 个文件。服务切换到就绪检查成功用时 1,321 ms。
 
 逐个核对 51 个公开资源。课堂健康和就绪接口可用，访客状态没有登录用户，产品视频范围请求返回 206。原班 11 步课堂作答、回访两项选择、独立题与提案均可读回。[复验结果](../../tests/lesson/verification.json) · [应用检查](https://github.com/LJHSTO/edu-promaic/actions/runs/51978763714) · [复现方式](../../tests/lesson/README.md)
 

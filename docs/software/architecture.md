@@ -1,6 +1,8 @@
 # 知点的工程架构
 
-知点服务于微积分翻转课堂。学生在 OpenMAIC 课件里操作，遇到疑点时可以接受或纠正知点的判断。教师提前指定值得留意的误选人数，学生预习期间出现相应信号，系统会准备一份带出处的教案。教师可以检查建议、修改草稿，再决定是否发布。
+知点给课前预习微积分的学生提供实验与练习帮助。学生调整 OpenMAIC 控件，系统根据读数、控制变量和个人偏好决定是否发起对照。学生可以拒绝，也可以提出自己的算法或改变条件。教师使用同一平台发布课节、查看班级任务和审核备课建议。
+
+[主动实验设计](主动实验智能体.md) · [试算不同条件](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#experiment) · [实际执行结果](../../tests/investigation/public.json)
 
 [交互架构](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#architecture) · [节点时间轴](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept) · [公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [运行记录样本](media/engineering/runtime-85db29d.json) · [接口说明](接口说明.md) · [OpenAPI 3.1](openapi.json) · [测试报告](code_quality.md)
 
@@ -8,7 +10,7 @@
 
 [学生接受后的工具与参数](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#accept) · [教师离线后两轮备课](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#automatic) · [另一班三轮备课](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#prepared) · [移除预测的判断](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#evidence) · [本机操作](../slides/README.md)
 
-## 一次课堂事件如何走完两条路径
+## 课堂事件如何进入三张状态图
 
 ```mermaid
 flowchart TB
@@ -18,7 +20,13 @@ flowchart TB
   M[OpenMAIC 沙箱] -->|页面、控件与读数| A
   C --> N[Node.js HTTP · 来源、会话、限流与 Zod 校验]
   N --> S[学习服务 · 版本与事件去重]
-  S --> L[主动学伴 · LangGraph 条件路由]
+  S --> L[练习与问答 · LangGraph 条件路由]
+  S -->|双参数记录| X[实验状态 · 排除不相符的算法]
+  X -->|停手且可介入| Y[实验图 · 先搜索单步再查两步]
+  X -->|已有反例或不宜打断| D
+  Y -->|允许在线选路| I
+  Y -->|学生选数后重算| X
+  Y -->|试算记录与反馈| D
   L -->|获准的活动| T[课包检索与数值工具]
   L -->|提交本轮结果| D[(PostgreSQL 16)]
   T --> D
@@ -60,7 +68,24 @@ flowchart TB
 
 [提交事件](../../code/backend/platform/study.js)先读状态并运行决策。提交前重新核对账号、版本与课程，在同一 PostgreSQL 事务写入事件回执、学习记录、运行轨迹、观察证据及到期待办。重复事件只记一次，收尾失败会回滚整个事务。处理器以 `FOR UPDATE SKIP LOCKED` 领取待办，提交后才请求模型。租约过期可重领，写提案前要重新确认授权。用 [PG-03 至 PG-07](../../tests/postgres/classroom.test.js)复现重传、抢占、并行编辑与回滚。详见[数据库设计和恢复](PostgreSQL.md)。
 
-## 学习端采用事件驱动的状态图
+## 学生端的主动实验
+
+浏览器从当前课件读取两个有效控件值，合并连续拖动，提交 `labSample`。课堂服务检查范围和精度，按公式计算显示值。进入 `labConsider` 前，浏览器核对前台和书写状态，服务端再核对偏好、证据数、预算和学习阶段。任课教师可以通过工作台查看班级任务的节点、次数与反馈。
+
+```mermaid
+flowchart LR
+  A[当前记录和目标] --> B[设计实验]
+  B -->|无解或本地选路| E[返回课堂]
+  B -->|已授权推理| C[选择一个允许的工具]
+  C -->|请求失败或超时| E
+  C --> D[执行工具并核验]
+  D -->|读到试算结果| C
+  D -->|采用或暂缓| E
+```
+
+受限工具调用优先复用已有模型网关。需要两步时先检查两种先后顺序。学生点击“我来选数”后，下一条实际读数由程序直接判别并重算一次。这个动作不再发起模型请求。[图定义](../../code/core_engine/tutor/experiment-agent.js) · [独立求值与版本对照](../../tests/investigation/README.md)
+
+## 练习与问答采用事件驱动的状态图
 
 **一次误选如何决定是否介入**　预测和作答分别保存在当前学习轮次。系统先核对独立作答、暂停、偏好、冷却和预算，再结合预测、错误类型、信心、可选理由及先前回访决定是否发出邀请。学生接受后才会看到练习。工具判定小检查是否通过，必要时换一次表现形式，再失败则暂停。改正理由不扣掉已经获得的正确作答。
 
@@ -167,7 +192,7 @@ sequenceDiagram
 
 ## 选型与适用范围
 
-学生端采用[条件工作流](https://docs.langchain.com/oss/javascript/langgraph/workflows-agents)，把是否允许介入、判分和冷却交给可测试的规则。教师端有多个有效教学方案，允许模型根据观察结果选择是否追加工具。教师在业务层审批写入，审批期间状态留在数据库里。两张图共享推理网关、工具校验和事件记录。
+学生问答图使用[条件工作流](https://docs.langchain.com/oss/javascript/langgraph/workflows-agents)，把介入资格、判分和冷却留给可测试的规则。实验图把真实读数交给有限搜索，并允许模型根据上一轮工具反馈选择是否继续试算。备课图使用教学工具和教师审核。三张图共享推理网关、输入校验和事件记录。
 
 九个课节对应 35 份不同的 OpenMAIC 资源和 72 段讲解。学生侧优先结合当前页、概念标签与一跳先修课做词项检索。教师侧按原声音轨切分，BM25 的文档集合只取本课。现有工具都在应用内部，直接用函数声明和 JSON Schema 传递参数。对外课堂服务使用 [OpenAPI 契约](openapi.json)。
 

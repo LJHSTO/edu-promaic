@@ -2,7 +2,9 @@
 
 [七列用例表](../../../tests/integration/测试用例.md) · [接口测试](../../../tests/integration/) · [浏览器场景](../../../tests/e2e/) · [数据库用例](../../../tests/postgres/)
 
-102 行用例分为服务集成、浏览器场景和数据库验证。课程要求的输入、步骤和预期结果与可执行代码一起维护在仓库根目录的 `tests/` 下。
+116 行用例分为服务集成、浏览器场景和数据库验证。课程要求的输入、步骤和预期结果与可执行代码一起维护在仓库根目录的 `tests/` 下。
+
+[主动实验服务 7 条](../../../tests/integration/experiment.test.js) · [真实课件 5 条](../../../tests/e2e/experiment.test.js) · [复算页 1 条](../../../tests/e2e/investigation-reader.test.js) · [数据库接续 1 条](../../../tests/postgres/investigation.test.js) · [执行与部署](../../../tests/investigation/verification.json)
 
 | 重点 | 场景编号 | 操作后核对 |
 |---|---|---|
