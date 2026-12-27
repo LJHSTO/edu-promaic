@@ -4,6 +4,21 @@
 
 [打开课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [在浏览器改数复算](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#experiment) · [实现与取舍](../../docs/software/主动实验智能体.md) · [缺陷 #46](https://github.com/LJHSTO/edu-promaic/issues/46)
 
+## 先看公网课堂
+
+[六次操作记录](public.json)来自合成学生账号。前五次使用 [4c74842](https://github.com/LJHSTO/edu-promaic/commit/4c7484203042626099d6a92d7baaa8f29eab10d2)，最后一次用 [0c0fa56](https://github.com/LJHSTO/edu-promaic/commit/0c0fa566f8249ed5fcfccc8259fc3792da995221) 重查宽屏和手机。[自动化结果及部署记录](verification.json)保留各轮条件、重跑范围和修复前失败的两项。
+
+| 在课件做什么 | 观察到的结果 | 截图 |
+|---|---|---|
+| 只拖 x，停手两次 | 无需提问，系统邀请对照。学生把 x 改成 0，步骤由一变二 | [邀请](images/invitation-card.png) · [最初一步](images/plan-one.png) · [两步](images/plan-two.png) · [试算](images/two-grid.png) |
+| 学生另选 k = 3、x = 1 | 显示 18 与 6，结束引导。另开浏览器仍然可见 | [自选结果](images/found.png) · [手机](images/phone-found.png) |
+| 换一组已能区分的记录 | 系统没有发出邀请 | [课堂画面](images/quiet.png) |
+| 用文字提出两层取平均，确认后请求试算 | 本轮采用 P2，保持 k = 1.5，改 x 为 0，得到 0 和 0.75 | [书写](images/conjecture-form.png) · [算式](images/conjecture.png) · [工具轨迹](images/online-trace.png) |
+| 在割线实验中切换目标点 | 同样的两次收窄，分别出现平移建议和安静等待 | [区间](images/secant-graph.png) · [邀请](images/secant-invite.png) · [另一个目标](images/second-target.png) |
+| 在投影宽度下打开对照副本 | 课件用足可用宽度，副本显示 16，原图仍是 4 | [原图](images/final-graph.png) · [副本](images/final-copy.png) |
+
+[实录和两分钟重现步骤](../../docs/slides/README.md)使用独立的临时班。录像中平均值例子由系统先发起，采用 P3。两次运行的发起方式不同。
+
 ## 同样改两次，旧版和新版各做了什么
 
 取出 [99ea669 的课堂状态机](https://github.com/LJHSTO/edu-promaic/tree/99ea6694882bb06686b66d9083eef8277f0a04d1/code/core_engine/tutor)，按两个版本各自的真实事件格式提交同样的两次滑块变动。每次从 (1, 1) 开始，关掉在线推理。旧版收到一个变化量，新版记录同一画面上的两个量。使用默认实验目标，对照乘积、单独的外层导数、导数和、函数值。

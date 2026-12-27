@@ -1,0 +1,2546 @@
+{
+  "site": "https://edu-foundation.ecnu.edu.cn/promaic/",
+  "method": "在部署站点经真实浏览器操作。仅合成学生，移除身份、请求标识与会话。actions 是课堂提交结果，steps 包含界面核对。",
+  "trials": [
+    {
+      "label": "双次滑块与学生改数",
+      "date": "2026-12-27T07:50:17.657Z",
+      "commit": "4c7484203042626099d6a92d7baaa8f29eab10d2",
+      "steps": [
+        {
+          "name": "sign-in"
+        },
+        {
+          "name": "open"
+        },
+        {
+          "name": "slider-1",
+          "x": 1.5,
+          "derivative": "3.00"
+        },
+        {
+          "name": "slider-2",
+          "x": 2,
+          "derivative": "4.00"
+        },
+        {
+          "name": "replan",
+          "from": 1,
+          "to": 2
+        },
+        {
+          "name": "student-found",
+          "steps": 0,
+          "values": [
+            18,
+            6
+          ]
+        },
+        {
+          "name": "restore"
+        },
+        {
+          "name": "no-suggestion"
+        },
+        {
+          "name": "signed-out"
+        }
+      ],
+      "actions": [
+        {
+          "action": "page",
+          "total": 0,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 1,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "EXPERIMENT_READY",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labConsider",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "UNRESOLVED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 2,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          "stage": "invite",
+          "size": 1,
+          "reveals": []
+        },
+        {
+          "action": "labOpen",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "UNRESOLVED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 2,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          "stage": "predict",
+          "size": 1,
+          "reveals": []
+        },
+        {
+          "action": "labChoose",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_REQUESTED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": {
+            "state": "choose"
+          },
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 3,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_REVISED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            }
+          ],
+          "trial": {
+            "names": [
+              "外层导数 × 内层导数",
+              "只看外层导数"
+            ],
+            "values": [
+              0,
+              0
+            ],
+            "before": 1,
+            "repeated": false,
+            "state": "revised",
+            "after": 2
+          },
+          "online": false,
+          "plan": {
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 0
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              },
+              {
+                "first": "k",
+                "depth": 2,
+                "examined": 5880,
+                "useful": 5880
+              },
+              {
+                "first": "x",
+                "depth": 2,
+                "examined": 5880,
+                "useful": 5880
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 4,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k",
+                  "x"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k",
+                  "x"
+                ]
+              },
+              {
+                "id": "p2",
+                "changes": [
+                  "x",
+                  "k"
+                ]
+              },
+              {
+                "id": "p3",
+                "changes": [
+                  "x",
+                  "k"
+                ]
+              }
+            ]
+          },
+          "stage": "predict",
+          "size": 2,
+          "reveals": []
+        },
+        {
+          "action": "labChoose",
+          "total": 3,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_REQUESTED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            }
+          ],
+          "trial": {
+            "state": "choose"
+          },
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 4,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_FOUND",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                3,
+                1
+              ],
+              "value": 18
+            }
+          ],
+          "trial": {
+            "names": [
+              "外层导数 × 内层导数",
+              "只看外层导数"
+            ],
+            "values": [
+              18,
+              6
+            ],
+            "before": 2,
+            "repeated": false,
+            "state": "found",
+            "after": 0
+          },
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labDismiss",
+          "total": 4,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "LAB_RELEASED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                3,
+                1
+              ],
+              "value": 18
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labTarget",
+          "total": 0,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 1,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [
+            {
+              "input": [
+                1.5,
+                1
+              ],
+              "value": 4.5
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "DISTINGUISHED",
+          "rows": [
+            {
+              "input": [
+                1.5,
+                1
+              ],
+              "value": 4.5
+            },
+            {
+              "input": [
+                2,
+                1
+              ],
+              "value": 8
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "label": "文字猜想确认及学生请求试算",
+      "date": "2026-12-27T07:51:40.483Z",
+      "commit": "4c7484203042626099d6a92d7baaa8f29eab10d2",
+      "steps": [
+        {
+          "name": "sign-in"
+        },
+        {
+          "name": "natural-language"
+        },
+        {
+          "name": "copy-checked",
+          "shown": "0.00"
+        },
+        {
+          "name": "signed-out"
+        }
+      ],
+      "actions": [
+        {
+          "action": "labOnline",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "DISTINGUISHED",
+          "rows": [
+            {
+              "input": [
+                1.5,
+                1
+              ],
+              "value": 4.5
+            },
+            {
+              "input": [
+                2,
+                1
+              ],
+              "value": 8
+            }
+          ],
+          "trial": null,
+          "online": true,
+          "plan": null
+        },
+        {
+          "action": "labRule",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "CONFIRM_EXPRESSION",
+          "rows": [
+            {
+              "input": [
+                1.5,
+                1
+              ],
+              "value": 4.5
+            },
+            {
+              "input": [
+                2,
+                1
+              ],
+              "value": 8
+            }
+          ],
+          "trial": null,
+          "online": true,
+          "plan": null
+        },
+        {
+          "action": "labConfirm",
+          "total": 0,
+          "goal": {
+            "kind": "custom",
+            "label": "外层导数 与 内层导数的平均值"
+          },
+          "reason": "COLLECTING",
+          "rows": [],
+          "trial": null,
+          "online": true,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 1,
+          "goal": {
+            "kind": "custom",
+            "label": "外层导数 与 内层导数的平均值"
+          },
+          "reason": "COLLECTING",
+          "rows": [
+            {
+              "input": [
+                1,
+                0.5
+              ],
+              "value": 1
+            }
+          ],
+          "trial": null,
+          "online": true,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 2,
+          "goal": {
+            "kind": "custom",
+            "label": "外层导数 与 内层导数的平均值"
+          },
+          "reason": "EXPERIMENT_READY",
+          "rows": [
+            {
+              "input": [
+                1,
+                0.5
+              ],
+              "value": 1
+            },
+            {
+              "input": [
+                1.5,
+                0.25
+              ],
+              "value": 1.13
+            }
+          ],
+          "trial": null,
+          "online": true,
+          "plan": null
+        },
+        {
+          "action": "labHelp",
+          "total": 2,
+          "goal": {
+            "kind": "custom",
+            "label": "外层导数 与 内层导数的平均值"
+          },
+          "reason": "UNRESOLVED",
+          "rows": [
+            {
+              "input": [
+                1,
+                0.5
+              ],
+              "value": 1
+            },
+            {
+              "input": [
+                1.5,
+                0.25
+              ],
+              "value": 1.13
+            }
+          ],
+          "trial": null,
+          "online": true,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 120
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "preview_experiment",
+                "id": "p0",
+                "allowed": [
+                  "preview_experiment"
+                ]
+              },
+              {
+                "name": "preview_experiment",
+                "id": "p2",
+                "allowed": [
+                  "preview_experiment",
+                  "suggest_experiment"
+                ]
+              },
+              {
+                "name": "suggest_experiment",
+                "id": "p2",
+                "allowed": [
+                  "suggest_experiment"
+                ]
+              }
+            ],
+            "alternatives": 4,
+            "approach": "predict",
+            "provider": "deepseek-flash",
+            "selected": "p2",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p2",
+                "changes": [
+                  "x"
+                ]
+              },
+              {
+                "id": "p3",
+                "changes": [
+                  "x"
+                ]
+              }
+            ]
+          },
+          "stage": "predict",
+          "size": 1,
+          "reveals": []
+        },
+        {
+          "action": "labPredict",
+          "total": 2,
+          "goal": {
+            "kind": "custom",
+            "label": "外层导数 与 内层导数的平均值"
+          },
+          "reason": "PLAN_COMPLETE",
+          "rows": [
+            {
+              "input": [
+                1,
+                0.5
+              ],
+              "value": 1
+            },
+            {
+              "input": [
+                1.5,
+                0.25
+              ],
+              "value": 1.13
+            }
+          ],
+          "trial": null,
+          "online": true,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 120
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "preview_experiment",
+                "id": "p0",
+                "allowed": [
+                  "preview_experiment"
+                ]
+              },
+              {
+                "name": "preview_experiment",
+                "id": "p2",
+                "allowed": [
+                  "preview_experiment",
+                  "suggest_experiment"
+                ]
+              },
+              {
+                "name": "suggest_experiment",
+                "id": "p2",
+                "allowed": [
+                  "suggest_experiment"
+                ]
+              }
+            ],
+            "alternatives": 4,
+            "approach": "predict",
+            "provider": "deepseek-flash",
+            "selected": "p2",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p2",
+                "changes": [
+                  "x"
+                ]
+              },
+              {
+                "id": "p3",
+                "changes": [
+                  "x"
+                ]
+              }
+            ]
+          },
+          "stage": "result",
+          "size": 1,
+          "reveals": [
+            {
+              "input": [
+                1.5,
+                0
+              ],
+              "readings": [
+                0,
+                0.75
+              ],
+              "equal": false,
+              "predicted": "different"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "label": "新浏览器会话续做",
+      "date": "2026-12-27T07:52:19.246Z",
+      "commit": "4c7484203042626099d6a92d7baaa8f29eab10d2",
+      "steps": [
+        {
+          "name": "sign-in"
+        },
+        {
+          "name": "cross-session"
+        },
+        {
+          "name": "signed-out"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "label": "割线目标改变",
+      "date": "2026-12-27T07:52:58.359Z",
+      "commit": "4c7484203042626099d6a92d7baaa8f29eab10d2",
+      "steps": [
+        {
+          "name": "sign-in"
+        },
+        {
+          "name": "second-widget"
+        },
+        {
+          "name": "second-target"
+        },
+        {
+          "name": "signed-out"
+        }
+      ],
+      "actions": [
+        {
+          "action": "page",
+          "total": 0,
+          "goal": {
+            "kind": "target",
+            "target": 1
+          },
+          "reason": "COLLECTING",
+          "rows": [],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 1,
+          "goal": {
+            "kind": "target",
+            "target": 1
+          },
+          "reason": "ON_TARGET",
+          "rows": [
+            {
+              "input": [
+                -1,
+                1
+              ],
+              "value": 0
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 2,
+          "goal": {
+            "kind": "target",
+            "target": 1
+          },
+          "reason": "EXPERIMENT_READY",
+          "rows": [
+            {
+              "input": [
+                -1,
+                1
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                -0.5,
+                0.5
+              ],
+              "value": 0
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labConsider",
+          "total": 2,
+          "goal": {
+            "kind": "target",
+            "target": 1
+          },
+          "reason": "DISPLACED",
+          "rows": [
+            {
+              "input": [
+                -1,
+                1
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                -0.5,
+                0.5
+              ],
+              "value": 0
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "center",
+                "depth": 1,
+                "examined": 39,
+                "useful": 39
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 1,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "center"
+                ]
+              }
+            ]
+          },
+          "stage": "invite",
+          "size": 1,
+          "reveals": []
+        },
+        {
+          "action": "labOpen",
+          "total": 2,
+          "goal": {
+            "kind": "target",
+            "target": 1
+          },
+          "reason": "DISPLACED",
+          "rows": [
+            {
+              "input": [
+                -1,
+                1
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                -0.5,
+                0.5
+              ],
+              "value": 0
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "center",
+                "depth": 1,
+                "examined": 39,
+                "useful": 39
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 1,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "center"
+                ]
+              }
+            ]
+          },
+          "stage": "predict",
+          "size": 1,
+          "reveals": []
+        },
+        {
+          "action": "labPredict",
+          "total": 2,
+          "goal": {
+            "kind": "target",
+            "target": 1
+          },
+          "reason": "PLAN_COMPLETE",
+          "rows": [
+            {
+              "input": [
+                -1,
+                1
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                -0.5,
+                0.5
+              ],
+              "value": 0
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "center",
+                "depth": 1,
+                "examined": 39,
+                "useful": 39
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 1,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "center"
+                ]
+              }
+            ]
+          },
+          "stage": "result",
+          "size": 1,
+          "reveals": [
+            {
+              "input": [
+                0.5,
+                1.5
+              ],
+              "readings": [
+                2,
+                0
+              ],
+              "equal": false,
+              "predicted": "different"
+            }
+          ]
+        },
+        {
+          "action": "labTarget",
+          "total": 0,
+          "goal": {
+            "kind": "target",
+            "target": 0
+          },
+          "reason": "COLLECTING",
+          "rows": [],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 1,
+          "goal": {
+            "kind": "target",
+            "target": 0
+          },
+          "reason": "ON_TARGET",
+          "rows": [
+            {
+              "input": [
+                -1,
+                1
+              ],
+              "value": 0
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 2,
+          "goal": {
+            "kind": "target",
+            "target": 0
+          },
+          "reason": "ON_TARGET",
+          "rows": [
+            {
+              "input": [
+                -1,
+                1
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                -0.5,
+                0.5
+              ],
+              "value": 0
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "label": "再走滑块与自选参数",
+      "date": "2026-12-27T07:53:18.261Z",
+      "commit": "4c7484203042626099d6a92d7baaa8f29eab10d2",
+      "steps": [
+        {
+          "name": "sign-in"
+        },
+        {
+          "name": "open"
+        },
+        {
+          "name": "slider-1",
+          "x": 1.5,
+          "derivative": "3.00"
+        },
+        {
+          "name": "slider-2",
+          "x": 2,
+          "derivative": "4.00"
+        },
+        {
+          "name": "replan",
+          "from": 1,
+          "to": 2
+        },
+        {
+          "name": "student-found",
+          "steps": 0,
+          "values": [
+            18,
+            6
+          ]
+        },
+        {
+          "name": "restore"
+        },
+        {
+          "name": "no-suggestion"
+        },
+        {
+          "name": "signed-out"
+        }
+      ],
+      "actions": [
+        {
+          "action": "labOnline",
+          "total": 2,
+          "goal": {
+            "kind": "custom",
+            "label": "外层导数 与 内层导数的平均值"
+          },
+          "reason": "PLAN_COMPLETE",
+          "rows": [
+            {
+              "input": [
+                1,
+                0.5
+              ],
+              "value": 1
+            },
+            {
+              "input": [
+                1.5,
+                0.25
+              ],
+              "value": 1.13
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 120
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "preview_experiment",
+                "id": "p0",
+                "allowed": [
+                  "preview_experiment"
+                ]
+              },
+              {
+                "name": "preview_experiment",
+                "id": "p2",
+                "allowed": [
+                  "preview_experiment",
+                  "suggest_experiment"
+                ]
+              },
+              {
+                "name": "suggest_experiment",
+                "id": "p2",
+                "allowed": [
+                  "suggest_experiment"
+                ]
+              }
+            ],
+            "alternatives": 4,
+            "approach": "predict",
+            "provider": "deepseek-flash",
+            "selected": "p2",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p2",
+                "changes": [
+                  "x"
+                ]
+              },
+              {
+                "id": "p3",
+                "changes": [
+                  "x"
+                ]
+              }
+            ]
+          },
+          "stage": "result",
+          "size": 1,
+          "reveals": [
+            {
+              "input": [
+                1.5,
+                0
+              ],
+              "readings": [
+                0,
+                0.75
+              ],
+              "equal": false,
+              "predicted": "different"
+            }
+          ]
+        },
+        {
+          "action": "labTarget",
+          "total": 0,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 1,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "EXPERIMENT_READY",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labConsider",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "UNRESOLVED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 2,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          "stage": "invite",
+          "size": 1,
+          "reveals": []
+        },
+        {
+          "action": "labOpen",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "UNRESOLVED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 2,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          "stage": "predict",
+          "size": 1,
+          "reveals": []
+        },
+        {
+          "action": "labChoose",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_REQUESTED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": {
+            "state": "choose"
+          },
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 3,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_REVISED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            }
+          ],
+          "trial": {
+            "names": [
+              "外层导数 × 内层导数",
+              "只看外层导数"
+            ],
+            "values": [
+              0,
+              0
+            ],
+            "before": 1,
+            "repeated": false,
+            "state": "revised",
+            "after": 2
+          },
+          "online": false,
+          "plan": {
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 0
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              },
+              {
+                "first": "k",
+                "depth": 2,
+                "examined": 5880,
+                "useful": 5880
+              },
+              {
+                "first": "x",
+                "depth": 2,
+                "examined": 5880,
+                "useful": 5880
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 4,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k",
+                  "x"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k",
+                  "x"
+                ]
+              },
+              {
+                "id": "p2",
+                "changes": [
+                  "x",
+                  "k"
+                ]
+              },
+              {
+                "id": "p3",
+                "changes": [
+                  "x",
+                  "k"
+                ]
+              }
+            ]
+          },
+          "stage": "predict",
+          "size": 2,
+          "reveals": []
+        },
+        {
+          "action": "labChoose",
+          "total": 3,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_REQUESTED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            }
+          ],
+          "trial": {
+            "state": "choose"
+          },
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 4,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_FOUND",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                3,
+                1
+              ],
+              "value": 18
+            }
+          ],
+          "trial": {
+            "names": [
+              "外层导数 × 内层导数",
+              "只看外层导数"
+            ],
+            "values": [
+              18,
+              6
+            ],
+            "before": 2,
+            "repeated": false,
+            "state": "found",
+            "after": 0
+          },
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labDismiss",
+          "total": 4,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "LAB_RELEASED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                3,
+                1
+              ],
+              "value": 18
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labTarget",
+          "total": 0,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 1,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [
+            {
+              "input": [
+                1.5,
+                1
+              ],
+              "value": 4.5
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "DISTINGUISHED",
+          "rows": [
+            {
+              "input": [
+                1.5,
+                1
+              ],
+              "value": 4.5
+            },
+            {
+              "input": [
+                2,
+                1
+              ],
+              "value": 8
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "label": "宽屏补丁发布后复核原图、副本和手机",
+      "date": "2026-12-27T07:57:25.157Z",
+      "commit": "0c0fa566f8249ed5fcfccc8259fc3792da995221",
+      "steps": [
+        {
+          "name": "sign-in"
+        },
+        {
+          "name": "wide-controls",
+          "ratio": 1
+        },
+        {
+          "name": "wide-copy",
+          "ratio": 1,
+          "original": 4,
+          "copy": 16
+        },
+        {
+          "name": "wide-and-mobile"
+        },
+        {
+          "name": "signed-out"
+        }
+      ],
+      "actions": [
+        {
+          "action": "labTarget",
+          "total": 0,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 1,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "COLLECTING",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "BUDGET_EXHAUSTED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labHelp",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "UNRESOLVED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 2,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          "stage": "predict",
+          "size": 1,
+          "reveals": []
+        },
+        {
+          "action": "labPredict",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "PLAN_COMPLETE",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 2,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          "stage": "result",
+          "size": 1,
+          "reveals": [
+            {
+              "input": [
+                2,
+                2
+              ],
+              "readings": [
+                16,
+                8
+              ],
+              "equal": false,
+              "predicted": "different"
+            }
+          ]
+        },
+        {
+          "action": "labDismiss",
+          "total": 2,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "LAB_RELEASED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 49
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 2,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "action": "labSample",
+          "total": 3,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "BUDGET_EXHAUSTED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labHelp",
+          "total": 3,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "UNRESOLVED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            }
+          ],
+          "trial": null,
+          "online": false,
+          "plan": {
+            "another": false,
+            "checked": [
+              {
+                "first": "k",
+                "depth": 1,
+                "examined": 49,
+                "useful": 0
+              },
+              {
+                "first": "x",
+                "depth": 1,
+                "examined": 120,
+                "useful": 0
+              },
+              {
+                "first": "k",
+                "depth": 2,
+                "examined": 5880,
+                "useful": 5880
+              },
+              {
+                "first": "x",
+                "depth": 2,
+                "examined": 5880,
+                "useful": 5880
+              }
+            ],
+            "decision": "suggest",
+            "history": [
+              {
+                "name": "local_search",
+                "id": "p0"
+              }
+            ],
+            "alternatives": 4,
+            "approach": "predict",
+            "provider": "local",
+            "selected": "p0",
+            "options": [
+              {
+                "id": "p0",
+                "changes": [
+                  "k",
+                  "x"
+                ]
+              },
+              {
+                "id": "p1",
+                "changes": [
+                  "k",
+                  "x"
+                ]
+              },
+              {
+                "id": "p2",
+                "changes": [
+                  "x",
+                  "k"
+                ]
+              },
+              {
+                "id": "p3",
+                "changes": [
+                  "x",
+                  "k"
+                ]
+              }
+            ]
+          },
+          "stage": "predict",
+          "size": 2,
+          "reveals": []
+        },
+        {
+          "action": "labChoose",
+          "total": 3,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_REQUESTED",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            }
+          ],
+          "trial": {
+            "state": "choose"
+          },
+          "online": false,
+          "plan": null
+        },
+        {
+          "action": "labSample",
+          "total": 4,
+          "goal": {
+            "kind": "discover"
+          },
+          "reason": "TRIAL_FOUND",
+          "rows": [
+            {
+              "input": [
+                1,
+                1.5
+              ],
+              "value": 3
+            },
+            {
+              "input": [
+                1,
+                2
+              ],
+              "value": 4
+            },
+            {
+              "input": [
+                1,
+                0
+              ],
+              "value": 0
+            },
+            {
+              "input": [
+                3,
+                1
+              ],
+              "value": 18
+            }
+          ],
+          "trial": {
+            "names": [
+              "外层导数 × 内层导数",
+              "只看外层导数"
+            ],
+            "values": [
+              18,
+              6
+            ],
+            "before": 2,
+            "repeated": false,
+            "state": "found",
+            "after": 0
+          },
+          "online": false,
+          "plan": null
+        }
+      ],
+      "errors": []
+    }
+  ]
+}
