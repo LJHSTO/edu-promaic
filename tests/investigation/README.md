@@ -4,7 +4,13 @@
 
 [打开课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [在浏览器改数复算](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#experiment) · [实现与取舍](../../docs/software/主动实验智能体.md) · [缺陷 #46](https://github.com/LJHSTO/edu-promaic/issues/46)
 
-## 先看公网课堂
+## 12 月 28 日　两组同屏
+
+[现场复现](../../docs/slides/README.md) · [本机和公网的选择](projection/README.md) · [两组实录](../../docs/slides/双组投影实录.mp4)
+
+同样两次改 x。k 为 2 时系统保持安静，k 为 1 时发起邀请。两轮都没有手动求助。第二组的联机回执中，本机模型调用三轮，公网调用两轮，都采用 P0。学生改到 (1, 0)，课程计算器把一步改为两步。
+
+## 12 月 27 日　公网课堂
 
 [六次操作记录](public.json)来自合成学生账号。前五次使用 [4c74842](https://github.com/LJHSTO/edu-promaic/commit/4c7484203042626099d6a92d7baaa8f29eab10d2)，最后一次用 [0c0fa56](https://github.com/LJHSTO/edu-promaic/commit/0c0fa566f8249ed5fcfccc8259fc3792da995221) 重查宽屏和手机。[自动化结果及部署记录](verification.json)保留各轮条件、重跑范围和修复前失败的两项。
 
@@ -17,7 +23,7 @@
 | 在割线实验中切换目标点 | 同样的两次收窄，分别出现平移建议和安静等待 | [区间](images/secant-graph.png) · [邀请](images/secant-invite.png) · [另一个目标](images/second-target.png) |
 | 在投影宽度下打开对照副本 | 课件用足可用宽度，副本显示 16，原图仍是 4 | [原图](images/final-graph.png) · [副本](images/final-copy.png) |
 
-[实录和两分钟重现步骤](../../docs/slides/README.md)使用独立的临时班。录像中平均值例子由系统先发起，采用 P3。两次运行的发起方式不同。
+[12 月 27 日的实录](../../docs/slides/主动实验实录.mp4)使用独立的临时班。录像中平均值例子由系统先发起，采用 P3。两次运行的发起方式不同。
 
 ## 同样改两次，旧版和新版各做了什么
 

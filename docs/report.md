@@ -1,10 +1,10 @@
 # 知点 Edu ProMAIC 课程报告
 
-智能软件工程实践　·　大一微积分课前实验　·　2026 年 12 月 27 日
+智能软件工程实践　·　大一微积分课前实验　·　2026 年 12 月 28 日
 
 [公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/) · [代码仓库](https://github.com/LJHSTO/edu-promaic) · [产品介绍，2 分 20 秒](https://edu-foundation.ecnu.edu.cn/promaic/intro.mp4?v=2) · [交叉测试表](https://edu-foundation.ecnu.edu.cn/promaic/check.html)
 
-[课程总结 PDF](retrospection/知点课程总结.pdf) · [报告正文与二维码](retrospection/课程总结报告.md) · [答辩 PPT](slides/知点-主动智能体课程答辩.pptx) · [答辩讲稿](slides/答辩讲稿.pdf) · [分秒操作表](slides/README.md) · [评审追问](slides/答辩评审.md)
+[12 月 27 日课程总结 PDF](retrospection/知点课程总结.pdf) · [报告正文与二维码](retrospection/课程总结报告.md) · [答辩 PPT](slides/知点-主动智能体课程答辩.pptx) · [答辩讲稿](slides/答辩讲稿.pdf) · [分秒操作表](slides/README.md) · [评审追问](slides/答辩评审.md)
 
 ## 学生算对了，为什么还会收到邀请？
 
@@ -19,7 +19,9 @@
 | 自己提交 k = 3、x = 1 | 外层导数 6，复合导数 18，知点结束引导 | [学生完成](../tests/investigation/images/final-scene.png) · [手机继续](../tests/investigation/images/phone-found.png) |
 | 另起一轮，保持 x = 1，把 k 改成 1.5 和 2 | 两次记录已经排除另外三种算法，系统没有发出邀请 | [保持安静](../tests/investigation/images/quiet.png) |
 
-[115 秒操作实录](slides/主动实验实录.mp4) · [自选数值复算](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#experiment) · [公网六次复验](../tests/investigation/public.json)
+**12 月 28 日双组投影。** 让两组都依次试 x = 1.5、2。k 为 2 时知点安静，k 为 1 时两种算法仍相符。打开判断表可看到每次允许的工具。联机录像先试 P0 和 P1，再采用 P0。当天公网复验在第二轮便采用 P0。[100 秒实录](slides/双组投影实录.mp4) · [两次操作回执](../tests/investigation/projection/README.md)
+
+[12 月 27 日文字猜想与复验](slides/主动实验实录.mp4) · [自选数值复算](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#experiment) · [公网六次复验](../tests/investigation/public.json)
 
 ## 智能体做了哪些决定？
 
@@ -44,7 +46,7 @@
 
 **交叉测试**　[TanTeam 原表](https://github.com/Cloudlove93/SkillStudio/blob/f5e205c1166505d9f2243725545657d3eaa833ff/tests/Edu-ProMAIC_agent_demo_user_test/%E7%94%A8%E6%88%B7%E6%B5%8B%E8%AF%95%E8%A1%A8-%E5%AD%A6%E7%94%9F%E7%89%88.md)为 21 项通过、12 项部分通过，推荐分 8/10。开发组修复了分屏遮挡、长输入截断和只提问就计入学习进度等问题。[缺陷 #41](https://github.com/LJHSTO/edu-promaic/issues/41) · [合并记录 #42](https://github.com/LJHSTO/edu-promaic/pull/42) · [12 项复验和 29 张截图](../tests/TanTeam互测整改.md) · [本组测试 SkillStudio 的报告与自评](../tests/SkillStudioagent_demo_user_test.md)
 
-**运行质量。** [12 月 27 日记录](../tests/investigation/verification.json)包括单元和集成 241 项、专项 75 项、浏览器 53 项、数据库 10 项、受保护入口 2 项。PostgreSQL 环境另重跑 33 个浏览器案例。30 个合成账号在本机快速回归发出 3,600 次常规课堂请求，均成功，P95 为 281.491 毫秒。该轮关闭推理并与浏览器回归同时运行。[测量条件与历史轮次](software/code_quality.md)
+**运行质量。** [12 月 28 日的联机与课内复验](../tests/investigation/projection/README.md)新增 3 项投影用例，56 项浏览器回归通过。更新前的[12 月 27 日记录](../tests/investigation/verification.json)包括单元和集成 241 项、专项 75 项、浏览器 53 项、数据库 10 项、受保护入口 2 项。PostgreSQL 环境另重跑 33 个浏览器案例。30 个合成账号在本机快速回归发出 3,600 次常规课堂请求，均成功，P95 为 281.491 毫秒。该轮关闭推理并与浏览器回归同时运行。[测量条件与历史轮次](software/code_quality.md)
 
 ## 交付与课程对应关系
 

@@ -34,15 +34,28 @@ export default {
       "history": [
         [
           "preview_experiment",
-          "p0"
+          "p0",
+          [
+            "preview_experiment",
+            "keep_observing"
+          ]
         ],
         [
           "preview_experiment",
-          "p1"
+          "p1",
+          [
+            "preview_experiment",
+            "suggest_experiment",
+            "keep_observing"
+          ]
         ],
         [
           "suggest_experiment",
-          "p1"
+          "p1",
+          [
+            "suggest_experiment",
+            "keep_observing"
+          ]
         ]
       ],
       "result": [
@@ -76,15 +89,28 @@ export default {
       "history": [
         [
           "preview_experiment",
-          "p0"
+          "p0",
+          [
+            "preview_experiment",
+            "keep_observing"
+          ]
         ],
         [
           "preview_experiment",
-          "p2"
+          "p2",
+          [
+            "preview_experiment",
+            "suggest_experiment",
+            "keep_observing"
+          ]
         ],
         [
           "suggest_experiment",
-          "p2"
+          "p2",
+          [
+            "suggest_experiment",
+            "keep_observing"
+          ]
         ]
       ],
       "result": [
@@ -128,15 +154,28 @@ export default {
       "history": [
         [
           "preview_experiment",
-          "p2"
+          "p2",
+          [
+            "preview_experiment",
+            "keep_observing"
+          ]
         ],
         [
           "preview_experiment",
-          "p3"
+          "p3",
+          [
+            "preview_experiment",
+            "suggest_experiment",
+            "keep_observing"
+          ]
         ],
         [
           "suggest_experiment",
-          "p3"
+          "p3",
+          [
+            "suggest_experiment",
+            "keep_observing"
+          ]
         ]
       ],
       "result": [

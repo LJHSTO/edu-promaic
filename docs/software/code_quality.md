@@ -1,5 +1,11 @@
 # 知点质量与性能记录
 
+## 2026 年 12 月 28 日　双组投影与联机选择
+
+[ec7d944](https://github.com/LJHSTO/edu-promaic/commit/ec7d94418b826c3a4dfb503744611ff97f5f8160) 在本机通过 241 项单元和集成、75 项专项评估、56 项浏览器、10 项数据库和 2 项受保护入口测试。PostgreSQL 另跑 33 项既有浏览器用例。核心引擎和后端行、分支、函数覆盖率分别为 96.62%、93.48%、96.79%。
+
+[新增 3 个浏览器场景](../../tests/e2e/projection.test.js)核对同样的操作何时发起、改变参数后如何调整、实际工具与显示能否对上，以及只有一个量可动时无解的提示。另留[两份真实联机记录](../../tests/investigation/projection/README.md)。本机用了三次工具，公网用了两次，均采用第一条路线。
+
 ## 2026 年 12 月 27 日　主动实验
 
 [签名应用 0c0fa56](https://github.com/LJHSTO/edu-promaic/commit/0c0fa566f8249ed5fcfccc8259fc3792da995221) · [验收数据](../../tests/investigation/verification.json) · [对照结果](../../tests/investigation/README.md) · [公网读数与工具记录](../../tests/investigation/public.json)

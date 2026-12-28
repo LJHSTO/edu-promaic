@@ -6,19 +6,20 @@
 
 学生课前预习《复合函数求导》。保留 k = 1，先后把 x 调到 1.5 和 2。屏幕显示 3 和 4，**即使漏乘内层导数也能算对这两次**。知点发现两种算法都符合已有读数，等学生停手后，主动问他要不要找个能看出差别的条件。
 
-[1 分 55 秒实操](docs/slides/主动实验实录.mp4) · [在浏览器改数复算](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#experiment) · [主动实验的技术设计](docs/software/主动实验智能体.md) · [新旧版本与手写规则对照](tests/investigation/README.md) · [公网版本 0c0fa56](https://github.com/LJHSTO/edu-promaic/commit/0c0fa566f8249ed5fcfccc8259fc3792da995221)
+[100 秒双组实录](docs/slides/双组投影实录.mp4) · [本机与公网真实选路](tests/investigation/projection/README.md) · [在浏览器改数复算](https://edu-foundation.ecnu.edu.cn/promaic/trace.html#experiment) · [主动实验的技术设计](docs/software/主动实验智能体.md) · [新旧版本与手写规则对照](tests/investigation/README.md) · [公网应用 ec7d944](https://github.com/LJHSTO/edu-promaic/commit/ec7d94418b826c3a4dfb503744611ff97f5f8160)
 
 ## 先试两分钟主动实验
 
-在[课堂](https://edu-foundation.ecnu.edu.cn/promaic/)注册学生，邀请码可以留空。点“复合函数实验”，保留默认的先问模式。现场演示可用 `node scripts/rehearse-experiment.js` 启动临时课堂。
+在[课堂](https://edu-foundation.ecnu.edu.cn/promaic/)注册学生，邀请码可以留空。点“复合函数实验”，保留默认先问模式，打开“实验投影”。也可以用 `node scripts/present-experiment.js` 打开临时课堂。[联机设置和操作表](docs/slides/README.md)
 
-1. 只改 x。直接输入 1.5，按回车，再输入 2，按回车。也可在课件滑块上操作，等每组数记下再调。知点会先发邀请，学生还没有提问。
-2. 点“一起试试”。知点建议只改 k。点“我来选数”，把 x 改成 0。原方案失效，知点按新画面重算。打开“查看试算记录”，可以核对为什么 169 个单步选择都不够。
-3. 再点“我来选数”。输入 k = 3、x = 1，填完两格一起提交。外层导数为 6，复合导数为 18，学生已经找到反例，知点收起步骤。
+1. 先填 k = 2、x = 1.5，回车。再把 x 改到 2，回车。第一组能说明漏乘的影响，知点保持安静。
+2. 点“留作对照，另起一组”。把 k 改为 1，x 依次填 1.5、2，分别回车。两列均为 3 和 4。停手，等系统判断。点“2 / 4 种算法相符　查看”，核对算式。联机时可看到本轮允许的工具与实际调用。
+3. 收到邀请后点“一起试试”，再点“我来选数”，把 x 改成 0。单独改变任一变量都无法区分，原来的一步建议变为两步。
+4. 再点“我来选数”。输入 k = 3、x = 1，填完两格一起提交。外层导数为 6，复合导数为 18，学生已经找到反例，知点收起步骤。
 
-![学生自己给出新条件后，课件和知点一起显示 6 和 18](tests/investigation/images/final-scene.png)
+![学生自己给出新条件后，课件和知点一起显示 6 和 18](tests/investigation/projection/public-finished.png)
 
-**换一个目标。** 在“设置实验”里选择要比较的算法，或组合两个量和一次运算。在线讲解开启后，学生也可以直接写下“把两层导数取平均”，由模型转成算式，确认后开始对照。打开“割线实验”，可保持相同读数，改一下目标位置，观察知点的决定是否变化。
+**换一个目标。** 退出投影，在“设置实验”里选择要比较的算法，或组合两个量和一次运算。在线讲解开启后，学生也可以直接写下“把两层导数取平均”，由模型转成算式，确认后开始对照。打开“割线实验”，可保持相同读数，改一下目标位置，观察知点的决定是否变化。
 
 固定查漏乘时，一条代数规则就够判断是否值得再试。[三轮可复算对照](tests/investigation/README.md)把提醒时机和下一步怎样选数分开。给每个量各备整数 1 和 2，也能在本课 3,705 种组合上找到最短路线。限定只能动 x 时，知点还会就近挑整数。[学生限定操作后的例子](tests/investigation/shortcuts/near.png)
 
@@ -134,7 +135,7 @@ npm start
 
 ## 工程验证
 
-[主动实验版回归](tests/investigation/verification.json)通过 241 项单元与集成、75 项专项评估、53 项浏览器、10 项 PostgreSQL 专项和 2 项受保护入口测试。33 项课堂浏览器场景在 PostgreSQL 上另跑一遍。核心引擎和后端行覆盖率 96.69%。[课件缺陷 #46](https://github.com/LJHSTO/edu-promaic/issues/46)保留[12 组配对结果](tests/investigation/paired.json)。
+[12 月 28 日的双组投影回归](tests/investigation/projection/README.md)通过 241 项单元与集成、75 项专项评估、56 项浏览器、10 项 PostgreSQL 专项和 2 项受保护入口测试。33 项课堂浏览器场景在 PostgreSQL 上另跑一遍。核心引擎和后端行覆盖率 96.62%。[课件缺陷 #46](https://github.com/LJHSTO/edu-promaic/issues/46)保留[12 组配对结果](tests/investigation/paired.json)。
 
 [40 条接口](docs/software/openapi.json)由 Zod 输入定义生成。登录保护可在“账号设置 → 账号与安全”下开启。账号恢复码和二次验证备用码请分开保管。
 
