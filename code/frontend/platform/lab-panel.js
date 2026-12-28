@@ -90,7 +90,7 @@ function near(app) {
   return app.state.user.surface === 'beside' || window.matchMedia('(max-width: 850px)').matches;
 }
 
-function studentHelp(app, run) {
+export function studentHelp(app, run) {
   const { plan, card, reason, proposed } = run.experiment;
   const detail = !card && !proposed && messages[reason];
   const note = !plan && !card ? preferenceLabel(app.state.user, 'mode') :

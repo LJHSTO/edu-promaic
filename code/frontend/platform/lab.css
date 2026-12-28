@@ -97,3 +97,115 @@
  .lab-numbers button {padding:7px 9px;font-size:.86rem}
  .lab-entry button {padding-inline:10px;font-size:.83rem}
 }
+
+/* Project the experiment, not the participant's account, notes or chat. */
+body:not(.anonymous):has(.study.projecting) {padding:0;background:#ecf1fa}
+body:has(.study.projecting) :is(#header,#footer),.projecting :is(.course-top,.studio-side,.maic-toolbar,.maic-footer,.narrator,#lab-near,.teacher-brief,.jump-coach) {display:none!important}
+body:not(.anonymous) .page.study.projecting {width:min(100%,2100px);margin:0 auto;padding:0 clamp(14px,1.65vw,36px) 12px}
+.project-toolbar,.project-toolbar .row {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 24px}
+.project-toolbar {padding:11px 0}
+body:not(.anonymous) .study .project-toolbar h1 {font-size:clamp(1.25rem,1.85vw,2.2rem);line-height:1.3;margin:0}
+.project-toolbar #project-prefs {color:#475c80;font-size:clamp(.95rem,1.25vw,1.4rem);font-weight:600}
+.project-toolbar .plain {color:#344aa2}
+.projecting .studio-grid {display:grid;align-items:start;grid-template-columns:minmax(0,1.43fr) minmax(424px,1fr);gap:clamp(12px,1.35vw,32px)}
+.projecting .lab-work {gap:12px}
+.projecting .lab-aim button,.projecting .lab-save label {display:none}
+.projecting .lab-bar {padding:12px clamp(10px,1.1vw,21px);font-size:clamp(1rem,1.15vw,1.37rem)}
+.projecting .lab-aim {flex:1 1 160px}
+.projecting .lab-aim strong {font-size:1em}
+.projecting .lab-var b {font-size:1.2em}
+.projecting .lab-var input[type=number] {font-size:1.08em;font-weight:600;width:clamp(76px,5.3vw,110px)}
+.projecting .lab-save small {font-size:.9em}
+.projecting .workarea .maic-frame[data-kind=simulation] {height:clamp(474px,calc(100dvh - 179px),1070px)}
+.project-panel {min-width:0;display:flex;flex-direction:column;gap:10px;font-size:clamp(16px,1.22vw,23px);color:#192f54}
+.project-panel :is(h2,h3,p) {margin:0}
+.project-record,.project-judgment,.project-panel .lab-info {border:1px solid #d6dfef;background:white;border-radius:15px;padding:.78em 1em}
+.project-panel .project-record h3 {font-size:1.04em}
+.project-record .row button.secondary {padding:4px 13px;min-height:35px;font-size:.86em;color:#374da9}
+.project-before,.project-counts {padding-top:8px;margin-top:7px;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 9px;border-top:1px solid #dce2f1;font-size:.93em}
+.project-before {color:#344b73;font-variant-numeric:tabular-nums}
+.project-grid {border-collapse:collapse;margin-top:6px;width:100%;font-variant-numeric:tabular-nums;text-align:center}
+.project-grid :is(td,th) {padding:.21em .3em;line-height:1.32;text-align:center;border:0}
+.project-grid th {font-size:.86em;color:#4b6181;font-weight:550;background:#f0f4fb}
+.project-grid td {font-size:1.08em;font-weight:600}
+.project-grid td.match {color:#465cca}
+.project-grid td.split {color:#08735c}
+.project-empty {padding:1em 0;color:#506486}
+.project-judgment {background:#182f56;color:white;border-color:#182f56}
+.project-judgment .row h2 {font-size:1.22em;line-height:1.28;color:white}
+.project-basis {color:#a8efdc;font-size:.94em;font-weight:600}
+.project-panel .project-judgment p {color:#dce7ff;font-size:.94em;line-height:1.4;margin-top:5px}
+.project-counts {border-color:#405679;color:#f3f8ff}
+.project-counts span {font-size:.87em;color:#c9d7f1}
+.projecting[data-adjusting] .project-judgment,.projecting[data-adjusting] .project-record button {display:none}
+.projecting[data-adjusting] .project-panel>.lab-finding {display:none}
+.project-panel .lab-info:empty,.project-panel .lab-actions:empty {display:none}
+.project-panel button.project-basis {font-size:.92em;color:#a3f8e2;background:none;border:0;border-bottom:1px solid #86b5bd;border-radius:0;min-height:28px;padding:0}
+.project-panel button.project-basis:hover {color:white}
+.project-panel .project-judgment .project-route {font-size:.87em;color:#a8efdc}
+.project-log .hypotheses :is(td,th) {padding:8px 4px}
+.project-log .hypotheses :is(td,th):first-child {text-align:left}
+.hypotheses small {display:block;font:normal 1em Georgia,serif}
+.project-log .hypotheses tbody tr:first-child {background:#def6ed}
+.project-log .hypotheses tbody th {white-space:normal}
+#modal:has(.hypotheses) {width:min(870px,95vw)}
+.project-log {min-width:0;overflow:auto}
+.project-panel .lab-info small {line-height:1.25}
+.project-panel .lab-info:has(.lab-detail) .lab-detail {margin:0}
+.project-panel .lab-finding strong {font-size:1.05em}
+.project-panel .lab-info {gap:4px;padding:.55em 1em}
+.project-panel .lab-info:not(:has(button,.lab-detail)) {display:none}
+.project-panel .lab-suggest button.secondary,.project-panel .lab-suggest button.primary {white-space:nowrap}
+.project-panel .lab-info p,.project-panel .lab-finding,.project-panel .lab-suggest p {font-size:.97em;line-height:1.44}
+.project-panel .lab-suggest h3 {font-size:1.16em}
+.project-panel .lab-suggest {background:white;border:1px solid #c9d4ec;padding:.84em 1em}
+.project-panel .lab-card,.project-panel .lab-suggest {gap:.44em}
+.project-panel .lab-overline,.project-panel .lab-info small {font-size:.86em}
+.project-panel .lab-card button,.project-panel .lab-actions button {font-size:.93em}
+.project-panel .lab-finding {font-size:1em;padding:.7em 1em}
+.project-panel .lab-finding dd {font-size:1.2em}
+.project-log {display:grid;gap:14px;text-align:left;padding:10px 0 5px;font-size:1.1rem}
+.project-log>strong {color:#3248a8}
+.project-tool-log {display:grid;gap:6px}
+.project-log .project-tools th {font-size:.94em}
+.project-log .project-tools td {font-size:1em;padding:.4em .3em}
+.project-log .project-tools td:last-child {color:#066b53}
+.project-log .project-tools tbody tr+tr {border-top:1px solid #dce4f4}
+#modal:has(.project-log) {max-height:94dvh}
+@media (max-height:780px) {
+  #modal:has(.project-log) {padding:16px 22px}
+  #modal:has(.project-log) .section-heading {margin-bottom:5px}
+  .project-log {gap:8px;font-size:1.04rem}
+  .project-log .hypotheses :is(td,th) {padding-block:5px}
+  .project-log p {margin:0}
+}
+@media (max-height:928px) and (min-width:961px) {
+  .projecting .project-toolbar {padding:7px 0}
+  .project-panel {gap:7px;font-size:clamp(15.5px,1.18vw,17px)}
+  .project-panel :is(.project-record,.project-judgment,.lab-suggest,.lab-finding) {padding:9px 15px}
+  .project-panel .lab-suggest {gap:5px}
+  .project-panel .lab-info {padding:5px 15px}
+  .project-panel .lab-suggest p.muted {display:none}
+  .project-panel .lab-suggest .row button {min-height:35px;padding-block:5px}
+  .project-panel .lab-finding dl {margin-block:2px}
+  .projecting .lab-bar {padding-block:8px}
+  .projecting .workarea .maic-frame[data-kind=simulation] {height:clamp(432px,calc(100dvh - 150px),780px)}
+}
+@media (max-height:740px) and (min-width:961px){
+  .project-panel .lab-info {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .project-panel .lab-suggest .lab-rule-names {display:none}
+  .project-panel .project-record {padding-block:7px}
+  .project-panel .project-grid td {padding-block:2px}
+}
+@media(max-width:1140px){
+  .projecting .lab-aim {flex-basis:100%}
+  .projecting .studio-grid {grid-template-columns:minmax(0,1.11fr) minmax(413px,1fr)}
+}
+@media(max-width:960px){
+  .projecting .studio-grid {grid-template-columns:minmax(0,1fr)}
+  .projecting .lab-aim {flex-basis:100%}
+  .projecting .workarea .maic-frame[data-kind=simulation] {height:clamp(335px,53dvh,500px)}
+  .project-toolbar .row {gap:9px}
+  .project-panel {font-size:16px}
+  .project-panel .project-grid th {font-size:.8em}
+}

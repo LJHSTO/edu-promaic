@@ -8,6 +8,7 @@ import { decisionSummary } from './trace.js';
 
 import { labNearby, updateExperiment } from './lab-panel.js';
 import { labBar } from './lab-bar.js';
+import { projectionButton, updateProjection } from './lab-projection.js';
 import { bindLab } from './lab-stream.js';
 import { player } from './player.js';
 import { glyph } from './symbols.js';
@@ -229,6 +230,7 @@ export function updatePanel(app, run) {
   const tab = previous.querySelector('.study-pane').dataset.tab;
   previous.replaceWith(sideTools(app, run, event => app.send(run, event), by('invite-anchor'), tab));
   updateExperiment(app, run);
+  updateProjection(app, run);
   const notice = by('studio-message');
   if (notice) {
     notice.textContent = run.notice ?? '';
@@ -304,7 +306,7 @@ export function studyView(app, run) {
   const top = box('course-top',
     box('grow', box('row', button([glyph('back', 15), '我的课程'], () => app.home({ room }), 'plain'),
       h('small', {}, name, '  /  ', run.title, round ? '  /  复习' : '')), title(current, 1)),
-    anchor, jumpToCoach(app, phase, returning), tag('课程 v1.' + run.edition.revision));
+    anchor, projectionButton(app, run), jumpToCoach(app, phase, returning), tag('课程 v1.' + run.edition.revision));
   if (returning) return box('page study', top, returnRoom(app, run));
   return box('page study', top, phase === 'complete' ? resultView(app, run, act) : activeView(app, run, act, anchor));
 }

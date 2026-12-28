@@ -10,7 +10,7 @@ function publishedRun({ name, remote, logs }) {
   const readings = remote.rows.map(row => row.input);
   const calls = logs.flatMap(row => row.calls).filter(call => call.attempted).length;
   return { name, readings, calls, ms: entry?.ms, model: remote.plan?.provider,
-    history: remote.plan?.history.map(step => [step.name, step.id]), result: remote.reveals?.map(row => [row.input, row.readings]) };
+    history: remote.plan?.history.map(step => [step.name, step.id, step.allowed]), result: remote.reveals?.map(row => [row.input, row.readings]) };
 }
 
 export function traceSource() {
