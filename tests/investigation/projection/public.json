@@ -1,0 +1,86 @@
+{
+  "site": "https://edu-foundation.ecnu.edu.cn/promaic/",
+  "sha": "ec7d94418b826c3a4dfb503744611ff97f5f8160",
+  "date": "2026-12-28T09:02:10.803Z",
+  "cohort": "独立合成学生，已授权在线选路",
+  "signals": [
+    {
+      "name": "silent",
+      "detail": "已有反例，保持安静\n1 / 4 种算法相符　查看\n\n另外三种算法都与至少一行冲突",
+      "rows": [
+        "2\t1.5\t12\t6\t不同",
+        "2\t2\t16\t8\t不同"
+      ],
+      "pageHeight": 768
+    },
+    {
+      "name": "invite",
+      "detail": "知点主动邀请\n2 / 4 种算法相符　查看\n\n先征求学生同意\n\n有效 / 试算\n只改 k　49 / 49　　 只改 x　0 / 120\n\ndeepseek-flash　试算 P0 → 采用 P0",
+      "rows": [
+        "1\t1.5\t3\t3\t相同",
+        "1\t2\t4\t4\t相同"
+      ],
+      "pageHeight": 768
+    },
+    {
+      "name": "hypotheses",
+      "detail": "知点主动邀请\n2 / 4 种算法相符　查看\n\n先征求学生同意\n\n有效 / 试算\n只改 k　49 / 49　　 只改 x　0 / 120\n\ndeepseek-flash　试算 P0 → 采用 P0",
+      "rows": [
+        "1\t1.5\t3\t3\t相同",
+        "1\t2\t4\t4\t相同"
+      ],
+      "pageHeight": 768,
+      "tools": [
+        "1\t试算、暂缓\t试算 P0",
+        "2\t试算、采用、暂缓\t采用 P0"
+      ]
+    },
+    {
+      "name": "first",
+      "detail": "进入预测\n2 / 4 种算法相符　查看\n\n1 步方案\n\n有效 / 试算\n只改 k　49 / 49　　 只改 x　0 / 120\n\ndeepseek-flash　试算 P0 → 采用 P0",
+      "rows": [
+        "1\t1.5\t3\t3\t相同",
+        "1\t2\t4\t4\t相同"
+      ],
+      "pageHeight": 768
+    },
+    {
+      "name": "revised",
+      "detail": "按新条件重算\n2 / 4 种算法相符　查看\n\n1 步 → 2 步\n\n有效 / 试算\n只改 k　0 / 49　　 只改 x　0 / 120",
+      "rows": [
+        "1\t1.5\t3\t3\t相同",
+        "1\t2\t4\t4\t相同",
+        "1\t0\t0\t0\t相同"
+      ],
+      "pageHeight": 768
+    },
+    {
+      "name": "finished",
+      "detail": "学生找出反例，停止引导\n1 / 4 种算法相符　查看\n\n已找到能区分算法的一组数",
+      "rows": [
+        "1\t1.5\t3\t3\t相同",
+        "1\t2\t4\t4\t相同",
+        "1\t0\t0\t0\t相同",
+        "3\t1\t18\t6\t不同"
+      ],
+      "pageHeight": 768
+    }
+  ],
+  "events": [
+    "page",
+    "labOnline",
+    "labSample",
+    "labSample",
+    "labTarget",
+    "labSample",
+    "labSample",
+    "labConsider",
+    "labOpen",
+    "labChoose",
+    "labSample",
+    "labChoose",
+    "labSample"
+  ],
+  "errors": [],
+  "signedOut": true
+}

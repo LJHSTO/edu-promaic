@@ -1,8 +1,14 @@
 # 知点课堂的部署、验收与恢复
 
+## 12 月 28 日　双组实验投影
+
+[公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/)本次发布的应用版本为 [ec7d944](https://github.com/LJHSTO/edu-promaic/commit/ec7d94418b826c3a4dfb503744611ff97f5f8160)。切换前核对 PostgreSQL 数据库、审计签名及备份恢复，恢复检查覆盖 20 张表。签名清单验证 6,291 个文件，本次切换至就绪用时 1.29 秒。再查数据库及审计签名，结果正常。
+
+核对 61 个公开资源，健康与就绪检查正常，匿名会话没有用户，产品视频的范围请求返回 206。新建合成学生登录，在复合函数实验记录相同的两组 x。第一组保持安静，第二组试算 P0 后采用 P0。学生提交不同条件后，页面从一步变为两步，再由学生自选反例结束。[公网操作记录](../../tests/investigation/projection/public.json) · [与本机联机对照](../../tests/investigation/projection/README.md)
+
 ## 12 月 27 日　主动实验与宽屏复验
 
-[公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/)运行 [0c0fa56](https://github.com/LJHSTO/edu-promaic/commit/0c0fa566f8249ed5fcfccc8259fc3792da995221)。先发布 4c74842 的程序与资源，再更新课件和清单。两次都在独立版本目录校验签名，备份后切换应用，分别在 1,330 ms 和 1,295 ms 后得到就绪响应。签名清单各含 6,290 个文件。当前版本未改变数据库表结构。
+[公网课堂](https://edu-foundation.ecnu.edu.cn/promaic/)当日运行 [0c0fa56](https://github.com/LJHSTO/edu-promaic/commit/0c0fa566f8249ed5fcfccc8259fc3792da995221)。先发布 4c74842 的程序与资源，再更新课件和清单。两次都在独立版本目录校验签名，备份后切换应用，分别在 1,330 ms 和 1,295 ms 后得到就绪响应。签名清单各含 6,290 个文件。当前版本未改变数据库表结构。
 
 逐项比对 60 个公开资源，存活与就绪正常，访客状态没有登录用户，产品视频范围请求返回 206。登录后实际操作复合函数与割线课件，验证改数重算、学生提出算式、原图与副本隔离、跨会话恢复，以及宽屏和手机布局。[发布清单与校验摘要](../../tests/investigation/verification.json) · [公开操作回放数据](../../tests/investigation/public.json)
 
@@ -137,7 +143,7 @@ curl -fsS --range 0-63 -o /dev/null -w '%{http_code}\n' "$url/intro.mp4?v=2"
 存活和就绪检查均应返回 `{"ready":true}`，记录表 200，视频分段 206。再用两个独立浏览器检查下列操作。
 
 - 在安全终端执行 `sudo /opt/edu-promaic-platform/platform-admin codes 1`，私下交给教师。开班码默认 30 天内可用一次。教师注册、创建班级、发布“函数值与极限”。
-- 学生用班级邀请码加入，在 OpenMAIC 页面展开推理、播放原声、改变参数。接受一次邀请，在另一台设备接续，完成独立检查。教师刷新后可以回放。全程步骤见[答辩讲稿](../slides/答辩讲稿.md)。
+- 学生用班级邀请码加入，在 OpenMAIC 页面展开推理、播放原声、改变参数。接受一次邀请，在另一台设备接续，完成独立检查。教师刷新后可以回放。班级闭环的复验见[课堂记录](../../tests/lesson/README.md)。
 - 若已配置模型，经用户选择开启后，检查自由问题的回复来源、工具和讲解片段。关闭后验证本地材料仍然可用。使用无个人信息的测试问题。
 
 - 教师预览名单、确认布置，学生跨设备完成结论与理由两步。核对独立题首答、回访问答、导出和投屏。停止屏幕共享后再退出投屏。
